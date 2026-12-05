@@ -2,6 +2,8 @@
 
 Working agreement for people and AI agents in this repo. `AGENTS.md` is a symlink to this file, so Claude Code, Codex and other agents read the same rules. Before working in a subfolder, also read its `README.md`.
 
+**Start here:** the newest folder in `ai-docs/` says where things stand and what is next. Today that is `ai-docs/2026-12-04-intent-and-first-poc/`: read `initial-intent.md`, `prompt-log-0-poc-to-monorepo.md`, `decisions.md` and `status-and-next.md`, in that order.
+
 ## What this is
 
 Code, demos and references for the Adobe Summit 2027 Skill Exchange session "3 Ways to Use Coworker" (Jack Jin and Gary Howell). Three architecture patterns for Adobe CX Enterprise Coworker across the content supply chain, told as one campaign demo:
@@ -21,14 +23,30 @@ mcp-servers/<name>/    MCP servers we build, and mocks for recorded demos
 skills/<name>/         agent skills (SKILL.md folders)
 plugins/<name>/        Claude Code plugins bundling skills and MCP connections
 references/poc/<tool>/<name>/   proofs of concept and evidence, not product code
-docs/                  talk material
+ai-docs/yyyy-mm-dd-<slug>/      AI working docs: intent, prompt logs, decisions, status
+docs/                  talk material for people
 ```
 
 - A question like "does this hop work at all?" starts as a POC in `references/poc/`. Once it works and something else needs it, build the reusable piece in `apps/`, `mcp-servers/`, `skills/` or `plugins/`. Do not import POC code from product code; copy what you need.
 - Every app, server and POC has its own `package.json`, `README.md` (how to run, what it proved) and `.env.example` with variable names only.
 - No root `package.json` or workspaces until two pieces share code. Then add npm workspaces and a `packages/` folder.
 - The plugin marketplace manifest goes in `.claude-plugin/marketplace.json` at the root, added with the first plugin.
-- Dated write-ups go in the owning folder's `docs/`, named `yyyy-mm-dd-topic.md`, with times in US Eastern. No new markdown files at the repo root.
+- A write-up about one piece (like the claude.ai connector capture) goes in that piece's `docs/`, named `yyyy-mm-dd-topic.md`. Working notes about the project go in `ai-docs/` (next section). Times are US Eastern. No new markdown files at the repo root.
+
+## ai-docs
+
+`ai-docs/` is the AI-facing record of how the work went: intent, prompt logs, decisions, results and status, so any agent or person can pick it up cold. Same convention as Jack's other repos.
+
+- One folder per working session or body of work: `ai-docs/yyyy-mm-dd-<slug>/`, dated by when it started. No files at the top level of `ai-docs/`.
+- One file per logical step inside it. The folder carries the date, so file names do not repeat it. Usual files:
+  - `initial-intent.md`: what and why, constraints, open questions.
+  - `prompt-log-<N>-<topic>.md`: how the session went, in order, quoting the person's words where they set direction (N counts from 0 within the folder).
+  - `decisions.md`: each decision, why, and who made it.
+  - `status-and-next.md`: done and verified (with evidence), done but not verified, waiting on a person, next steps.
+  - Results files (`<topic>-results.md`) for anything measured.
+- At the end of a working session, update `status-and-next.md` or start a new dated folder, and point the "Start here" line above at the newest folder.
+- Record why and what happened, not how the code works. Link to READMEs and code instead of copying them.
+- The public repo rules below apply here too: no account details, ids or employer names, even in quotes.
 
 ## Public repo rules
 

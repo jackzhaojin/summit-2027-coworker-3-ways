@@ -25,6 +25,8 @@ One campaign runs end to end. A Claude Agent SDK app drives each step and tells 
 | [CX Coworker / AEM MCP from the Claude Agent SDK](references/poc/claude/cx-coworker-agent-sdk-poc/) | **Working POC.** The Agent SDK runs on a Claude subscription token, signs in to Adobe's AEM and Coworker MCP servers with its own OAuth client, lists their tools, makes read-only calls, and got an answer from Coworker's `ask_aep_agent`. First proof for pattern 2. |
 | Story app, MCP servers, skills, plugins, marketplace | Planned. Each has a home below with a README. |
 
+Where things stand and what is next: [ai-docs/2026-12-04-intent-and-first-poc/status-and-next.md](ai-docs/2026-12-04-intent-and-first-poc/status-and-next.md).
+
 ## Layout
 
 The repo is one monorepo in tiers. Proofs answer "does this hop work?", building blocks are the reusable pieces, and patterns tie the pieces into the story.
@@ -36,6 +38,7 @@ mcp-servers/    MCP servers we build for Coworker to call (pattern 3) and mocks 
 skills/         agent skills for working with Coworker and the content supply chain
 plugins/        Claude Code plugins that bundle skills and MCP connections
 references/     proofs of concept and evidence; not product code
+ai-docs/        dated working notes for agents and people: intent, prompt logs, decisions, status
 docs/           talk material: outline, abstract, demo scripts
 ```
 
