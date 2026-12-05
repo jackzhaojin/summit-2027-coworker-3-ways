@@ -1,6 +1,6 @@
 # Status and what is next
 
-Date: 2026-12-05, about 09:30 US Eastern (after the first live change, attempted in AEM Assets). Update this file, or start a new dated folder, at the end of each working session.
+Date: 2026-12-05, about 13:30 US Eastern (after the first talk write-up; live changes on hold). Update this file, or start a new dated folder, at the end of each working session.
 
 ## Done and verified
 
@@ -27,6 +27,7 @@ Date: 2026-12-05, about 09:30 US Eastern (after the first live change, attempted
 | Masking: dashboard and terminal mask before they cut, org ids inside URLs and signed-link signatures included; the terminal masks by default | `redact` tests; live L04: 0 full or partial ids; LA2's log; the live browser test |
 | Three public replay fixtures (mock data only), with correct labels, read before commit; the third shows a plan approved through Coworker | `fixtures/replays/`; `fixtures` tests |
 | An independent code review: 8 findings, all fixed with tests | `test-results.md`, "Findings and fixes" |
+| A dated write-up for people that reads on GitHub with nothing to run: the live sequence as an animated GIF and a Mermaid diagram, and every use case tried so far | `docs/2026-12-05-coworker-over-mcp.md`; the GIF (1.65 MB) rendered from its HTML source with `docs/tools/render-gif.mjs`; stills and contact sheets checked by eye; `prompt-log-3-talk-docs.md` |
 | A fresh clone installs and passes the tests, typecheck, build, checker and browser tests without tokens (same Mac; last checked on commit 8d36c82) | `test-results.md`, "One live change" |
 
 ## Done, not verified
@@ -40,13 +41,16 @@ Date: 2026-12-05, about 09:30 US Eastern (after the first live change, attempted
 ## Waiting on a person
 
 - **Jack:** the trial org hides most of Coworker's data skills. The Adobe profile used has no region set, so Experience Platform reads fail, and analytics data views are denied. Coworker's direct route to AEM's APIs is refused (its client is not on the environment's allowlist), but it reads AEM through AEM's MCP server. AEM's folder API returns a server error on this environment. For a richer demo, set the region on the Adobe account (or in the Admin Console), or use a better-provisioned sandbox org.
-- **Jack:** pick the way to a change that succeeds. AEM's collection create call needs a type field that Coworker's schema does not show. The values Adobe's experimental API names never reached AEM, because Coworker left them out of its call. The ways:
-  - one more plan-first run, approved only if Coworker's own plan shows both fields (the advisor's pick);
-  - make one collection by hand in AEM Assets, so a read-only call can show the field as AEM stores it;
-  - name a different small change, such as an edit on the supported asset metadata path;
-  - or ask Adobe for the request schema.
+- **Jack: live changes are on hold** (2026-12-05: "Actually, we don't need to do more, at least for now."). He had said yes to one more plan-first run, then called it off before it ran. When he picks it up again, the ways to a change that succeeds are below. AEM's collection create call needs a type field that Coworker's schema does not show, and the values Adobe's experimental API names never reached AEM, because Coworker left them out of its call.
+  - One more plan-first run, approved only if Coworker's own plan shows both fields.
+  - Make one collection by hand in AEM Assets, so a read-only call can show the field as AEM stores it.
+  - Name a different small change, such as an edit on the supported asset metadata path.
+  - Ask Adobe for the request schema.
 
   Until then every plan or change is declined, as before.
+- **Jack: two things to confirm about the public docs.**
+  - The talk write-up states two observations that the ai-docs already record: Coworker wrote once without its own approval step when the request did not ask for a plan, and it read AEM through AEM's MCP server after its direct route was refused. Are they fine to keep public under the private-report rule?
+  - Is a small GIF (under 2 MB) next to a write-up an acceptable exception to keeping renders out of git?
 - **Jack:** confirm the reading of "don't worry about access for now". It was taken as "don't depend on product access", and the read-only rule was kept. If it meant to drop the rule, the defaults in `triggers.ts` change.
 - **Jack and Gary:** pick the storyline and use case. The sample work items and the mock's fictional brand are placeholders.
 - From the first session, still open:
@@ -74,11 +78,12 @@ Date: 2026-12-05, about 09:30 US Eastern (after the first live change, attempted
 
 ## For the next agent
 
-- Read the root `CLAUDE.md`, then this folder in order: `initial-intent.md`, `prompt-log-0-story-app.md`, `prompt-log-1-live-integration.md`, `prompt-log-2-live-change.md`, `decisions.md`, `test-results.md`, this file. The project's intent and the POC are in `../2026-12-04-intent-and-first-poc/`.
+- Read the root `CLAUDE.md`, then this folder in order: `initial-intent.md`, `prompt-log-0-story-app.md`, `prompt-log-1-live-integration.md`, `prompt-log-2-live-change.md`, `prompt-log-3-talk-docs.md`, `decisions.md`, `test-results.md`, this file. The project's intent and the POC are in `../2026-12-04-intent-and-first-poc/`.
 - The app's README has setup, modes, the policy, the dashboard tour, the CLI, the tests and the security notes.
 - Before you commit: `npm test`, `npm run typecheck`, `npm run check:runs`, and `npm run test:e2e` if you touched the dashboard or the server. If you touched how Coworker is called or read, also run `COWORKER_LIVE_TESTS=1 npm run test:live` (about 3 Coworker conversations) and say so.
 - Live work needs `COWORKER_ORG_ID` (the app's gitignored `.env` holds it locally) and an Adobe sign-in (`ORCH_ADOBE_AUTH_DIR` points at the POC's). `npm run probe` talks to Coworker without Claude and keeps raw replies in the gitignored `.debug/`.
 - To test without spending Coworker conversations, use the mock. `npm run agent -- --sample <name> --answer "..." --approve` scripts the person.
 - To use another checkout's tokens without copying them, set `ORCH_TOKEN_ENV_FILE` and `ORCH_ADOBE_AUTH_DIR` in the shell (see the top of `src/server/config.ts`). The live runs here used the POC's files that way.
 - Never turn a live run into a fixture. The exporter refuses, and that rule should stay.
-- A live change needs Jack to name it for that run. Approve only Coworker's own plan, with a plain "Approve.", and read AEM before and after through a read-only sign-in.
+- A live change needs Jack to name it for that run, and live changes are on hold until he asks again. Approve only Coworker's own plan, with a plain "Approve.", and read AEM before and after through a read-only sign-in.
+- Write-ups for people go in `docs/`, dated, and must read on GitHub with nothing to run. When the story moves on, add a new dated write-up rather than rewriting the old one. `docs/README.md` has the rules for animations.

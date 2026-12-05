@@ -87,3 +87,24 @@ Jack: "Yeah, let's get it tested end to end. And yeah, let's use the agents... l
 - **Relay cards show only the app's replies.** A suggestion written by the agent, sent with one click, would be Claude's words going to Coworker as the person's reply. The advisor spotted it; Claude fixed it.
 - **The live suites keep declining.** `npm run test:live` and `e2e/live.spec.ts` decline every plan. An approved change is a one-off that Jack names, not something a test repeats. The advisor asked for this.
 - **The agent checks Coworker's changes itself when it can.** With `AEM_MCP=on`, the prompt tells it to confirm a change in AEM through the read-only AEM tools before calling the work done. Claude decided.
+
+## Live changes on hold, and the first talk write-up (2026-12-05)
+
+Jack, after a yes to one more attempt: "Actually, we don't need to do more, at least for now. Let's create the documentation." And: "make sure that maybe the thing shows up nicely in GitHub so that I can show it to people without running it locally ... I like to date it so that later on ... can be like, hey, in this date I did this, we did this."
+
+- **Live changes are on hold.** The extra plan-first attempt was called off before it ran. Every plan or change is declined until Jack asks again. Jack decided.
+- **Talk write-ups go in the root `docs/`, dated, and read on GitHub with nothing to run.**
+  - Each is named `yyyy-mm-dd-topic.md` for the day it records and is listed in `docs/README.md`, newest first.
+  - It stays as it was on that day; later work gets a new dated file.
+  - `CLAUDE.md` now says so.
+  - Jack set the goal. Claude chose the formats: a GIF and a Mermaid diagram, both of which GitHub shows.
+- **A small GIF is committed next to its write-up.**
+  - The repo keeps recordings and renders out of git, but nothing else animates inside a GitHub page.
+  - So one GIF under about 2 MB sits next to its write-up, rendered from a committed HTML source with `docs/tools/render-gif.mjs`. The first is 1.65 MB.
+  - Claude decided, with the advisor. Jack can overrule.
+- **Nothing from live run logs goes into talk material.**
+  - The animation and the write-up use placeholders and the sample work item's fictional data.
+  - The messages are marked as simplified.
+  - AEM's rejection is described in our own words.
+  - The route Coworker used for its create call was never reported, so it is drawn as Coworker's own route rather than guessed.
+  - Claude decided, with the advisor.

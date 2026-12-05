@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An AI agent asks Adobe Coworker to change AEM, over MCP (2026-12-05)</title>
+<!--
+  The source of 2026-12-05-coworker-over-mcp.gif. Open this file in a browser to play it.
+  Keys: Space plays or pauses, Left and Right go to the previous or next step,
+  S stops at the end of each step (for presenting), Home restarts.
+  URL options: ?t=12.5 shows one moment, ?step stops at each step,
+  ?capture hides the controls (used by docs/tools/render-gif.mjs).
+  Every message shown is simplified, and every id is a placeholder.
+-->
+<style>
+:root {
+  --bg: #101216;
+  --panel: #1a1d24;
+  --region: #14171c;
+  --line: #2c3039;
+  --wire: #3a3f4b;
+  --text: #ecebe7;
+  --muted: #a29f97;
+  --faint: #7d7a73;
+  --claude: #e08a6b;
+  --coworker: #6f8cff;
+  --human: #3fbf8a;
+  --aem: #c39bff;
+  --danger: #f07171;
+  --ok: #5fcf95;
+  --warn: #e0a640;
+  --code: #0c0e12;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0a0b0d; overflow: hidden; }
+body { font-family: var(--font); color: var(--text); -webkit-font-smoothing: antialiased; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; background: var(--bg); overflow: hidden; transform: translate(-50%, -50%) scale(var(--s, 1)); }
+.layer { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; overflow: visible; }
+.fill { position: absolute; inset: 0; }
+
+/* Title and outcome */
+#title { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.kicker { font-size: 13px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); }
+#title h1 { margin: 22px 0 0; font-size: 50px; line-height: 1.12; font-weight: 750; letter-spacing: -0.02em; }
+#title h2 { margin: 14px 0 0; font-size: 26px; font-weight: 500; color: #c9c6bf; }
+#title .chain { margin-top: 40px; display: flex; align-items: center; gap: 0; }
+.chip { display: inline-flex; align-items: center; gap: 9px; padding: 10px 16px; border-radius: 999px; border: 1.5px solid var(--c); font-size: 17px; font-weight: 650; background: color-mix(in srgb, var(--c) 10%, transparent); }
+.chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.join { width: 70px; height: 2px; background: var(--wire); position: relative; }
+.join span { position: absolute; left: 50%; top: -24px; transform: translateX(-50%); font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; }
+#title .note { margin-top: 44px; font-size: 15px; color: var(--faint); }
+
+#header { position: absolute; left: 40px; top: 22px; right: 40px; display: flex; justify-content: space-between; align-items: flex-start; }
+#header .ttl { margin-top: 6px; font-size: 18px; font-weight: 650; }
+#steps { text-align: right; }
+#steps .lbl { font-size: 13px; font-weight: 600; color: var(--muted); }
+#dots { margin-top: 8px; display: flex; gap: 6px; justify-content: flex-end; }
+#dots i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #4a4e59; }
+#dots i.past { background: #4a4e59; }
+#dots i.now { background: var(--text); border-color: var(--text); }
+
+/* Diagram */
+.region { fill: var(--region); stroke: #232731; stroke-width: 1; }
+.wire { fill: none; stroke: var(--wire); stroke-width: 2; stroke-linecap: round; }
+.wire.dashed { stroke-dasharray: 7 8; }
+.trail { fill: none; stroke-width: 3.5; stroke-linecap: round; }
+.rlabel { position: absolute; font-size: 12px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--faint); }
+.wl { position: absolute; display: flex; align-items: center; gap: 7px; font-size: 14.5px; color: var(--muted); white-space: nowrap; transform: translateX(-50%); }
+.wl b { color: var(--text); font-weight: 650; }
+.wl.sm { font-size: 13px; color: var(--faint); }
+.wl.left { transform: none; }
+.num { width: 21px; height: 21px; border-radius: 50%; border: 1.5px solid #5a5f6b; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 750; color: var(--text); }
+
+.node { position: absolute; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.node .hl { position: absolute; inset: -1px; border: 2px solid var(--c); border-radius: 15px; background: color-mix(in srgb, var(--c) 10%, transparent); opacity: 0; }
+.node .t { position: relative; display: flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 680; letter-spacing: -0.01em; }
+.node .t i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.node .s { position: relative; margin-top: 6px; font-size: 14.5px; line-height: 1.35; color: var(--muted); }
+.node .st { position: absolute; left: 16px; bottom: 11px; font-size: 13.5px; font-weight: 650; white-space: nowrap; opacity: 0; }
+.node.small .st { left: auto; right: 14px; bottom: auto; top: 16px; }
+
+.card { position: absolute; top: 84px; background: var(--code); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px 13px; opacity: 0; }
+.card.wide { left: 390px; width: 860px; }
+.card.narrow { left: 770px; width: 480px; }
+.card .h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; font-weight: 750; letter-spacing: 0.09em; text-transform: uppercase; color: var(--faint); }
+.card .h i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.card pre { margin: 0; font-family: var(--mono); font-size: 14.5px; line-height: 1.5; color: #d8d5ce; white-space: pre; }
+.k { color: #9cb0ff; } .v { color: #e6c07b; } .m { color: #8a877f; }
+.card .foot { margin-top: 7px; font-size: 14px; font-weight: 650; }
+
+.work { position: absolute; left: 400px; top: 96px; width: 400px; background: var(--panel); border: 1px solid #3a3f4b; border-radius: 12px; padding: 13px 16px 14px; opacity: 0; transform-origin: 50% 50%; }
+.work .h { font-size: 12px; font-weight: 750; letter-spacing: 0.09em; text-transform: uppercase; color: var(--faint); }
+.work .t { margin-top: 7px; font-size: 16.5px; font-weight: 680; }
+.work .b { margin-top: 6px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+
+.plan { position: absolute; left: 390px; top: 90px; width: 360px; height: 148px; background: var(--panel); border: 1.5px solid var(--coworker); border-radius: 12px; padding: 12px 15px; opacity: 0; transform-origin: 0% 50%; }
+.plan .h { font-size: 12px; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; color: var(--coworker); }
+.plan ol { margin: 8px 0 0; padding-left: 20px; font-size: 14.5px; line-height: 1.5; }
+.plan .btns { position: absolute; left: 15px; bottom: 33px; display: flex; gap: 8px; }
+.btn { padding: 5px 12px; border-radius: 8px; font-size: 14px; font-weight: 650; border: 1.5px solid #4a4e59; color: var(--text); }
+.btn.yes { background: var(--human); border-color: var(--human); color: #0d1f17; }
+.plan .note { position: absolute; left: 15px; bottom: 10px; font-size: 12.5px; color: var(--faint); }
+
+.notes { position: absolute; left: 590px; top: 436px; font-size: 14px; line-height: 1.55; color: #b9c4ff; }
+.notes div { opacity: 0; display: flex; align-items: center; gap: 8px; }
+.notes div i { width: 5px; height: 5px; border-radius: 50%; background: var(--coworker); }
+
+/* Captions */
+.cap { position: absolute; left: 40px; top: 638px; width: 1200px; display: flex; gap: 16px; align-items: flex-start; opacity: 0; }
+.cap .n { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--text); color: var(--bg); font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.cap .c1 { font-size: 23px; font-weight: 680; line-height: 1.3; letter-spacing: -0.01em; }
+.cap .c2 { margin-top: 3px; font-size: 16.5px; line-height: 1.35; color: var(--muted); }
+
+/* Outcome */
+#outcome { position: absolute; left: 110px; top: 110px; width: 1060px; background: #15181e; border: 1px solid var(--line); border-radius: 20px; padding: 34px 44px; opacity: 0; }
+#outcome h3 { margin: 10px 0 0; font-size: 30px; font-weight: 720; letter-spacing: -0.01em; }
+#outcome .cols { margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+#outcome .col h4 { margin: 0 0 12px; display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 720; }
+#outcome .col h4 .ic { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: #101216; }
+#outcome ul { margin: 0; padding-left: 20px; font-size: 16.5px; line-height: 1.5; color: #d6d3cc; }
+#outcome li { margin-bottom: 7px; }
+#outcome .stats { margin-top: 26px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+#outcome .stat { background: #1b1e25; border: 1px solid var(--line); border-radius: 12px; padding: 13px 16px; }
+#outcome .stat b { display: block; font-size: 34px; font-weight: 760; letter-spacing: -0.02em; }
+#outcome .stat span { font-size: 14px; color: var(--muted); }
+#outcome .fine { margin-top: 18px; font-size: 13.5px; color: var(--faint); }
+
+/* Controls, only when the file is opened in a browser */
+#controls { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(22, 24, 29, 0.92); border: 1px solid #2c3039; font: 13px var(--font); color: var(--text); transition: opacity 0.3s; }
+#controls[hidden] { display: none; }
+#controls.idle { opacity: 0; }
+#controls button { font: 600 13px var(--font); color: var(--text); background: #252831; border: 1px solid #3a3f4b; border-radius: 7px; padding: 5px 10px; cursor: pointer; }
+#controls input[type=range] { width: 280px; }
+#controls label { display: flex; align-items: center; gap: 5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 0. Title -->
+  <div id="title" class="fill">
+    <div class="kicker">3 Ways to Use Coworker &middot; Pattern 2: Inbound</div>
+    <h1>An AI agent asks Adobe Coworker<br>to make a change in AEM</h1>
+    <h2>over MCP, with a person approving Coworker's plan</h2>
+    <div class="chain">
+      <span class="chip" style="--c: var(--claude)"><i></i>Claude agent</span>
+      <span class="join"><span>MCP</span></span>
+      <span class="chip" style="--c: var(--coworker)"><i></i>Adobe Coworker</span>
+      <span class="join"></span>
+      <span class="chip" style="--c: var(--aem)"><i></i>AEM Assets</span>
+    </div>
+    <div class="note">Observed live in a trial org on 2026-12-05 &middot; our own client, not a supported Adobe path</div>
+  </div>
+
+  <!-- The diagram -->
+  <div id="diagram" class="fill">
+    <svg class="layer" id="back" viewBox="0 0 1280 720">
+      <rect id="reg-our" class="region" x="40" y="92" width="330" height="520" rx="18"/>
+      <rect id="reg-adobe" class="region" x="560" y="272" width="690" height="340" rx="18"/>
+      <path id="w-relay" class="wire" d="M205,214 L205,303"/>
+      <path id="w-1" class="wire" d="M332,365 L583,365"/>
+      <path id="w-2" class="wire dashed" d="M817,365 L993,365"/>
+      <path id="w-3a" class="wire" d="M205,427 L205,522 Q205,540 223,540 L788,540"/>
+      <path id="w-3b" class="wire" d="M1022,540 L1092,540 Q1110,540 1110,522 L1110,427"/>
+      <g id="trails"></g>
+    </svg>
+
+    <div class="rlabel" id="rl-our" style="left: 60px; top: 584px">Our side &middot; Claude Agent SDK app</div>
+    <div class="rlabel" id="rl-adobe" style="left: 580px; top: 584px">Adobe &middot; trial org</div>
+
+    <div class="wl sm left" id="wl-relay" style="left: 258px; top: 238px; white-space: normal; line-height: 1.35">dashboard relay,<br>word for word</div>
+    <div class="wl" id="wl-1" style="left: 458px; top: 326px"><span class="num">1</span><b>MCP</b> &middot; ask_aep_agent</div>
+    <div class="wl sm" id="wl-1s" style="left: 458px; top: 381px">Adobe's Coworker MCP server</div>
+    <div class="wl" id="wl-2" style="left: 905px; top: 326px"><span class="num">2</span><b>Inside Adobe</b></div>
+    <div class="wl sm" id="wl-2s" style="left: 905px; top: 381px">Coworker's own route</div>
+    <div class="wl" id="wl-3" style="left: 497px; top: 503px"><span class="num">3</span><b>MCP, read-only</b> &middot; the check</div>
+
+    <div class="node" id="n-you" style="left: 80px; top: 108px; width: 250px; height: 104px; --c: var(--human)">
+      <div class="hl"></div>
+      <div class="t"><i></i>You</div>
+      <div class="s">approver, in the dashboard</div>
+      <div class="st"></div>
+    </div>
+    <div class="node" id="n-claude" style="left: 80px; top: 305px; width: 250px; height: 120px; --c: var(--claude)">
+      <div class="hl"></div>
+      <div class="t"><i></i>Claude agent</div>
+      <div class="s">Claude Agent SDK &middot; owns the work item and its steps</div>
+      <div class="st"></div>
+    </div>
+    <div class="node" id="n-coworker" style="left: 585px; top: 305px; width: 230px; height: 120px; --c: var(--coworker)">
+      <div class="hl"></div>
+      <div class="t"><i></i>Adobe Coworker</div>
+      <div class="s">Adobe's agent, offered as one MCP tool</div>
+      <div class="st"></div>
+    </div>
+    <div class="node" id="n-aem" style="left: 995px; top: 305px; width: 230px; height: 120px; --c: var(--aem)">
+      <div class="hl"></div>
+      <div class="t"><i></i>AEM Assets</div>
+      <div class="s">where the change should land</div>
+      <div class="st"></div>
+    </div>
+    <div class="node small" id="n-aemmcp" style="left: 790px; top: 505px; width: 232px; height: 70px; --c: var(--aem)">
+      <div class="hl"></div>
+      <div class="t"><i></i>AEM MCP server</div>
+      <div class="s">Adobe's MCP server for AEM</div>
+      <div class="st"></div>
+    </div>
+
+    <div class="notes" id="notes">
+      <div><i></i>finds the AEM environment</div>
+      <div><i></i>maps the change to one create call</div>
+      <div><i></i>writes a plan, then waits</div>
+    </div>
+
+    <div class="work" id="work">
+      <div class="h">Work item &middot; MKT-106 &middot; Content operations</div>
+      <div class="t">Create a review collection in AEM Assets</div>
+      <div class="b">One new, empty collection named "Trail Season spring review (Coworker demo)". Change nothing else. Show me the plan first, and stop if a step fails.</div>
+    </div>
+
+    <div class="plan" id="plan">
+      <div class="h">Coworker's plan &middot; simplified</div>
+      <ol>
+        <li>One create call: a new, empty collection</li>
+      </ol>
+      <div class="btns"><span class="btn yes" id="btn-yes">Approve.</span><span class="btn">No, do not run it.</span></div>
+      <div class="note" id="plan-note">A plain "Approve." runs the plan.</div>
+    </div>
+
+    <div class="card wide" id="card-call" style="--c: var(--claude)">
+      <div class="h"><i></i>MCP request &middot; tools/call &middot; Claude agent to Coworker</div>
+<pre>{ <span class="k">"name"</span>: <span class="v">"ask_aep_agent"</span>,
+  <span class="k">"arguments"</span>: { <span class="k">"org_id"</span>: <span class="v">"&lt;org-id&gt;@AdobeOrg"</span>,
+    <span class="k">"message"</span>: <span class="v">"In AEM Assets, create one new, empty collection named 'Trail Season spring review</span>
+<span class="v">      (Coworker demo)'. Change nothing else. Show me your plan first and wait for my approval."</span> } }</pre>
+      <div class="foot" id="call-wait" style="color: var(--coworker)"></div>
+    </div>
+
+    <div class="card wide" id="card-plan" style="--c: var(--coworker)">
+      <div class="h"><i></i>MCP result &middot; Coworker to Claude agent &middot; simplified</div>
+<pre>{ <span class="k">"status"</span>: <span class="v">"input_required"</span>,
+  <span class="k">"episode_id"</span>: <span class="v">"&lt;episode-id&gt;"</span>,
+  <span class="k">"response"</span>: <span class="m">"&lt;the plan, in Coworker's words&gt;"</span>,
+  <span class="k">"suspend"</span>: { <span class="k">"kind"</span>: <span class="v">"plan_approval"</span>, <span class="k">"plan_content"</span>: <span class="m">"&lt;the same plan&gt;"</span> } }</pre>
+    </div>
+
+    <div class="card narrow" id="card-approve" style="--c: var(--human)">
+      <div class="h"><i></i>MCP request &middot; tools/call &middot; the person's words</div>
+<pre>{ <span class="k">"name"</span>: <span class="v">"ask_aep_agent"</span>,
+  <span class="k">"arguments"</span>: {
+    <span class="k">"episode_id"</span>: <span class="v">"&lt;episode-id&gt;"</span>,
+    <span class="k">"message"</span>: <span class="v">"Approve."</span> } }</pre>
+    </div>
+
+    <div class="card wide" id="card-create" style="--c: var(--coworker)">
+      <div class="h"><i></i>Inside Adobe &middot; Coworker to AEM Assets &middot; as Coworker reported it</div>
+<pre><span class="k">POST</span> /adobe/assets/collections
+{ <span class="k">"title"</span>: <span class="v">"Trail Season spring review (Coworker demo)"</span>,
+  <span class="k">"description"</span>: <span class="v">"Created by the Coworker orchestrator demo. Safe to delete."</span>,
+  <span class="k">"items"</span>: [] }</pre>
+      <div class="foot" id="create-reject" style="color: var(--danger); opacity: 0">Rejected by AEM: a required type field is missing. Coworker stops, as the work item asked.</div>
+    </div>
+
+    <div class="card wide" id="card-report" style="--c: var(--coworker)">
+      <div class="h"><i></i>MCP result &middot; Coworker to Claude agent &middot; simplified</div>
+<pre>{ <span class="k">"status"</span>: <span class="v">"completed"</span>,
+  <span class="k">"episode_id"</span>: <span class="v">"&lt;episode-id&gt;"</span>,
+  <span class="k">"response"</span>: <span class="m">"&lt;what failed, and that it stopped, as asked&gt;"</span> }</pre>
+    </div>
+
+    <div class="card wide" id="card-check" style="--c: var(--claude)">
+      <div class="h"><i></i>MCP request &middot; tools/call &middot; to AEM's MCP server, read-only</div>
+<pre>{ <span class="k">"name"</span>: <span class="v">"read-api"</span>,
+  <span class="k">"arguments"</span>: { <span class="k">"aemUrl"</span>: <span class="v">"&lt;author-url&gt;"</span>,
+                 <span class="k">"code"</span>: <span class="v">"return aem.get('/adobe/assets/collections')"</span> } }</pre>
+      <div class="foot" id="check-result" style="color: var(--ok); opacity: 0">0 collections, and the same asset count as before. Nothing changed.</div>
+    </div>
+  </div>
+
+  <svg class="layer" id="front" viewBox="0 0 1280 720">
+    <g id="packets"></g>
+    <circle id="ripple" r="4" fill="none" stroke="#ffffff" stroke-width="2" opacity="0"/>
+    <g id="cursor" opacity="0">
+      <path d="M0,0 L0,22 L6,16.6 L10.4,26 L14,24.4 L9.7,15.3 L17,15.3 Z" fill="#ffffff" stroke="#111214" stroke-width="1.4" stroke-linejoin="round"/>
+    </g>
+  </svg>
+
+  <div id="header">
+    <div>
+      <div class="kicker">3 Ways to Use Coworker &middot; Pattern 2: Inbound</div>
+      <div class="ttl">An AI agent asks Adobe Coworker to change AEM, over MCP</div>
+    </div>
+    <div id="steps"><div class="lbl" id="step-lbl"></div><div id="dots"></div></div>
+  </div>
+
+  <div class="cap" id="cap1"><div class="n">1</div><div><div class="c1">Two agents, three connections, and one person who approves.</div><div class="c2">Our side uses two MCP connections: to Coworker, and to AEM's MCP server for a read-only check. Coworker reaches AEM its own way.</div></div></div>
+  <div class="cap" id="cap2"><div class="n">2</div><div><div class="c1">A work item asks for one change in AEM Assets: a new, empty collection.</div><div class="c2">It also asks to see the plan first, and to stop if a step fails.</div></div></div>
+  <div class="cap" id="cap3"><div class="n">3</div><div><div class="c1">Claude calls Coworker's MCP tool, ask_aep_agent, and asks for the plan in the same message.</div><div class="c2">MCP is the wire: a JSON-RPC tool call over HTTP, signed in as the user, pinned to the trial org.</div></div></div>
+  <div class="cap" id="cap4"><div class="n">4</div><div><div class="c1">Coworker does the Adobe work: it finds the AEM environment and maps the change to one call.</div><div class="c2">Its route inside Adobe is its own. The calling agent sees only what Coworker reports. This turn took 55 s live.</div></div></div>
+  <div class="cap" id="cap5"><div class="n">5</div><div><div class="c1">Coworker does not act yet. It pauses and sends back its plan.</div><div class="c2">status "input_required", kind "plan_approval": the turn waits for a person.</div></div></div>
+  <div class="cap" id="cap6"><div class="n">6</div><div><div class="c1">Claude relays the plan to the person, word for word.</div><div class="c2">Claude may not answer for the person. The app enforces that in code.</div></div></div>
+  <div class="cap" id="cap7"><div class="n">7</div><div><div class="c1">The person approves. The exact words go back to Coworker, in the same conversation.</div><div class="c2">A plain "Approve." runs the plan. In the first live try, extra words read as changes, and Coworker sent a revised plan.</div></div></div>
+  <div class="cap" id="cap8"><div class="n">8</div><div><div class="c1">Coworker makes the one create call. AEM rejects it.</div><div class="c2">The call needs a type field that Coworker's create schema does not have. Coworker stops, as asked.</div></div></div>
+  <div class="cap" id="cap9"><div class="n">9</div><div><div class="c1">Coworker reports the failure over MCP, and Claude marks the step blocked.</div><div class="c2">No second try: a failed change is retried only if the person asks.</div></div></div>
+  <div class="cap" id="cap10"><div class="n">10</div><div><div class="c1">AEM is read back over a separate, read-only MCP connection: 0 collections.</div><div class="c2">Checked after every run. Nothing in Adobe changed.</div></div></div>
+
+  <div id="outcome">
+    <div class="kicker">What happened, live in a trial org &middot; 2026-12-05</div>
+    <h3>The whole path works. The change itself did not land yet.</h3>
+    <div class="cols">
+      <div class="col">
+        <h4><span class="ic" style="background: var(--ok)">&#10003;</span>Worked</h4>
+        <ul>
+          <li>Claude called Coworker over MCP, pinned to the trial org.</li>
+          <li>Coworker's plan reached a person, word for word.</li>
+          <li>The approval went back, and Coworker acted in AEM Assets.</li>
+          <li>The failure came back, and AEM was read back: nothing changed.</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h4><span class="ic" style="background: var(--warn)">!</span>Not yet</h4>
+        <ul>
+          <li>The change. AEM rejected both of Coworker's create calls: a required type field was missing, and Coworker's create schema does not have it.</li>
+          <li>Learned: ask Coworker for its plan in the same message as the change, and approve with a plain "Approve."</li>
+        </ul>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>42</b><span>ask_aep_agent calls, live</span></div>
+      <div class="stat"><b>24</b><span>Coworker conversations</span></div>
+      <div class="stat"><b>2</b><span>create calls, both rejected</span></div>
+      <div class="stat"><b style="color: var(--ok)">0</b><span>changes in Adobe</span></div>
+    </div>
+    <div class="fine">Observed with our own client, not a supported Adobe path. Every message shown is simplified, and every id is a placeholder.</div>
+  </div>
+</div>
+
+<div id="controls" hidden>
+  <button id="b-prev" title="Previous step (Left)">Prev</button>
+  <button id="b-play" title="Play or pause (Space)">Pause</button>
+  <button id="b-next" title="Next step (Right)">Next</button>
+  <input id="b-seek" type="range" min="0" step="0.01">
+  <label><input id="b-step" type="checkbox">stop at each step (S)</label>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const easeIO = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+  const lerp = (a, b, k) => a + (b - a) * k;
+  // Opacity of something shown from a to b, fading in over fi and out over fo seconds.
+  function vis(t, a, b, fi = 0.35, fo = 0.35) {
+    if (t < a || t > b) return 0;
+    const i = fi > 0 ? clamp((t - a) / fi) : 1;
+    const o = fo > 0 ? clamp((b - t) / fo) : 1;
+    return easeIO(Math.min(i, o));
+  }
+  const anyVis = (t, spans, fi, fo) => spans.reduce((m, [a, b]) => Math.max(m, vis(t, a, b, fi, fo)), 0);
+
+  // Beat start times, in seconds. Steps 1 to 10 are cast to check; outcome closes the loop.
+  const T = { title: 0, cast: 4.5, work: 11, call: 15.5, think: 21.5, plan: 26, relay: 31, approve: 36, create: 42.5, report: 48.5, check: 52.5, outcome: 58.5, end: 67 };
+  const BEATS = [T.title, T.cast, T.work, T.call, T.think, T.plan, T.relay, T.approve, T.create, T.report, T.check, T.outcome];
+  const COLOR = { claude: "#e08a6b", coworker: "#6f8cff", human: "#3fbf8a", aem: "#c39bff", danger: "#f07171", ok: "#5fcf95", muted: "#7d7a73" };
+
+  // Directed wires. Each packet gets its own copy of the path, drawn as a trail behind it.
+  const WIRES = {
+    relayDown: "M205,214 L205,303",
+    relayUp: "M205,303 L205,214",
+    oneFwd: "M332,365 L583,365",
+    oneBack: "M583,365 L332,365",
+    twoFwd: "M817,365 L993,365",
+    twoBack: "M993,365 L817,365",
+    threeA: "M205,427 L205,522 Q205,540 223,540 L788,540",
+    threeABack: "M788,540 L223,540 Q205,540 205,522 L205,427",
+    threeB: "M1022,540 L1092,540 Q1110,540 1110,522 L1110,427",
+    threeBBack: "M1110,427 L1110,522 Q1110,540 1092,540 L1022,540",
+  };
+  const PACKETS = [
+    { w: "oneFwd", a: T.call + 0.6, d: 1.6, c: "claude", label: "ask_aep_agent" },
+    { w: "oneBack", a: T.plan + 0.3, d: 1.6, c: "coworker", label: "plan" },
+    { w: "relayUp", a: T.relay + 0.5, d: 1.0, c: "claude", label: "the plan" },
+    { w: "relayDown", a: T.approve + 1.9, d: 0.9, c: "human", label: "Approve." },
+    { w: "oneFwd", a: T.approve + 2.9, d: 1.4, c: "human", label: "Approve." },
+    { w: "twoFwd", a: T.create + 0.4, d: 1.4, c: "coworker", label: "create" },
+    { w: "twoBack", a: T.create + 2.4, d: 1.2, c: "danger", label: "rejected" },
+    { w: "oneBack", a: T.report + 0.3, d: 1.5, c: "coworker", label: "failed, stopped" },
+    { w: "threeA", a: T.check + 0.4, d: 1.6, c: "claude", label: "read-api" },
+    { w: "threeB", a: T.check + 2.1, d: 0.9, c: "aem", label: "read" },
+    { w: "threeBBack", a: T.check + 3.2, d: 0.8, c: "ok", label: "0" },
+    { w: "threeABack", a: T.check + 4.0, d: 1.4, c: "ok", label: "0 collections" },
+  ];
+
+  // When each node is lit, and what its status line says.
+  const HL = {
+    you: [[T.relay + 1.5, T.approve + 2.4]],
+    claude: [[T.work + 4.0, T.call + 2.4], [T.plan + 1.9, T.relay + 1.5], [T.approve + 2.8, T.approve + 3.4], [T.report + 1.8, T.check + 0.6], [T.check + 5.3, T.outcome]],
+    coworker: [[T.call + 2.2, T.plan + 1.0], [T.approve + 4.3, T.report + 1.0]],
+    aem: [[T.create + 1.8, T.report + 0.6], [T.check + 3.0, T.outcome]],
+    aemmcp: [[T.check + 2.0, T.check + 4.2]],
+  };
+  const STATES = {
+    you: [[T.relay + 1.5, T.approve + 1.6, "a plan to review", "human"], [T.approve + 1.6, T.outcome + 1, "approved", "human"]],
+    claude: [
+      [T.work + 4.2, T.call + 0.6, "work item MKT-106", "claude"],
+      [T.call + 0.6, T.plan + 1.9, "waiting on Coworker", "muted"],
+      [T.plan + 1.9, T.relay + 0.5, "plan received", "claude"],
+      [T.relay + 0.5, T.approve + 2.8, "waiting on the person", "muted"],
+      [T.approve + 2.8, T.report + 1.8, "waiting on Coworker", "muted"],
+      [T.report + 1.8, T.check + 5.3, "step blocked", "danger"],
+      [T.check + 5.3, T.outcome + 1, "checked: nothing changed", "ok"],
+    ],
+    coworker: [
+      [T.call + 2.2, T.plan + 0.3, "timer", "coworker"],
+      [T.plan + 0.3, T.approve + 4.3, "paused for a person", "muted"],
+      [T.approve + 4.3, T.create + 3.6, "running the plan", "coworker"],
+      [T.create + 3.6, T.outcome + 1, "stopped, as asked", "muted"],
+    ],
+    aem: [[T.create + 1.9, T.check + 3.0, "rejected", "danger"], [T.check + 3.0, T.outcome + 1, "0 collections, unchanged", "ok"]],
+  };
+  const APPEAR = { "n-claude": T.cast + 0.3, "n-you": T.cast + 0.9, "n-coworker": T.cast + 1.6, "n-aem": T.cast + 2.2, "n-aemmcp": T.cast + 2.8 };
+  const REGIONS = { "reg-our": T.cast, "rl-our": T.cast + 0.2, "reg-adobe": T.cast + 1.3, "rl-adobe": T.cast + 1.5 };
+  const DRAW = [
+    ["w-relay", T.cast + 3.3, ["wl-relay"]],
+    ["w-1", T.cast + 3.7, ["wl-1", "wl-1s"]],
+    ["w-2", T.cast + 4.1, ["wl-2", "wl-2s"]],
+    ["w-3a", T.cast + 4.5, ["wl-3"]],
+    ["w-3b", T.cast + 5.0, []],
+  ];
+  const CARDS = [
+    ["card-call", T.call + 0.3, T.plan + 0.4],
+    ["card-plan", T.plan + 0.4, T.relay + 0.6],
+    ["card-approve", T.approve + 2.7, T.create + 0.2],
+    ["card-create", T.create + 0.3, T.report + 0.2],
+    ["card-report", T.report + 0.2, T.check + 0.2],
+    ["card-check", T.check + 0.3, T.outcome],
+  ];
+  const CAPS = [
+    ["cap1", T.cast + 0.4, T.work], ["cap2", T.work, T.call], ["cap3", T.call, T.think], ["cap4", T.think, T.plan], ["cap5", T.plan, T.relay],
+    ["cap6", T.relay, T.approve], ["cap7", T.approve, T.create], ["cap8", T.create, T.report], ["cap9", T.report, T.check], ["cap10", T.check, T.outcome],
+  ];
+
+  // Build the packets.
+  const trails = $("trails");
+  const packetLayer = $("packets");
+  for (const p of PACKETS) {
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", WIRES[p.w]);
+    path.setAttribute("class", "trail");
+    path.setAttribute("stroke", COLOR[p.c]);
+    trails.appendChild(path);
+    p.path = path;
+    p.L = path.getTotalLength();
+    path.style.strokeDasharray = `${p.L} ${p.L}`;
+    const g = document.createElementNS(NS, "g");
+    const rect = document.createElementNS(NS, "rect");
+    const text = document.createElementNS(NS, "text");
+    text.textContent = p.label;
+    text.setAttribute("font-family", getComputedStyle(document.body).fontFamily);
+    text.setAttribute("font-size", "13.5");
+    text.setAttribute("font-weight", "700");
+    text.setAttribute("fill", "#101216");
+    g.appendChild(rect);
+    g.appendChild(text);
+    packetLayer.appendChild(g);
+    const w = text.getComputedTextLength() + 20;
+    rect.setAttribute("x", String(-w / 2));
+    rect.setAttribute("y", "-11.5");
+    rect.setAttribute("width", String(w));
+    rect.setAttribute("height", "23");
+    rect.setAttribute("rx", "11.5");
+    rect.setAttribute("fill", COLOR[p.c]);
+    rect.setAttribute("stroke", "#101216");
+    rect.setAttribute("stroke-width", "2.5");
+    text.setAttribute("x", String(-w / 2 + 10));
+    text.setAttribute("y", "4.6");
+    g.style.opacity = "0";
+    p.g = g;
+  }
+  for (const [id] of DRAW) {
+    const el = $(id);
+    el.dataset.len = String(el.getTotalLength());
+  }
+
+  // Step dots.
+  const dots = $("dots");
+  for (let i = 0; i < 10; i++) dots.appendChild(document.createElement("i"));
+
+  const nodeEls = {};
+  for (const k of ["you", "claude", "coworker", "aem", "aemmcp"]) {
+    const n = $("n-" + k);
+    nodeEls[k] = { n, hl: n.querySelector(".hl"), st: n.querySelector(".st"), last: "" };
+  }
+  const setOp = (el, v) => { el.style.opacity = String(Math.round(v * 1000) / 1000); };
+  const mmss = (s) => `0:${String(Math.round(s)).padStart(2, "0")}`;
+
+  function render(t) {
+    // Title, diagram, header, outcome. Large crossfades are kept short: each frame of one costs a full GIF frame.
+    setOp($("title"), Math.max(vis(t, -1, T.cast, 0, 0.35), vis(t, T.end - 0.4, T.end + 1, 0.4, 0)));
+    setOp($("diagram"), vis(t, T.cast, T.outcome + 0.3, 0.3, 0.3));
+    setOp($("front"), t < T.outcome ? 1 : 0);
+    setOp($("header"), vis(t, T.cast, T.outcome + 0.3, 0.3, 0.3));
+    const oOp = vis(t, T.outcome + 0.25, T.end - 0.4, 0.35, 0.35);
+    setOp($("outcome"), oOp);
+    $("outcome").style.transform = `translateY(${(1 - oOp) * 14}px)`;
+
+    // Steps.
+    let step = 0;
+    for (let i = 1; i <= 10; i++) if (t >= BEATS[i]) step = i;
+    $("step-lbl").textContent = step ? `Step ${step} of 10` : "";
+    [...dots.children].forEach((d, i) => { d.className = i + 1 < step ? "past" : i + 1 === step ? "now" : ""; });
+
+    // Regions, nodes, wires.
+    for (const [id, a] of Object.entries(REGIONS)) setOp($(id), easeOut(clamp((t - a) / 0.6)));
+    // AEM shakes when it rejects the call.
+    const sh = t - (T.create + 1.8);
+    const shake = sh > 0 && sh < 0.6 ? Math.sin(sh * 42) * 6 * (1 - sh / 0.6) : 0;
+    for (const [id, a] of Object.entries(APPEAR)) {
+      const k = easeOut(clamp((t - a) / 0.5));
+      const el = $(id);
+      setOp(el, k);
+      el.style.transform = `translate(${id === "n-aem" ? shake.toFixed(2) : 0}px, ${(1 - k) * 10}px)`;
+    }
+    for (const [id, a, labels] of DRAW) {
+      const el = $(id);
+      const k = easeIO(clamp((t - a) / 0.7));
+      if (el.classList.contains("dashed")) {
+        setOp(el, k);
+      } else {
+        const L = Number(el.dataset.len);
+        el.style.strokeDasharray = `${L} ${L}`;
+        el.style.strokeDashoffset = String(L * (1 - k));
+      }
+      for (const l of labels) setOp($(l), easeOut(clamp((t - a - 0.3) / 0.5)));
+    }
+
+    // Node highlights and status lines.
+    for (const [k, e] of Object.entries(nodeEls)) {
+      const hv = anyVis(t, HL[k] || [], 0.3, 0.45);
+      setOp(e.hl, hv);
+      if (k === "aem") e.hl.style.setProperty("--c", t < T.check ? COLOR.danger : COLOR.ok);
+      const s = (STATES[k] || []).find(([a, b]) => t >= a && t <= b);
+      let op = 0;
+      if (s) {
+        const [a, b, txt, col] = s;
+        let label = txt;
+        if (txt === "timer") label = `working · ${mmss(55 * clamp((t - a) / (b - a)))}`;
+        if (label !== e.last) { e.st.textContent = label; e.last = label; }
+        e.st.style.color = COLOR[col] || col;
+        op = vis(t, a, b, 0.25, 0.25);
+        if (b > T.outcome) op = vis(t, a, T.outcome + 1, 0.25, 0);
+      }
+      setOp(e.st, op);
+    }
+    // Coworker's working notes.
+    [...$("notes").children].forEach((d, i) => {
+      const a = T.think + 0.4 + i * 1.2;
+      const k = vis(t, a, T.plan + 0.6, 0.4, 0.4);
+      setOp(d, k);
+      d.style.transform = `translateX(${(1 - k) * 8}px)`;
+    });
+
+    // The work item arrives, then flies into the Claude agent.
+    const wa = T.work + 0.3, wf = T.work + 3.3, we = T.work + 4.2;
+    const work = $("work");
+    if (t < wa || t > we) setOp(work, 0);
+    else if (t < wf) {
+      const k = easeOut(clamp((t - wa) / 0.5));
+      setOp(work, k);
+      work.style.transform = `translateY(${(1 - k) * 12}px)`;
+    } else {
+      const k = easeIO(clamp((t - wf) / (we - wf)));
+      setOp(work, 1 - k * k);
+      work.style.transform = `translate(${-395 * k}px, ${194 * k}px) scale(${1 - 0.85 * k})`;
+    }
+
+    // The plan card at the person, the cursor and the click.
+    const pa = T.relay + 1.5, pb = T.approve + 4.0;
+    const pk = vis(t, pa, pb, 0.4, 0.4);
+    setOp($("plan"), pk);
+    $("plan").style.transform = `scale(${lerp(0.96, 1, pk)})`;
+    const click = T.approve + 1.6;
+    const pressed = t >= click && t < click + 0.3;
+    $("btn-yes").style.filter = pressed ? "brightness(1.25)" : "none";
+    $("btn-yes").style.transform = pressed ? "scale(0.96)" : "none";
+    const note = $("plan-note");
+    const sent = t >= click + 0.2;
+    const noteText = sent ? "Sent to Coworker, word for word." : 'A plain "Approve." runs the plan.';
+    if (note.textContent !== noteText) note.textContent = noteText;
+    note.style.color = sent ? COLOR.human : "";
+    const ca = T.approve + 0.2, cm = T.approve + 1.4, cb = T.approve + 2.8;
+    const cur = $("cursor");
+    if (t < ca || t > cb) cur.setAttribute("opacity", "0");
+    else {
+      const k = easeIO(clamp((t - ca) / (cm - ca)));
+      const x = lerp(700, 443, k), y = lerp(330, 191, k);
+      const sc = pressed ? 0.88 : 1;
+      cur.setAttribute("transform", `translate(${x},${y}) scale(${sc})`);
+      cur.setAttribute("opacity", String(Math.min(clamp((t - ca) / 0.2), clamp((cb - t) / 0.3))));
+    }
+    const rp = clamp((t - click) / 0.5);
+    const ripple = $("ripple");
+    ripple.setAttribute("cx", "443");
+    ripple.setAttribute("cy", "191");
+    ripple.setAttribute("r", String(4 + 24 * easeOut(rp)));
+    ripple.setAttribute("opacity", t >= click && rp < 1 ? String(0.75 * (1 - rp)) : "0");
+
+    // Message cards.
+    for (const [id, a, b] of CARDS) {
+      const k = vis(t, a, b, 0.25, 0.25);
+      setOp($(id), k);
+      $(id).style.transform = `translateY(${(1 - k) * 8}px)`;
+    }
+    const waitA = T.call + 2.2, waitB = T.plan + 0.3;
+    const wait = $("call-wait");
+    if (t >= waitA && t <= waitB) {
+      wait.textContent = `Waiting for Coworker's result · ${mmss(55 * clamp((t - waitA) / (waitB - waitA)))} (55 s live, shown faster)`;
+      setOp(wait, vis(t, waitA, waitB + 1, 0.3, 0));
+    } else if (t < waitA) { setOp(wait, 0); }
+    setOp($("create-reject"), vis(t, T.create + 1.9, T.report + 1, 0.3, 0));
+    setOp($("check-result"), vis(t, T.check + 5.4, T.outcome + 1, 0.3, 0));
+
+    // Captions.
+    for (const [id, a, b] of CAPS) setOp($(id), vis(t, a, b, 0.25, 0.25));
+
+    // Packets and their trails.
+    for (const p of PACKETS) {
+      const end = p.a + p.d;
+      const k = easeIO(clamp((t - p.a) / p.d));
+      const op = t < p.a || t > end + 0.3 ? 0 : Math.min(clamp((t - p.a) / 0.15), clamp((end + 0.3 - t) / 0.3));
+      const pt = p.path.getPointAtLength(p.L * k);
+      p.g.setAttribute("transform", `translate(${pt.x.toFixed(2)},${pt.y.toFixed(2)})`);
+      p.g.style.opacity = String(op);
+      p.path.style.strokeDashoffset = String(p.L * (1 - k));
+      p.path.style.opacity = String(t < p.a ? 0 : t <= end ? 0.85 : 0.85 * clamp(1 - (t - end) / 0.9));
+    }
+  }
+
+  // Playback in the browser. A capture (docs/tools/render-gif.mjs) calls render(t) itself.
+  const params = new URLSearchParams(location.search);
+  const capture = params.has("capture");
+  const stage = $("stage");
+  const fit = () => stage.style.setProperty("--s", String(Math.min(innerWidth / 1280, innerHeight / 720)));
+  addEventListener("resize", fit);
+  fit();
+  window.__anim = { duration: T.end, beats: BEATS.slice(), render };
+  if (capture) { render(0); return; }
+
+  let cur = Number(params.get("t")) || 0;
+  let playing = !params.has("t");
+  let stepMode = params.has("step");
+  let started = performance.now() - cur * 1000;
+  const ctl = $("controls");
+  const seekEl = $("b-seek");
+  ctl.hidden = false;
+  seekEl.max = String(T.end);
+  $("b-step").checked = stepMode;
+  const beatEnd = (x) => BEATS.find((b) => b > x + 0.001) ?? T.end;
+  const seek = (x) => { cur = clamp(x, 0, T.end - 0.001); started = performance.now() - cur * 1000; };
+  const setPlaying = (v) => { playing = v; if (v) seek(cur >= T.end - 0.01 ? 0 : cur); $("b-play").textContent = v ? "Pause" : "Play"; };
+  const next = () => { seek(beatEnd(cur)); setPlaying(true); };
+  const prev = () => { const before = BEATS.filter((b) => b < cur - 0.6); seek(before.length ? before[before.length - 1] : 0); setPlaying(true); };
+  $("b-play").onclick = () => setPlaying(!playing);
+  $("b-next").onclick = next;
+  $("b-prev").onclick = prev;
+  $("b-step").onchange = (e) => { stepMode = e.target.checked; };
+  seekEl.oninput = () => { seek(Number(seekEl.value)); };
+  addEventListener("keydown", (e) => {
+    if (e.key === " ") { e.preventDefault(); setPlaying(!playing); }
+    else if (e.key === "ArrowRight") next();
+    else if (e.key === "ArrowLeft") prev();
+    else if (e.key === "Home") { seek(0); setPlaying(true); }
+    else if (e.key === "s" || e.key === "S") { stepMode = !stepMode; $("b-step").checked = stepMode; }
+  });
+  let idle;
+  const wake = () => { ctl.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => ctl.classList.add("idle"), 2500); };
+  addEventListener("mousemove", wake);
+  wake();
+  let stopAt = beatEnd(cur);
+  function frame(now) {
+    if (playing) {
+      let x = (now - started) / 1000;
+      if (stepMode && x >= stopAt - 0.02 && cur < stopAt - 0.02) { x = stopAt - 0.02; seek(x); setPlaying(false); }
+      if (x >= T.end) { seek(0); x = 0; }
+      cur = x;
+      if (!stepMode || x < stopAt - 0.02) stopAt = beatEnd(x);
+    } else {
+      stopAt = beatEnd(cur);
+    }
+    seekEl.value = String(cur);
+    render(cur);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

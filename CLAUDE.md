@@ -2,7 +2,7 @@
 
 Working agreement for people and AI agents in this repo. `AGENTS.md` is a symlink to this file, so Claude Code, Codex and other agents read the same rules. Before working in a subfolder, also read its `README.md`.
 
-**Start here:** the newest folder in `ai-docs/` says where things stand and what is next. Today that is `ai-docs/2026-12-04-coworker-orchestrator/` (the story app): read `initial-intent.md`, `prompt-log-0-story-app.md`, `prompt-log-1-live-integration.md`, `prompt-log-2-live-change.md`, `decisions.md`, `test-results.md` and `status-and-next.md`, in that order. The folder before it, `ai-docs/2026-12-04-intent-and-first-poc/`, has the project's intent and the POC.
+**Start here:** the newest folder in `ai-docs/` says where things stand and what is next. Today that is `ai-docs/2026-12-04-coworker-orchestrator/` (the story app): read `initial-intent.md`, `prompt-log-0-story-app.md`, `prompt-log-1-live-integration.md`, `prompt-log-2-live-change.md`, `prompt-log-3-talk-docs.md`, `decisions.md`, `test-results.md` and `status-and-next.md`, in that order. The folder before it, `ai-docs/2026-12-04-intent-and-first-poc/`, has the project's intent and the POC.
 
 ## What this is
 
@@ -31,6 +31,7 @@ docs/                  talk material for people
 - Every app, server and POC has its own `package.json`, `README.md` (how to run, what it proved) and `.env.example` with variable names only.
 - No root `package.json` or workspaces until two pieces share code. Then add npm workspaces and a `packages/` folder.
 - The plugin marketplace manifest goes in `.claude-plugin/marketplace.json` at the root, added with the first plugin.
+- A write-up for people about the talk or the demo goes in the root `docs/`, named `yyyy-mm-dd-topic.md` and listed in `docs/README.md`. It must read on GitHub with nothing to run: a Mermaid block, or a small GIF rendered from an HTML source next to it (see `docs/README.md`). Later work gets a new dated file; an old one stays as the record of its day.
 - A write-up about one piece (like the claude.ai connector capture) goes in that piece's `docs/`, named `yyyy-mm-dd-topic.md`. Working notes about the project go in `ai-docs/` (next section). Times are US Eastern. No new markdown files at the repo root.
 
 ## ai-docs

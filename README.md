@@ -18,13 +18,15 @@ Jack builds the external MCP servers, mocks and AI pieces. Demos will likely be 
 
 One campaign runs end to end. A Claude Agent SDK app drives each step and tells the story as it goes: what the agent is trying to do at that moment, and how it is using Coworker to do it. Later pieces add a skills library, plugins with MCP connections (so Coworker can call out), and a plugin marketplace, all from this repo.
 
-## Status (2026-12-04)
+## Status (2026-12-05)
 
 | Piece | State |
 |---|---|
 | [CX Coworker / AEM MCP from the Claude Agent SDK](references/poc/claude/cx-coworker-agent-sdk-poc/) | **Working POC.** The Agent SDK runs on a Claude subscription token, signs in to Adobe's AEM and Coworker MCP servers with its own OAuth client, lists their tools, makes read-only calls, and got an answer from Coworker's `ask_aep_agent`. First proof for pattern 2. |
-| [Story app: coworker-orchestrator](apps/coworker-orchestrator/) | **Working.** A Claude Agent SDK agent owns a work item and uses Coworker as its coworker. A live dashboard shows who holds the work, what the agent is doing, what Coworker returns, what it learned, and a full trace, with replay and presenter mode. Runs end to end against a mock Coworker; live read-only lookups tested. |
+| [Story app: coworker-orchestrator](apps/coworker-orchestrator/) | **Working.** A Claude Agent SDK agent owns a work item and uses Coworker as its coworker. A live dashboard shows who holds the work, what the agent is doing, what Coworker returns, what it learned, and a full trace, with replay and presenter mode. Runs end to end against a mock Coworker, and live: Coworker's questions and plans reach a person, and one approved change was attempted in AEM Assets (AEM rejected the call, so nothing changed). |
 | MCP servers, skills, plugins, marketplace | Planned. Each has a home below with a README. |
+
+See it without running anything: [docs/2026-12-05-coworker-over-mcp.md](docs/2026-12-05-coworker-over-mcp.md) shows the live sequence as an animation, with every use case tried so far.
 
 Where things stand and what is next: [ai-docs/2026-12-04-coworker-orchestrator/status-and-next.md](ai-docs/2026-12-04-coworker-orchestrator/status-and-next.md).
 
