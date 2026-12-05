@@ -69,7 +69,11 @@ async function connect() {
   const orgs = await session.callTool("core_list_orgs", {});
   try {
     const parsed = JSON.parse(toolResultText(orgs?.content)) as { orgs?: Array<{ orgName?: string; orgId?: string }> };
-    for (const o of parsed.orgs ?? []) if (o.orgName && o.orgName.length >= 3) terms.push(o.orgName);
+    const names = (parsed.orgs ?? []).map((o) => o.orgName).filter((n): n is string => !!n && n.length >= 3);
+    terms.push(...names);
+    // Kept (gitignored, names only) so `probe show` masks them too, without connecting.
+    mkdirSync(PROBE_DIR, { recursive: true, mode: 0o700 });
+    writeSecretJson(join(PROBE_DIR, "org-names.json"), names);
     if (!(parsed.orgs ?? []).some((o) => o.orgId === cfg.orgId)) fail("COWORKER_ORG_ID is not one of your orgs (core_list_orgs).");
   } catch (e) {
     if (e instanceof SyntaxError) fail("core_list_orgs did not return JSON; cannot check the org pin.");
@@ -136,7 +140,8 @@ async function main() {
   if (cmd === "show") {
     const name = process.argv[3] ?? fail("usage: probe show <capture>");
     const cfg = loadConfig();
-    terms = [...cfg.redactTerms];
+    const cached = join(PROBE_DIR, "org-names.json");
+    terms = [...cfg.redactTerms, ...(existsSync(cached) ? (JSON.parse(readFileSync(cached, "utf8")) as string[]) : [])];
     const c = loadCapture(name);
     if (c.tool === "ask_aep_agent") describeAsk(c, cfg.orgId, true);
     else console.log(clip(JSON.stringify(c.result), 4000));

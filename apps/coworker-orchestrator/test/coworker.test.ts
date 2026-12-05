@@ -90,6 +90,12 @@ test("a user_question's questions come from suspend.questions, not from the resp
   assert.deepEqual(suspendQuestions({ questions: [{ question: "  " }, "x"] }), []);
 });
 
+test("questions on a kind other than user_question keep Coworker's own text too", () => {
+  const prompt = relayPrompt({ response: `${NOTICE}\n\nApprove renaming the audience?`, suspend: { ...QUESTION_SUSPEND, kind: "entity_mutation" } });
+  assert.ok(prompt.startsWith("Approve renaming the audience?\n\n"), "what is being approved comes first");
+  assert.ok(prompt.includes("1. **Reference page:**"));
+});
+
 test("a plan approval shows the plan once; other kinds show the response after the host line", () => {
   const plan = "# Plan\n\n1. Clone the reference page.";
   const withPlan = relayPrompt({ response: `${NOTICE}\n\nReview the plan below and approve it, or describe the changes you want.\n\n${plan}`, suspend: { kind: "plan_approval", plan_content: plan } });

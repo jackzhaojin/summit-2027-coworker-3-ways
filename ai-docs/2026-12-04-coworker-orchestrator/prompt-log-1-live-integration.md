@@ -1,6 +1,6 @@
 # Prompt log 1: live integration with Coworker's ask_aep_agent
 
-Date: 2026-12-05, about 01:10 to 01:55 US Eastern
+Date: 2026-12-05, about 01:10 to 02:30 US Eastern
 Session: the same Claude Code session as prompt log 0, on `main`.
 
 How the live round went, in order. Jack's words are quoted where they set direction. Account details, ids, org and site names, and quotes of Coworker's answers are left out.
@@ -68,3 +68,22 @@ The landing page plan came back as a signed link to a document Coworker wrote. T
 - The replay fixtures were recorded again with the live-shaped mock.
 
 Results are in `test-results.md`, under "Live integration".
+
+## 7. Review before the push
+
+The advisor reviewed the commit before it was pushed and found five things. All were fixed in a follow-up:
+
+- **The live browser test could send a reply with no refusal in it** when every question had options. Every form reply now carries the no-changes sentence.
+- **Questions on any kind other than `user_question` would have dropped Coworker's own text.** Only `user_question` shows its questions alone.
+- **A run started in the terminal showed a working form** in the dashboard. Its questions are read-only now.
+- **The engine wiring had no offline test.** Now `message-map` covers a live-shaped question turn, `story-tools` covers what the agent is told, and a browser test answers a mock brief through the form.
+- **Some counts were stale.**
+
+Rerunning the browser suite after a failed test showed a real bug: Home disabled Start while any followed run looked active, so a log left by a crash or a killed server blocked new runs for 5 minutes. Only the server's own run blocks now, with a test.
+
+The live browser test then ran twice more:
+
+- **The first run stalled.** It picked "a specific past campaign" without naming one, so Claude asked the person which campaign, and the test did not answer Claude's own questions. It does now.
+- **The second run passed.** Its first Coworker call failed on Coworker's side with no episode id. Claude retried, and the retry worked.
+
+Final tally: 27 `ask_aep_agent` calls in 15 conversations, nothing in Adobe changed.

@@ -9,14 +9,14 @@ There were three rounds. The first built the app and tested it by hand. The seco
 | Check | Result |
 |---|---|
 | `COWORKER_LIVE_TESTS=1 npm run test:live`: the contract and the whole loop against Adobe's live Coworker | 6 of 6 pass (3 min 14 s) |
-| `E2E_LIVE=1 npx playwright test e2e/live.spec.ts`: the dashboard against live Coworker | 1 of 1 passes (1.5 min) |
-| Live `ask_aep_agent` calls in the trial org | 22 calls in 13 Coworker conversations; nothing in Adobe was changed |
-| `npm test`: unit and integration tests, no network, no tokens | 133 tests in 18 files pass |
+| `E2E_LIVE=1 npx playwright test e2e/live.spec.ts`: the dashboard against live Coworker | 1 of 1 passes (4.6 min), after the two fixes in "Found by the live round" |
+| Live `ask_aep_agent` calls in the trial org | 27 calls in 15 Coworker conversations; nothing in Adobe was changed |
+| `npm test`: unit and integration tests, no network, no tokens | 135 tests in 18 files pass |
 | `npm run typecheck`: server, dashboard and browser tests (live suite included) | passes |
 | `npm run build` | passes |
-| `npm run test:e2e`: the dashboard in Chromium (Playwright), against its own server | 9 of 9 pass with a Claude token; the live test skips unless opted in |
+| `npm run test:e2e`: the dashboard in Chromium (Playwright), against its own server | 11 of 11 pass with a Claude token; the live test skips unless opted in |
 | A fresh clone on the same Mac: `npm ci`, tests, typecheck, build, `check:runs`, browser tests without a token | passes; the first try found the no-token phone-width bug below |
-| `npm run check:runs`: the run rules over every run log | 48 logs, 0 errors (live runs included); 6 logs warn that a step was left open |
+| `npm run check:runs`: the run rules over every run log | 51 logs, 0 errors (live runs included); warnings: steps left open in 6, and one live run cut off by its test |
 | Agent runs with a real Claude token | 10 in the first round; 18 mock cases, 4 live read-only runs and 2 fixture recordings in the second |
 | Independent code review | 8 findings (1 high, 4 medium, 3 low), all fixed, each with a test |
 
@@ -64,12 +64,16 @@ Each run was checked for the same invariants, and all held on every run:
 | LT2 | Campaign brief (live suite) | allow | 91.0 s | 11 | $0.053 | 2 (21, 46) | `user_question`, relayed | partial |
 | LT3 | Readiness check, approval denied (live suite) | ask, denied by script | 20.3 s | 13 | $0.041 | 0 | - | partial |
 | LE1 | Campaign brief, in the dashboard (live browser test) | ask, approved in the UI | 87.4 s | 11 | $0.056 | 2 (21, 42) | `user_question`, answered in the form | partial |
+| LE2 | The same, after the review fixes | ask, approved in the UI | cut off | - | - | 2 (21, 9) | `user_question`, answered in the form | stalled: Claude asked the person a follow-up the test did not answer |
+| LE3 | The same, with the test answering Claude's own questions | ask, approved twice in the UI | 275 s | 12 | $0.057 | 2 (18, 173), plus 1 failed call | `user_question`, answered in the form | partial |
 
 - **The trial org is thin, and the agent said so instead of guessing.** Experience Platform reads failed because the user's profile has no region set. Coworker's own client is not allowed into the AEM author environment (403). Analytics data views are denied. Those runs ended blocked or partial, with the admin fixes listed.
 - **LA2 and LA4 show the relay end to end, live.** Coworker asked, the person got its questions in full, the reply went back word for word, and Coworker carried on in the same episode. In LA2, Coworker returned the plan as a document link instead of asking for plan approval, because the work item asked only for the plan.
 - **LA4, LT2 and LE1:** Claude passed the work item's own words, as Coworker's tool description asks, and Coworker answered with its brief questions. In P3 the same request in other words was drafted without questions.
 - **LE1 was driven by the live browser test.** The test clicked Approve and answered the form, so the log records those as the dashboard user's ("by you"). It picked each question's first option and wrote the no-changes sentence in each free-text field.
-- **Live latency:** a Coworker turn took 6 to 85 seconds; whole runs took 55 to 115 seconds.
+- **Live latency:** a Coworker turn took 6 to 173 seconds; whole runs took 55 to 275 seconds.
+- **A live call can fail on Coworker's side.** In LE3 the first `ask_aep_agent` call came back as an error with no episode id. Claude retried it, ask mode asked for approval again, and the retry worked. The card showed "error", and the checker stayed clean.
+- **Coworker's questions differ between runs** for the same brief (5, 4 and 3 questions, with different headers). That is why the live tests check invariants, not wording.
 
 ### Found by the live round, all fixed
 
@@ -82,6 +86,10 @@ Each run was checked for the same invariants, and all held on every run:
 | The mock's suspend payloads and text block were invented | they now follow the live shapes | `mock` tests; fixtures recorded again |
 | Org ids inside URLs (`<id>_AdobeOrg`) and signed-URL signatures were not masked | both masked | `redact` tests; checked over LA2's log |
 | The mock read "No, I don't approve" as approval | a decline never counts as consent | `mock` tests |
+| Questions on a kind other than `user_question` would have dropped Coworker's own text | only `user_question` shows questions alone; other kinds keep their text, and the dashboard shows it first | `coworker` tests |
+| A run started in the terminal showed a working answer form in the dashboard | its questions are shown read-only | the read-only rules |
+| Home disabled Start while any followed run looked active, so a log left by a crash blocked new runs for 5 minutes | only this server's own run blocks a new one | browser test with an orphaned log |
+| The live browser test could send a reply with no refusal in it, and did not answer Claude's own questions | every form reply carries the no-changes sentence; Claude's questions get a placeholder answer | LE3 |
 
 ### Live integration tests (repeatable)
 
@@ -89,7 +97,7 @@ Each run was checked for the same invariants, and all held on every run:
   - the contract: tools, annotations and input fields against the mock; lookups and the org pin; one turn and a follow-up, with what the model sees;
   - the readiness check and the brief through the runner, with invariant checks and relay checks;
   - ask mode with the call denied, which starts no conversation.
-- **`e2e/live.spec.ts`**, 1 of 1: run LE1 above, with no raw id on the Coworker tab and every rule check holding.
+- **`e2e/live.spec.ts`**, 1 of 1: runs LE1 and LE3 above, with no raw id on the Coworker tab and every rule check holding. LE2 stalled on a gap in the test, now fixed.
 
 ## Unit and integration tests
 
@@ -98,11 +106,11 @@ Each run was checked for the same invariants, and all held on every run:
 | File | Tests | What it covers |
 |---|---|---|
 | `permissions` | 15 | the guard: pre-approved and denied tools, the three `ask_aep_agent` policies, approvals and timeouts, the relay rule (refusals, word-for-word replies, one reply in flight, numeric episode ids, the suspended turn's org and sandbox kept, no second approval), the org pin for `ask_aep_agent` and for lookups |
-| `message-map` | 14 | SDK messages to run events: init, text, thinking, usage counted once, a live-shaped Coworker reply, suspend and resume, a failed relay keeping the episode suspended, what was actually sent, results that must not borrow another call's `tool_use_result`, replies that do not match the schema, cutting long results, progress throttling, durations, secret scrubbing |
+| `message-map` | 15 | SDK messages to run events: init, text, thinking, usage counted once, a live-shaped Coworker reply, a live-shaped question turn (the person's prompt, the agent's line split off), suspend and resume, a failed relay keeping the episode suspended, what was actually sent, results that must not borrow another call's `tool_use_result`, replies that do not match the schema, cutting long results, progress throttling, durations, secret scrubbing |
 | `http` | 11 | the API: health, JSON and Origin guards, the Host allowlist, parsed media types, remote access (`DASHBOARD_TOKEN`, `WEBHOOK_SECRET`), a whole run over SSE with answer, report and export, Stop, webhooks, the global feed, a stream that starts past the end, static files that stay inside the dashboard folder |
 | `run-manager` | 9 | one run at a time, people in the loop, Stop, timeouts, a runner that throws, logs from another process (old, live, going quiet), fixtures never followed, nothing recorded after the end |
 | `check` | 8 | the rule checker: a clean run, relay violations, policy violations, broken structure, open questions and calls, secrets, warnings |
-| `coworker` | 13 | reading Coworker replies: the line for the calling agent and the working notes split from the answer, questions from `suspend.questions`, the person's prompt for each suspend kind, a form reply, the output schema, `structuredContent`, `_meta` resolved axes |
+| `coworker` | 14 | reading Coworker replies: the line for the calling agent and the working notes split from the answer, questions from `suspend.questions`, the person's prompt for each suspend kind, a form reply, the output schema, `structuredContent`, `_meta` resolved axes |
 | `mock` | 11 | the mock: live tool names and annotations, all five suspend kinds produced and resumed, live-shaped question and plan payloads, a text block like live, a decline never read as consent, the brief, creative and capabilities rules |
 | `story-tools` | 8 | plan and steps, learnings linked to their Coworker call, plain questions, relays shown verbatim, no answer never treated as a reply, `needs_auth`, `finish` |
 | `config` | 5 | `.env` loading, token files, API keys refused, tokens described by family and length only, the child-env allowlist |
@@ -294,4 +302,4 @@ The review found the commit clean of secrets, real ids, hosts, emails, personal 
 - **`npm run dev`** (hot reload) and **`npm run adobe:login`** from the app. The live runs used the POC's sign-in through `ORCH_TOKEN_ENV_FILE` and `ORCH_ADOBE_AUTH_DIR`.
 - **Remote access in a browser on another machine.** `DASHBOARD_TOKEN` and `WEBHOOK_SECRET` are covered by the HTTP tests only.
 - **The report and event-log downloads clicked in a browser.** The export endpoint is covered by the HTTP tests.
-- **Load.** One run at a time by design; the longest run was 115 s, and no test had many viewers at once.
+- **Load.** One run at a time by design; the longest run was 275 s, and no test had many viewers at once.

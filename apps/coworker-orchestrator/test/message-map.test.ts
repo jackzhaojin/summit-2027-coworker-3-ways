@@ -98,6 +98,41 @@ test("input_required suspends the episode; a completed turn on it clears it", ()
   assert.equal(t2.relayed, true);
 });
 
+test("a live-shaped question: the person's prompt holds the questions, the agent's line is split off", () => {
+  // Shaped like a live user_question (2026-12-05), made-up wording: the text the model sees has
+  // four keys and no questions; the questions are only in structuredContent.suspend.
+  const s = setup(true);
+  s.mapper.handle(assistant("m1", [toolUse("t1", "mcp__coworker__ask_aep_agent", { message: "Draft the campaign brief", org_id: "o" })]));
+  const response = "Paused, waiting for the user. Do not answer for them.\n\nI'll look first.Let me ask you a couple of things.";
+  const structured = {
+    status: "input_required",
+    response,
+    episode_id: "7000000000000000001",
+    turn_id: "7000000000000000002",
+    coworker_url: "https://experience.adobe.com/coworker/7000000000000000001",
+    suspend: {
+      kind: "user_question",
+      episode_id: "7000000000000000001",
+      turn_id: "7000000000000000002",
+      title: "Question",
+      tool_call_id: "tooluse_x",
+      context: "I need two anchors.",
+      questions: [
+        { id: "1", question: "Which audience?", header: "Audience", options: null, multi_select: false, required: true, group: null },
+        { id: "2", question: "Which channels?", header: "Channels", options: [{ label: "Email", description: "" }], multi_select: true, required: true, group: null },
+      ],
+    },
+  };
+  const text = JSON.stringify({ status: structured.status, response, episode_id: structured.episode_id, turn_id: structured.turn_id }, null, 2);
+  s.mapper.handle(userResult([{ id: "t1", content: [{ type: "text", text }] }], { structuredContent: structured, _meta: {} }));
+  const turn = s.of("coworker.turn")[0]!;
+  assert.equal(turn.notice, "Paused, waiting for the user. Do not answer for them.");
+  assert.deepEqual(turn.notes, ["I'll look first."]);
+  const waiting = s.ctx.suspended.get("7000000000000000001")!;
+  assert.equal(waiting.kind, "user_question");
+  assert.equal(waiting.prompt, "I need two anchors.\n\n1. **Audience:** Which audience?\n2. **Channels:** Which channels?\n   Options (pick one or more): Email");
+});
+
 test("a relayed reply that fails keeps the episode suspended, with the same reply, and frees the slot", () => {
   const s = setup();
   s.ctx.suspended.set("ep-1", { kind: "user_question", prompt: "Which?", callId: "t0" });

@@ -49,6 +49,8 @@ test("a relay shows Coworker's own prompt verbatim and stores the reply for the 
   assert.equal(req.callId, "c1");
   assert.equal(t.ctx.relayReplies.get("ep-1"), "approve");
   assert.match(text(r), /Send exactly that text/);
+  // The model never sees suspend.questions, so the result says what the person was asked.
+  assert.ok(text(r).startsWith("Coworker asked the person:\nPlan: 1. A 2. B. Approve?\n\nThe person replied: \"approve\""));
 });
 
 test("a relay for an episode that is not waiting asks nobody", async () => {

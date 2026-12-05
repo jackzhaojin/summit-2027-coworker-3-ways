@@ -24,6 +24,12 @@ test.beforeEach(async ({ page }) => {
   await freshPrefs(page);
 });
 
+// A failed test can leave its run waiting on a person; stop it so the next test can start one.
+test.afterEach(async ({ request }) => {
+  const runs = (await (await request.get("/api/runs")).json()) as Array<{ runId: string; status: string }>;
+  for (const r of runs) if (["starting", "running", "waiting"].includes(r.status)) await request.post(`/api/runs/${r.runId}/stop`, { data: {} });
+});
+
 test("home: work items, setup, recorded runs", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /owns the goal/ })).toBeVisible();
@@ -118,6 +124,27 @@ test("masking: ids, emails, the ticket ref and REDACT_TERMS never show, not even
   await expect(body).toContainText("BLUEFINCH-42");
 });
 
+test("a run left waiting by another process (a terminal, or a crash) does not block starting a new one", async ({ page }) => {
+  mkdirSync(RUNS_DIR, { recursive: true });
+  const runId = `run-e2e-orphan-${Date.now()}`;
+  const t0 = Date.now();
+  const ev = (i: number, body: Record<string, unknown>) => JSON.stringify({ ...body, v: 1, runId, seq: i, ts: new Date(t0 + i * 1000).toISOString() });
+  writeFileSync(
+    resolve(RUNS_DIR, `${runId}.jsonl`),
+    [
+      ev(0, { type: "run.started", request: { goal: "Orphaned run", trigger: { kind: "cli" }, coworker: "mock", coworkerActions: "allow" }, app: { name: "t", version: "0" }, environment: {} }),
+      ev(1, { type: "run.status", status: "waiting", phase: "waiting on a person" }),
+    ].join("\n") + "\n",
+  );
+  await expect.poll(async () => (await page.request.get(`/api/runs/${runId}`)).status(), { timeout: 15_000 }).toBe(200);
+  await page.goto("/");
+  await expect(page.locator(".runrow", { hasText: "Orphaned run" })).toBeVisible();
+  await page.getByText("MKT-101", { exact: true }).click();
+  const start = page.getByRole("button", { name: "Start the run" });
+  if (await hasClaudeToken(page)) await expect(start).toBeEnabled();
+  await expect(page.getByText("A run is active.")).toHaveCount(0);
+});
+
 test("presenter mode and theme follow the keyboard", async ({ page }) => {
   await page.goto("/#/runs/replay-campaign-brief");
   await expect(page.locator(".now")).toBeVisible();
@@ -172,6 +199,27 @@ test("a live mock run: approval, Coworker's plan relayed to a person, outcome, c
   await expect(page.getByText("Outcome").first()).toBeVisible();
   await page.getByRole("link", { name: /^Coworker/ }).click();
   await expect(page.getByText("This is your reply to Coworker, sent word for word.")).toBeVisible();
+  await page.getByRole("link", { name: /^Trace/ }).click();
+  await expect(page.locator(".checks li.bad")).toHaveCount(0);
+});
+
+test("a mock brief: Coworker's questions answered in the form, and that exact text sent", async ({ page }) => {
+  await page.goto("/");
+  test.skip(!(await hasClaudeToken(page)), "needs a Claude token");
+  await page.getByText("MKT-102", { exact: true }).click();
+  await page.getByRole("button", { name: "Start the run" }).click();
+  const form = page.locator(".q-form");
+  await expect(form).toBeVisible({ timeout: 120_000 });
+  await expect(page.locator(".ask-card.relay").getByText("I can draft the brief once I know who it is for and where it runs.")).toBeVisible();
+  await form.getByRole("button", { name: "Lapsed trail runners (90 days)" }).click();
+  await form.getByRole("button", { name: "email", exact: true }).click();
+  await form.getByRole("button", { name: "web", exact: true }).click();
+  await expect(form.locator(".q-preview pre")).toHaveText("Audience: Lapsed trail runners (90 days)\nChannels: email, web");
+  await form.getByRole("button", { name: "Send to Coworker" }).click();
+  await expect(page.locator(".now.finished")).toBeVisible({ timeout: 180_000 });
+  await page.getByRole("link", { name: /^Coworker/ }).click();
+  await expect(page.getByText("This is your reply to Coworker, sent word for word.")).toBeVisible();
+  await expect(page.locator(".cw-card blockquote").nth(1)).toHaveText("Audience: Lapsed trail runners (90 days)\nChannels: email, web");
   await page.getByRole("link", { name: /^Trace/ }).click();
   await expect(page.locator(".checks li.bad")).toHaveCount(0);
 });

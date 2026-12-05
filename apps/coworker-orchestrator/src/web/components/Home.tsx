@@ -40,7 +40,9 @@ export function Home({ health }: { health?: Health }) {
   };
   const sample = samples.find((s) => s.name === picked);
   const liveReady = !!health?.coworker.live.signedIn && !(health.coworker.live.expired && !health.coworker.live.canRefresh);
-  const active = runs.find((r) => r.status === "running" || r.status === "starting" || r.status === "waiting");
+  // Only this server's own run blocks a new one. A run followed from a terminal, or a log left
+  // unfinished by a crash, runs (or ran) in another process and blocks nothing here.
+  const active = runs.find((r) => !r.external && (r.status === "running" || r.status === "starting" || r.status === "waiting"));
 
   const start = async () => {
     setBusy(true);

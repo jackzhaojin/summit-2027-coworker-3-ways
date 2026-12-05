@@ -32,6 +32,8 @@ test("live: approve the Coworker call, answer its questions in the form, finish 
   const approve = page.getByRole("button", { name: "Approve this call" });
   const form = page.locator(".q-form");
   const relay = page.locator(".ask-card.relay");
+  // Claude's own question to the person (not a Coworker relay, not an approval).
+  const question = page.locator(".ask-card:not(.relay)").filter({ hasText: "has a question for you" });
   // Act on one card, then wait for that very card to go, so no card is answered twice.
   const act = async (card: Locator, fn: () => Promise<void>) => {
     const handle = await card.elementHandle();
@@ -39,24 +41,37 @@ test("live: approve the Coworker call, answer its questions in the form, finish 
     await handle?.waitForElementState("hidden", { timeout: 60_000 }).catch(() => undefined);
   };
   for (let step = 0; step < 10; step++) {
-    await expect(approve.or(form).or(relay).or(finished).first()).toBeVisible({ timeout: 8 * 60_000 });
+    await expect(approve.or(form).or(relay).or(question).or(finished).first()).toBeVisible({ timeout: 8 * 60_000 });
     if (await finished.isVisible()) break;
     if (await approve.first().isVisible()) {
       await act(approve.first(), () => approve.first().click());
     } else if (await form.isVisible()) {
       // Pick the first option of each question with options; answer free-text ones so that,
       // read as consent, the reply still refuses any change.
+      // The form is shown only for user_question turns. Every reply it sends carries the
+      // no-changes sentence, even when every question has options.
       await act(form, async () => {
         const fields = form.locator(".q-field");
+        let wrote = false;
         for (let f = 0; f < (await fields.count()); f++) {
           const field = fields.nth(f);
           const options = field.locator(".quick button");
           if (await options.count()) await options.first().click();
-          else await field.locator("textarea").fill(`Use sensible defaults. ${NO_CHANGES}`);
+          else {
+            await field.locator("textarea").fill(`Use sensible defaults. ${NO_CHANGES}`);
+            wrote = true;
+          }
         }
-        await expect(form.locator(".q-preview pre")).not.toHaveText(/^\s*$/);
+        if (!wrote) await fields.last().locator("textarea").fill(NO_CHANGES);
+        await expect(form.locator(".q-preview pre")).toContainText(NO_CHANGES);
         await page.screenshot({ path: ".playwright-cli/live-question-form.png", fullPage: true });
         await form.getByRole("button", { name: "Send to Coworker" }).click();
+      });
+    } else if (await question.first().isVisible()) {
+      const card = question.first();
+      await act(card, async () => {
+        await card.locator(".ask-form textarea").fill(`Use clearly labeled placeholders. ${NO_CHANGES}`);
+        await card.locator(".ask-form").getByRole("button", { name: "Send" }).click();
       });
     } else {
       // A plan, a change or a permission: decline it in words.

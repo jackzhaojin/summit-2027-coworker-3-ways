@@ -201,19 +201,19 @@ E2E_LIVE=1 npx playwright test e2e/live.spec.ts
 
 Tested on macOS on 2026-12-04 and 2026-12-05 (US Eastern), Agent SDK 0.3.337 (Claude Code 2.1.337), claude-sonnet-5-5 unless noted. Details and numbers are in [ai-docs/2026-12-04-coworker-orchestrator/test-results.md](../../ai-docs/2026-12-04-coworker-orchestrator/test-results.md).
 
-- `npm test`: 124 tests pass. `npm run typecheck` (server, dashboard and browser tests) and `npm run build` pass.
-- `npm run test:e2e`: 8 of 8 pass, twice in a row. In a fresh clone without a token, 5 pass and 3 skip.
+- `npm test`: 135 tests pass. `npm run typecheck` (server, dashboard, browser and live tests) and `npm run build` pass.
+- `npm run test:e2e`: 11 of 11 pass with a Claude token; the live test skips unless opted in. In a fresh clone without a token, 7 pass and 5 skip.
 - A fresh clone (same Mac): `npm ci`, the tests, typecheck, build and `check:runs` pass.
-- `npm run check:runs`: 36 run logs, 0 errors.
+- `npm run check:runs`: 51 run logs, 0 errors.
 - Agent runs with a real Claude token, against the mock:
   - the readiness check under all three `ask_aep_agent` policies, the brief and the audience creation under allow and ask, the other samples under allow;
   - all five Coworker suspend kinds relayed to a person word for word, including a person declining a plan and refusing an export;
   - nobody answering, a denied approval, the turn limit;
   - Opus and Haiku as well as Sonnet.
 - In the dashboard: a run with approvals and a relayed plan approval answered in the UI, webhook start, Stop, replay, presenter mode, dark theme, masking, phone width.
-- Live against Adobe's Coworker, in the trial org, all calls pinned, nothing changed (22 `ask_aep_agent` calls in 13 conversations, on 2026-12-05):
+- Live against Adobe's Coworker, in the trial org, all calls pinned, nothing changed (27 `ask_aep_agent` calls in 15 conversations, on 2026-12-05):
   - the contract called directly: tools and inputs match the mock, episode continuity, the `user_question` and `plan_approval` payloads, a plan declined;
-  - 10 agent runs: every sample work item, ask mode approved and denied, Coworker's questions relayed word for word (four times), and one run in the dashboard with the question form;
+  - 12 agent runs: every sample work item, ask mode approved and denied, Coworker's questions relayed word for word, runs in the dashboard with the question form, and a failed Coworker call that the agent retried;
   - `npm run test:live` 6 of 6, and the live browser test 1 of 1.
 - Live, read-only, through the SDK with the legacy handshake: the `core_list_*` lookups, and Adobe's AEM MCP server (`AEM_MCP=on`; reads only, the write tools never offered to the model).
 

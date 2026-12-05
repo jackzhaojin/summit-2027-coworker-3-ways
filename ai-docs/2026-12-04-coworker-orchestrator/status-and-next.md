@@ -8,8 +8,8 @@ Date: 2026-12-05, about 01:55 US Eastern (after the live integration round). Upd
 |---|---|
 | A goal-driven Claude Agent SDK agent that owns a work item and uses Coworker as its coworker: plan, steps, learnings, deliverable | `apps/coworker-orchestrator/`; `test-results.md`, both rounds of agent runs |
 | Mock Coworker with the live server's tool names, inputs, annotations and reply shapes, and all five suspend kinds | `src/server/coworker/mock.ts`; live `core_list_*` keys matched; matrix cases M05, M08, M11, M12, M13 |
-| Live `ask_aep_agent`, called directly, by the agent and from the dashboard: 22 calls in 13 conversations in the trial org, all pinned, nothing changed | `test-results.md`, "Live integration" |
-| Coworker's live questions reach the person in full (a form in the dashboard), the agent is told what was asked, and the reply goes back word for word | live runs LA2, LA4, LT2, LE1; the checker's relay rule |
+| Live `ask_aep_agent`, called directly, by the agent and from the dashboard: 27 calls in 15 conversations in the trial org, all pinned, nothing changed | `test-results.md`, "Live integration" |
+| Coworker's live questions reach the person in full (a form in the dashboard), the agent is told what was asked, and the reply goes back word for word | live runs LA2, LA4, LT2, LE1, LE3; the checker's relay rule |
 | An opt-in live integration suite (`npm run test:live`) and a live browser test (`e2e/live.spec.ts`) | 6 of 6 and 1 of 1 |
 | The mock follows the live contract: tools, inputs, the text the model sees, question and plan payloads | `npm run probe -- tools`; the live contract test; `mock` tests |
 | Live Coworker lookups: legacy handshake, org pinned | `test-results.md`, run 7 and L01 to L04 |
@@ -17,8 +17,8 @@ Date: 2026-12-05, about 01:55 US Eastern (after the live integration round). Upd
 | Coworker's relay rule enforced in code: word for word, one reply in flight, the episode suspended until Coworker answers, the suspended turn's org and sandbox kept | `permissions` and `message-map` tests; every matrix suspend; live `user_question` turns; the checker's relay rule over every log |
 | The org pin forced on every org-scoped Coworker call in live mode | `permissions` tests |
 | Per-run `ask_aep_agent` policy (off, ask, allow); approvals and declines by a person or a script, labeled as such | matrix M02, M03, M05, M10; L03, L04; browser test |
-| Run event schema v1, JSONL logs, SSE, one reducer, a rule checker over the trace (tests, `npm run check:runs`, the Trace tab) | 124 unit tests; 36 logs, 0 errors |
-| Dashboard: Home, Story, Coworker, Trace with rule checks, Report, Needs you, replay, presenter, mask, dark theme, phone width | 8 browser tests, passing twice in a row |
+| Run event schema v1, JSONL logs, SSE, one reducer, a rule checker over the trace (tests, `npm run check:runs`, the Trace tab) | 135 unit tests; 51 logs, 0 errors |
+| Dashboard: Home, Story, Coworker, Trace with rule checks, Report, Needs you (with the question form), replay, presenter, mask, dark theme, phone width | 11 browser tests, plus the opt-in live one |
 | Runs started in the terminal show up live in the dashboard, read-only | browser test; `run-manager` tests |
 | Server safety: Host allowlist, JSON and Origin guards, `DASHBOARD_TOKEN` and `WEBHOOK_SECRET` for other hosts, nothing recorded after a run ends | `http`, `context` and `run-manager` tests |
 | Masking: dashboard and terminal mask before they cut, org ids inside URLs and signed-link signatures included; the terminal masks by default | `redact` tests; live L04: 0 full or partial ids; LA2's log; the live browser test |
@@ -35,13 +35,13 @@ Date: 2026-12-05, about 01:55 US Eastern (after the live integration round). Upd
 
 ## Waiting on a person
 
-- **Jack:** the trial org hides most of Coworker's data skills. The Adobe profile used has no region set, so Experience Platform reads fail ("User region is missing"). Coworker's own client gets a 403 from the AEM author environment, and analytics data views are denied. For a richer demo, set the region on the Adobe account (or in the Admin Console), or use a better-provisioned sandbox org.
+- **Jack:** the trial org hides most of Coworker's data skills. The Adobe profile used has no region set, so Experience Platform reads fail. Coworker's own client gets a 403 from the AEM author environment, and analytics data views are denied. For a richer demo, set the region on the Adobe account (or in the Admin Console), or use a better-provisioned sandbox org.
 - **Jack:** decide whether to approve one live plan or change, in an org where a change is acceptable. Until then every plan is declined.
 - **Jack:** confirm the reading of "don't worry about access for now". It was taken as "don't depend on product access", and the read-only rule was kept. If it meant to drop the rule, the defaults in `triggers.ts` change.
 - **Jack and Gary:** pick the storyline and use case. The sample work items and the mock's fictional brand are placeholders.
 - From the first session, still open:
   - the claude.ai connector error text;
-  - the Adobe feedback email;
+  - the Adobe feedback email. Add to it: the tool says the prompt to relay is always in `response`, but a live question's questions are only in `suspend.questions`;
   - Gary's GitHub username;
   - asking Adobe whether a custom client is fine for the demo.
 

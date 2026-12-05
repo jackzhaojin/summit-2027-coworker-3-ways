@@ -175,7 +175,10 @@ export function relayPrompt(turn: Pick<CoworkerTurn, "response" | "suspend">): s
       const options = opts ? `\n   Options${q.multiSelect ? " (pick one or more)" : ""}: ${opts}` : "";
       return `${i + 1}. ${q.header ? `**${q.header}:** ` : ""}${q.question}${q.required ? "" : " (optional)"}${options}`;
     });
-    return [context, lines.join("\n")].filter(Boolean).join("\n\n");
+    const block = [context, lines.join("\n")].filter(Boolean).join("\n\n");
+    // Seen live: a user_question's response holds no questions, only notes. Any other kind
+    // keeps its own text too, so the person always sees what they are asked to approve.
+    return s?.kind === "user_question" ? block : [rest.trim(), block].filter(Boolean).join("\n\n");
   }
   let text = rest.trim();
   const plan = s && typeof s.plan_content === "string" ? s.plan_content.trim() : "";
