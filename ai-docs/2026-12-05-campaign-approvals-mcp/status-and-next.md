@@ -9,7 +9,7 @@ Date: 2026-12-05, about 14:50 US Eastern. Update this file, or start a new dated
 | A remote MCP server for campaign approval status: official TypeScript SDK v2, two read-only tools, made-up Trail Season data in a schema-checked JSON file | `mcp-servers/campaign-approvals/`; `npm test` 55 of 55 |
 | Deployed on Cloudflare Workers at `https://campaign-mcp.jackzhaojin.com/mcp`, no containers | `npm run test:deployed` 54 of 54; Worker version `ea9890dc` |
 | Serves both protocol generations: 2025-era clients (Coworker, 2025-11-25) and 2026-07-28 clients | the 1.x, 2.x and pinned 2.x clients in `npm test`; Coworker's calls in the Worker log |
-| Passes the official MCP Inspector CLI, and every scenario of the official MCP conformance suite that applies to it | `npm test` and `npm run test:deployed`; `test-results.md`, "Conformance" |
+| Passes the official MCP Inspector CLI and, deployed, every scenario of the official MCP conformance suite that applies to it | `npm test` and `npm run test:deployed`; `test-results.md`, "Conformance" |
 | `/mcp` refuses a browser page from another origin (DNS rebinding protection, server 0.3.0), and Coworker is not affected | the `http:` origin check; Coworker Chat 4 in `test-results.md` |
 | This repo is a plugin marketplace, and its plugin brings a skill and the MCP server into Coworker | Coworker's plugin page lists both; `claude plugin validate` passes |
 | Coworker fetches campaign approval status by itself, from chat and through `ask_aep_agent` | `test-results.md`, "Coworker, live"; tool calls from `CXCoworker/1.0` in the Worker log |

@@ -48,12 +48,12 @@ The official MCP conformance suite (`@modelcontextprotocol/conformance`) connect
 | Run | Passed | Failed, and why |
 |---|---|---|
 | 0.1.16 (latest stable), active suite, 30 scenarios, local and deployed, in `npm test` | `server-initialize`, `ping`, `tools-list` | 25 need fixtures. `server-sse-multiple-streams` needs a session id, and the server is stateless. `dns-rebinding-protection` needs a localhost URL (see below). All 27 are listed in the test as expected failures, so a new failure, or a listed one that starts to pass, fails `npm test`. |
-| 0.2.0-alpha.12, `--requirements 2026-07-28`, local, once | 98 checks, among them `server-stateless` 24 of 28, `tools-list` 4 of 4, `http-header-validation` 14 of 14, `caching` 4 of 7 | Every failing check either reported "not testable" because a diagnostic tool is missing (for example `test_missing_capability`, or a tool with `x-mcp-header`), or asked for prompts or resources. The 13 extension and pending scenarios are not scored. |
+| 0.2.0-alpha.12, `--requirements 2026-07-28`, local, once | 98 checks, among them `server-stateless` 24 of 28, `tools-list` 4 of 4, `http-header-validation` 14 of 14, `caching` 4 of 7 | 35 checks failed in the scored scenarios, every one with a cause outside the protocol code. 20 call a fixture or diagnostic tool that the suite expects a server under test to provide, for example `test_simple_text`, `test_missing_capability` or `test_input_required_result_multi_round`. 14 call methods this server does not offer: prompts, resources, completion. 1 is the DNS rebinding probe under `wrangler dev` (see below). The 13 extension and pending scenarios are not scored. Tallied from the run's saved checks. |
 
 **DNS rebinding.** The MCP spec asks a Streamable HTTP server to check the Origin header, and the SDK's web-standard handler leaves that to the app. Since 0.3.0 the Worker puts the SDK's `hostHeaderValidationResponse` and `originValidationResponse` in front of `/mcp`. It allows its own hostname and localhost, and answers 403 otherwise; a request with no Origin passes.
 
 - **Tested:** the `http:` check sends `Origin: https://evil.example` (403) and `Origin: http://localhost:6274` (200), locally and deployed.
-- **Coworker:** its requests carry no Origin header, according to the Worker log, so the change does not affect it. Chat 4 confirmed this.
+- **Coworker:** all 33 Coworker requests in the Worker logs captured that day, among them the four from `ask_aep_agent`, had no Origin header, so the change does not affect it. Chat 4 confirmed this.
 - **The suite's own scenario cannot run here.**
   - It needs a localhost URL, so it does not apply to the deployed server.
   - Under `wrangler dev` the Worker is handed the route's hostname in Host, so the scenario's probe passed 1 of its 2 checks there.

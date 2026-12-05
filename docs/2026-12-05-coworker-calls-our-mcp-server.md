@@ -100,7 +100,7 @@ Coworker also noticed, unprompted, that the Canadian version of the spring campa
    - `npm test` passed, `npm run deploy` published it, and a new Coworker chat answered about it at once.
    - There was no Sync and no plugin update: a data change needs only a deploy.
 8. **To standards.**
-   - The official MCP conformance suite passes every scenario that applies to this server. The rest call test fixtures that the server does not have.
+   - Against the deployed server, the official MCP conformance suite passes every scenario that applies. The others need test fixtures the server does not have, sessions, or a localhost URL.
    - The suite pointed at one real gap: the spec asks a server to check the Origin header. `/mcp` now refuses a browser page from another site.
    - Coworker sends no Origin header, so its next chat worked as before.
 

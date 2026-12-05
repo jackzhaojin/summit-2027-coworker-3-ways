@@ -61,4 +61,4 @@ The advisor (a second model that reads the whole session) reviewed the finished 
   - After the deploy, Coworker answered a new question with every request answered 200.
 - **Now part of `npm test`.**
   - The suite runs with a list of the 27 scenarios this server cannot pass, each with its reason: 25 need fixtures, 1 needs sessions, 1 needs a localhost URL.
-  - A run of the 2026-07-28 requirements, with the suite's alpha, found no failure other than missing fixtures.
+  - A run of the 2026-07-28 requirements, with the suite's alpha, failed 35 checks in scored scenarios. 20 need fixture tools, 14 need methods the server does not offer (prompts, resources, completion), and 1 is the DNS rebinding probe under `wrangler dev`.

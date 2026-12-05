@@ -65,7 +65,7 @@ Results so far are in [ai-docs/2026-12-05-campaign-approvals-mcp/test-results.md
 - Coworker Chat, with the plugin installed from this repo, called `list_campaign_approvals` and `get_campaign_approval` on its own and answered with facts that exist only in the data file (a legal ticket number, a localization owner). The Worker log shows the calls from `CXCoworker/1.0` on protocol 2025-11-25.
 - The same happened through Coworker's MCP tool, `ask_aep_agent`, called from outside: a Coworker conversation started over MCP also uses the plugin's server.
 - A Claude agent used the same plugin through Claude Code's plugin loader.
-- Every scenario of the official MCP conformance suite that applies to a stateless, two-tool server passes: 2025-11-25 in `npm test`, and 2026-07-28 in one run of the suite's alpha. The rest need the suite's own test fixtures. See [test-results.md](../../ai-docs/2026-12-05-campaign-approvals-mcp/test-results.md#conformance).
+- Against the deployed server, every scenario of the official MCP conformance suite (0.1.16) that applies passes. The others need test fixtures the server does not have, sessions, or a localhost URL. One local run of the suite's alpha against the 2026-07-28 requirements failed only on fixtures, on methods the server does not offer, and on the localhost DNS rebinding probe. See [test-results.md](../../ai-docs/2026-12-05-campaign-approvals-mcp/test-results.md#conformance).
 - A data edit reached Coworker with `npm run deploy` alone: a campaign added to the data file was in Coworker's next answer, with no Sync and no plugin update.
 - Coworker reads a plugin's MCP servers from `.mcp.json` in its own shape, not Claude Code's. The plugin's README explains the file that serves both.
 
