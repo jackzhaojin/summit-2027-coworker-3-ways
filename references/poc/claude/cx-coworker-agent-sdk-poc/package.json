@@ -1,0 +1,31 @@
+{
+  "name": "cx-coworker-agent-sdk-poc",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Claude Agent SDK on a Claude subscription OAuth token, calling Adobe's AEM and CX Coworker MCP servers with your own Adobe sign-in",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "tsx src/setup.ts",
+    "hello": "tsx src/hello.ts",
+    "typecheck": "tsc --noEmit",
+    "hello:negative": "tsx src/hello.ts --no-token",
+    "adobe:discover": "tsx src/adobe-login.ts --discover-only",
+    "adobe:login": "tsx src/adobe-login.ts",
+    "jwt": "tsx src/inspect-jwt.ts",
+    "reset": "tsx src/reset.ts",
+    "agent": "tsx src/agent.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.337",
+    "dotenv": "^18.0.10",
+    "open": "^11.0.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

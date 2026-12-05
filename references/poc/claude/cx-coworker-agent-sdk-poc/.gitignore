@@ -1,0 +1,18 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+
+# Secrets and session state: never commit
+.env
+.env.*
+!.env.example
+# Isolated Claude Code config dir used by the SDK runs (no interactive login inside)
+.claude-config/
+# Adobe OAuth client registrations and tokens
+.adobe-auth/
+# Dedicated Chrome profile used only for the Adobe sign-in
+.browser-profile/
+# Raw debugging output
+.debug/
+.playwright-cli/

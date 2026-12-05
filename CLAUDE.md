@@ -1,0 +1,73 @@
+# summit-2027-coworker-3-ways
+
+Working agreement for people and AI agents in this repo. `AGENTS.md` is a symlink to this file, so Claude Code, Codex and other agents read the same rules. Before working in a subfolder, also read its `README.md`.
+
+## What this is
+
+Code, demos and references for the Adobe Summit 2027 Skill Exchange session "3 Ways to Use Coworker" (Jack Jin and Gary Howell). Three architecture patterns for Adobe CX Enterprise Coworker across the content supply chain, told as one campaign demo:
+
+1. **Out of the box:** Coworker with Workfront, AEM and Brand Intelligence, pure Adobe.
+2. **Inbound:** an external enterprise AI calls Coworker as an MCP or A2A endpoint.
+3. **Outbound:** Coworker calls external MCP servers we build for campaign and brand data.
+
+See [README.md](README.md) for the vision and status.
+
+## Layout and where new work goes
+
+```
+patterns/<n>-<name>/   story beats, demo script, which pieces the pattern uses
+apps/<name>/           runnable programs (the Claude Agent SDK story app first)
+mcp-servers/<name>/    MCP servers we build, and mocks for recorded demos
+skills/<name>/         agent skills (SKILL.md folders)
+plugins/<name>/        Claude Code plugins bundling skills and MCP connections
+references/poc/<tool>/<name>/   proofs of concept and evidence, not product code
+docs/                  talk material
+```
+
+- A question like "does this hop work at all?" starts as a POC in `references/poc/`. Once it works and something else needs it, build the reusable piece in `apps/`, `mcp-servers/`, `skills/` or `plugins/`. Do not import POC code from product code; copy what you need.
+- Every app, server and POC has its own `package.json`, `README.md` (how to run, what it proved) and `.env.example` with variable names only.
+- No root `package.json` or workspaces until two pieces share code. Then add npm workspaces and a `packages/` folder.
+- The plugin marketplace manifest goes in `.claude-plugin/marketplace.json` at the root, added with the first plugin.
+- Dated write-ups go in the owning folder's `docs/`, named `yyyy-mm-dd-topic.md`, with times in US Eastern. No new markdown files at the repo root.
+
+## Public repo rules
+
+This repo is public. These are hard rules.
+
+- Personal accounts and trial or sandbox orgs only. Never name an employer, a client, or either presenter's firm. No employer tools or data.
+- Never commit secrets: Claude tokens, API keys, client secrets, access or refresh tokens, `.env` files, OAuth caches (`.adobe-auth/`), Claude config dirs (`.claude-config/`), browser profiles, debug logs.
+- Never commit run data that identifies an instance: IMS org ids, IMS user ids, AEM program and environment ids, author or publish hosts, site names, sandbox URLs, Coworker episode ids, email addresses. Use placeholders such as `<org-id>@AdobeOrg` or `author-p<program>-e<env>`.
+- A possible security weakness in an Adobe or Anthropic service gets reported privately to the vendor. It is never published here.
+- Before every push, read the staged diff (`git diff --cached`) for all of the above.
+
+## Adobe access
+
+- Read-only by default. Tools that write, or that start work inside Adobe (such as Coworker's `ask_aep_agent`, which creates a conversation), run only when named for that run (`--allow` in the POC).
+- People sign in themselves and paste their own tokens into gitignored `.env` files. Agents never type passwords or tokens, and never print token values: show only names, claims and expiry.
+- Adobe's Coworker docs say Coworker cannot be connected to custom agentic harnesses outside the supported AI platforms. Describe results from our own clients as observations, not a supported path.
+- The Claude Code CLI inside Agent SDK 0.3.337 (CLI 2.1.337) sees 0 Coworker tools under its default MCP handshake. Set `MCP_PROTOCOL_NEGOTIATION=legacy` in the SDK child env; see the POC README.
+
+## Claude side
+
+- Agent SDK programs run on `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`. Build the SDK child env from an allowlist so no shell `ANTHROPIC_*` or `CLAUDE*` variable decides which credential runs (see the POC's `src/lib/claude-env.ts`).
+- A setup-token session has only `user:inference`, so claude.ai connectors are never available to it. Bring your own MCP server config and token.
+- Claude in Chrome cannot open claude.ai Settings, Customize or Plugins pages. A person has to click through any claude.ai connector or plugin flow.
+
+## Code
+
+- TypeScript, ESM, Node 22 (`.nvmrc`). `tsx` runs scripts; `tsc --noEmit` typechecks.
+- Code must run on macOS and Windows. Use cross-platform helpers (for example the `open` package) instead of shell commands like `open -a`.
+- Check current library docs (for example with Context7) before writing code against a library; versions move fast.
+
+## Writing
+
+- No em dashes or other unicode dashes. Use a plain hyphen.
+- Say what was tested and what was not. Mark guesses as unverified.
+
+## Git
+
+- Work on `main`. Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).
+- Stage exact paths, never `git add -A` or `git add .`. Several people and agents share checkouts.
+- Never force-push.
+- Recordings, renders and other large media stay out of git.
+- Playwright output goes to `.playwright-cli/` or `.playwright-mcp/` (gitignored).

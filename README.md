@@ -1,0 +1,73 @@
+# Adobe Summit 2027 Skill Exchange: 3 Ways to Use Coworker
+
+Code, demos and references for a 60-minute Adobe Summit 2027 Skill Exchange session (45 minutes of content, 15 of Q&A) by Jack Jin and Gary Howell, both AEM Champions.
+
+The session shows three architecture patterns for Adobe CX Enterprise Coworker across the content supply chain, told as one end-to-end campaign demo.
+
+## The three patterns
+
+| # | Pattern | What it shows | Home |
+|---|---|---|---|
+| 1 | **Out of the box** | Coworker with Workfront, AEM and Brand Intelligence, pure Adobe. Gary leads the Workfront part. | [patterns/1-out-of-the-box](patterns/1-out-of-the-box/) |
+| 2 | **Inbound** | An external enterprise AI (Copilot, or a Palantir- or Snowflake-style digital twin) orchestrates the work and calls Coworker as an MCP or A2A endpoint. It borrows Adobe's procedural know-how for the content supply chain while company knowledge stays outside Adobe. | [patterns/2-inbound](patterns/2-inbound/) |
+| 3 | **Outbound** | Coworker is the main agent loop and calls external MCP servers we build for just-in-time campaign and brand data. | [patterns/3-outbound](patterns/3-outbound/) |
+
+Jack builds the external MCP servers, mocks and AI pieces. Demos will likely be pre-recorded.
+
+## How the demo is told
+
+One campaign runs end to end. A Claude Agent SDK app drives each step and tells the story as it goes: what the agent is trying to do at that moment, and how it is using Coworker to do it. Later pieces add a skills library, plugins with MCP connections (so Coworker can call out), and a plugin marketplace, all from this repo.
+
+## Status (2026-12-04)
+
+| Piece | State |
+|---|---|
+| [CX Coworker / AEM MCP from the Claude Agent SDK](references/poc/claude/cx-coworker-agent-sdk-poc/) | **Working POC.** The Agent SDK runs on a Claude subscription token, signs in to Adobe's AEM and Coworker MCP servers with its own OAuth client, lists their tools, makes read-only calls, and got an answer from Coworker's `ask_aep_agent`. First proof for pattern 2. |
+| Story app, MCP servers, skills, plugins, marketplace | Planned. Each has a home below with a README. |
+
+## Layout
+
+The repo is one monorepo in tiers. Proofs answer "does this hop work?", building blocks are the reusable pieces, and patterns tie the pieces into the story.
+
+```
+patterns/       one folder per pattern: story beats, demo script, which pieces it uses
+apps/           runnable programs, starting with the Claude Agent SDK story app
+mcp-servers/    MCP servers we build for Coworker to call (pattern 3) and mocks for recorded demos
+skills/         agent skills for working with Coworker and the content supply chain
+plugins/        Claude Code plugins that bundle skills and MCP connections
+references/     proofs of concept and evidence; not product code
+docs/           talk material: outline, abstract, demo scripts
+```
+
+The plugin marketplace manifest (`.claude-plugin/marketplace.json`) is added at the root together with the first plugin. Each app, server and POC has its own `package.json`, `README.md` and `.env.example`. Root npm workspaces come once two of them share code.
+
+## Run the POC
+
+You need Node 22, a Claude subscription that can run `claude setup-token`, and your own Adobe ID with AEM as a Cloud Service and/or CX Coworker access. It runs on macOS; Windows and Linux are written for but not tested yet.
+
+```bash
+cd references/poc/claude/cx-coworker-agent-sdk-poc
+```
+
+```bash
+npm ci
+```
+
+```bash
+npm run setup
+```
+
+`setup` creates a gitignored `.env` and lists what is missing. Put your token from `claude setup-token` in `.env` yourself, then run `npm run hello`, `npm run adobe:login` and `npm run agent`. The [POC README](references/poc/claude/cx-coworker-agent-sdk-poc/README.md) has every step, the options and the results.
+
+## Ground rules
+
+The full working agreement is in [CLAUDE.md](CLAUDE.md) (also `AGENTS.md`). The short version:
+
+- This repo is public. Use personal accounts and trial or sandbox orgs only. No employer or client data, tools or names.
+- Never commit secrets or run data: tokens, keys, `.env` files, OAuth caches, org or user ids, sandbox or author URLs.
+- Calls into Adobe are read-only by default. A tool that writes, or starts work in Adobe (like `ask_aep_agent`), runs only when named for that run.
+- Everyone signs in and handles their own tokens. Agents never type passwords or tokens.
+
+## License
+
+[Apache 2.0](LICENSE)
