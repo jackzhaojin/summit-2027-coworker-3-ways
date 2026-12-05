@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "campaign-approvals": {
+      "type": "http",
+      "url": "https://campaign-mcp.jackzhaojin.com/mcp"
+    }
+  },
+  "mcp_servers": {
+    "servers": [
+      {
+        "name": "campaign-approvals",
+        "source": "https://campaign-mcp.jackzhaojin.com/mcp",
+        "transport": "streamable_http",
+        "tool_timeout_seconds": 60
+      }
+    ]
+  }
+}

@@ -16,7 +16,7 @@
       "displayName": "Campaign approvals",
       "source": "./plugins/campaign-approvals",
       "description": "Fetch the latest campaign approval status (approved, ready to launch, in review and with whom, changes requested) from the Trail Season campaign approvals system over MCP, instead of pasting it in. Made-up demo data.",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "author": {
         "name": "Jack Jin"
       },
