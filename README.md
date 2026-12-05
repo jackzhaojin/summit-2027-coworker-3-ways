@@ -18,7 +18,9 @@ Jack builds the external MCP servers, mocks and AI pieces. Demos will likely be 
 
 One campaign runs end to end. A Claude Agent SDK app drives each step and tells the story as it goes: what the agent is trying to do at that moment, and how it is using Coworker to do it. Later pieces add a skills library, plugins with MCP connections (so Coworker can call out), and a plugin marketplace, all from this repo.
 
-## Status (2026-12-05)
+## Status: v0.1 (2026-12-05)
+
+**v0.1:** two of the three patterns work live in a trial org. Pattern 2 (inbound): an outside agent calls Coworker. Pattern 3 (outbound): Coworker calls an MCP server we built. Pattern 1 (out of the box) is not built yet. Versions are git tags.
 
 | Piece | State |
 |---|---|
@@ -32,7 +34,7 @@ See it without running anything:
 - [docs/2026-12-05-coworker-over-mcp.md](docs/2026-12-05-coworker-over-mcp.md): an AI agent asks Coworker to change AEM over MCP (pattern 2), as an animation, with every use case tried so far.
 - [docs/2026-12-05-coworker-calls-our-mcp-server.md](docs/2026-12-05-coworker-calls-our-mcp-server.md): Coworker fetches campaign approval status from our MCP server (pattern 3).
 
-Where things stand and what is next: [ai-docs/2026-12-04-coworker-orchestrator/status-and-next.md](ai-docs/2026-12-04-coworker-orchestrator/status-and-next.md).
+Where things stand and what is next: [pattern 3](ai-docs/2026-12-05-campaign-approvals-mcp/status-and-next.md) and [pattern 2](ai-docs/2026-12-04-coworker-orchestrator/status-and-next.md).
 
 ## Layout
 
