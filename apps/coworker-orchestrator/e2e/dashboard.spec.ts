@@ -33,7 +33,7 @@ test.afterEach(async ({ request }) => {
 test("home: work items, setup, recorded runs", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /owns the goal/ })).toBeVisible();
-  for (const ref of ["MKT-101", "MKT-102", "MKT-103", "MKT-104", "MKT-105"]) await expect(page.getByText(ref, { exact: true }).first()).toBeVisible();
+  for (const ref of ["MKT-101", "MKT-102", "MKT-103", "MKT-104", "MKT-105", "MKT-106"]) await expect(page.getByText(ref, { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Mock Coworker", { exact: true })).toBeVisible();
   await expect(page.getByText("(recorded)").first()).toBeVisible();
   // Picking a work item fills the form.
@@ -138,7 +138,8 @@ test("a run left waiting by another process (a terminal, or a crash) does not bl
   );
   await expect.poll(async () => (await page.request.get(`/api/runs/${runId}`)).status(), { timeout: 15_000 }).toBe(200);
   await page.goto("/");
-  await expect(page.locator(".runrow", { hasText: "Orphaned run" })).toBeVisible();
+  // Orphans from earlier suite runs stay in the folder (shown as interrupted): find this one by id.
+  await expect(page.locator(`.runrow[href="#/runs/${runId}"]`)).toContainText("Orphaned run");
   await page.getByText("MKT-101", { exact: true }).click();
   const start = page.getByRole("button", { name: "Start the run" });
   if (await hasClaudeToken(page)) await expect(start).toBeEnabled();
@@ -220,6 +221,31 @@ test("a mock brief: Coworker's questions answered in the form, and that exact te
   await page.getByRole("link", { name: /^Coworker/ }).click();
   await expect(page.getByText("This is your reply to Coworker, sent word for word.")).toBeVisible();
   await expect(page.locator(".cw-card blockquote").nth(1)).toHaveText("Audience: Lapsed trail runners (90 days)\nChannels: email, web");
+  await page.getByRole("link", { name: /^Trace/ }).click();
+  await expect(page.locator(".checks li.bad")).toHaveCount(0);
+});
+
+test("a mock AEM Assets collection: Coworker's plan is the only approval, the card offers only the app's replies, and a plain Approve runs it", async ({ page }) => {
+  await page.goto("/");
+  test.skip(!(await hasClaudeToken(page)), "needs a Claude token");
+  await page.getByText("MKT-106", { exact: true }).click();
+  await page.getByRole("button", { name: "Start the run" }).click();
+  await expect(page).toHaveURL(/#\/runs\/run-/);
+  const relay = page.locator(".ask-card.relay");
+  const own = page.locator(".ask-card:not(.relay)").filter({ hasText: "has a question for you" });
+  await expect(relay.or(own).first()).toBeVisible({ timeout: 120_000 });
+  // The work item says "show me the plan": that is Coworker's plan, so the agent must not ask first.
+  await expect(own, "the agent did not ask the person to approve the change itself").toHaveCount(0);
+  await expect(relay.getByText("Coworker wants you to approve a plan")).toBeVisible();
+  await expect(relay.getByText("Trail Season spring review (Coworker demo)").first()).toBeVisible();
+  // Only the app's replies, never options the agent wrote.
+  await expect(relay.locator(".quick button")).toHaveText(["Approve.", "No, do not run it."]);
+  await expect(relay.getByText(/A plain "Approve\." runs the plan/)).toBeVisible();
+  await relay.locator(".quick").getByRole("button", { name: "Approve.", exact: true }).click();
+  await expect(page.locator(".now.finished")).toBeVisible({ timeout: 180_000 });
+  await page.getByRole("link", { name: /^Coworker/ }).click();
+  await expect(page.getByText("Collection created").first()).toBeVisible();
+  await expect(page.locator(".cw-card blockquote").nth(1)).toHaveText("Approve.");
   await page.getByRole("link", { name: /^Trace/ }).click();
   await expect(page.locator(".checks li.bad")).toHaveCount(0);
 });

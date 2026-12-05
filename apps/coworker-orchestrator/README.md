@@ -30,6 +30,7 @@ Open http://127.0.0.1:4280.
 - **No tokens at all:** open one of the recorded runs and press **Replay**. They are mock runs that ship in `fixtures/replays/`.
 - **To start runs:** put your own Claude subscription token in `.env` (`setup` creates the file). Run `claude setup-token` and paste the token after `CLAUDE_CODE_OAUTH_TOKEN=` in an editor. API keys are refused on purpose.
 - **Live Coworker (optional):** run `npm run adobe:login` and sign in with your own Adobe ID. If you belong to more than one Adobe org, set `COWORKER_ORG_ID` in `.env`.
+- **Let the agent check AEM itself (optional):** run `npm run adobe:login -- --server aem` and set `AEM_MCP=on` in `.env`. Live runs then also get Adobe's AEM MCP server, read-only, and the agent uses it to check what Coworker changed.
 - **Tokens from another checkout:** set `ORCH_TOKEN_ENV_FILE` and `ORCH_ADOBE_AUTH_DIR` in the shell to use another checkout's token file and Adobe sign-in without copying them. All overrides are listed at the top of `src/server/config.ts`.
 
 `npm run dev` serves the dashboard with hot reload on port 4281 and the API on 4280.
@@ -49,7 +50,7 @@ Mock, live and replay go through one code path: only the `mcpServers` entry diff
 1. A trigger becomes a `RunRequest`: a goal, details, where it came from, mock or live, and the policy for `ask_aep_agent`. Triggers are the dashboard form, the sample work items in `fixtures/requests/`, `POST /api/webhooks/:name` and the CLI.
 2. The engine (`src/server/engine/run-engine.ts`) starts one Agent SDK `query()`. It runs on `CLAUDE_CODE_OAUTH_TOKEN` only, with an allowlisted child env, an isolated config dir, no settings and no built-in tools. Its MCP servers are:
    - `coworker` (mock or live);
-   - optionally `aem` (live, read-only);
+   - optionally `aem` (live, read-only, with `AEM_MCP=on`): the agent looks things up with it and checks what Coworker changed;
    - `story`: in-process tools the agent calls to report its plan (`set_plan`), what it is doing now and how it is using Coworker (`update_step`), what it learned (`note_learning`), a question for a person (`ask_human`) and the outcome (`finish`). The dashboard is driven by these, never by parsing the agent's prose.
 3. Everything becomes a run event (`src/shared/events.ts`, schema v1): SDK init, tool policy, agent text, plan and steps, every tool call with input, result, structured content, `_meta` and execution time, Coworker turns, approvals, questions, token usage, outcome and totals. Events are appended to `.runs/<run-id>.jsonl` (gitignored) and streamed over SSE. The dashboard rebuilds every view from them with one reducer (`src/shared/reduce.ts`), so a refresh, a second viewer and a replay all see the same thing.
 
@@ -76,6 +77,16 @@ Defaults: mock runs allow `ask_aep_agent`. Live runs started from the dashboard 
   - The episode stays suspended until Coworker actually answers. A relayed call that fails can only be retried with the same words, and a second call in the same turn is refused.
   - Episode ids are compared as strings, whatever type the agent writes.
 - **The org pin.** In live mode with `COWORKER_ORG_ID` set, every Coworker call that takes an `org_id` runs in that org, whatever `org_id` the agent wrote. The Coworker token has no org claim. This covers `ask_aep_agent` and the read-only lookups: lookups go through `canUseTool` for this, without asking anyone, and a changed `org_id` is recorded in the trace.
+
+### Changes in Adobe
+
+Coworker makes them, and a person approves Coworker's own plan. This rule lives in the agent's prompt (`src/server/engine/prompt.ts`), not in code: whether a message asks Coworker for a plan is a matter of wording. One live change in AEM Assets on 2026-12-05 showed why it is needed:
+
+- Coworker showed a plan when the message asked for one. In one run whose message did not ask, it made the write at once, with no approval step of its own.
+- In that run it also sent a different body than the one it was asked for.
+- A plain "Approve." ran a plan. A reply that added anything ("Approve. Run only that one call...") read as changes, and Coworker sent a revised plan.
+
+So the agent asks Coworker for its plan in the same message as the change. It never asks the person to approve a change itself, and never tells Coworker that a change is approved. Use **ask** for work that changes Adobe: with **allow** nobody reads the agent's message before Coworker acts on it, and the dashboard says so.
 
 ## The dashboard
 
@@ -109,7 +120,7 @@ Defaults: mock runs allow `ask_aep_agent`. Live runs started from the dashboard 
   - the tool policy and session facts (model, Claude Code version, credential source, MCP server status, tools visible);
   - the full event log with filters.
 - **Report:** the run as markdown, ready to post back to the ticket, plus downloads of the report and the event log.
-- **Needs you:** questions and approvals appear on top of every tab, and the browser tab title changes. Coworker's prompts are shown word for word, with quick replies for plan approvals. When Coworker asks structured questions, each one gets a field (its header, an "optional" mark, and its options as buttons), and the card shows the exact text that will go to Coworker before you send it.
+- **Needs you:** questions and approvals appear on top of every tab, and the browser tab title changes. Coworker's prompts are shown word for word. A plan approval gets the app's own replies, "Approve." and "No, do not run it.", and a note that any other words read as changes to the plan. Options the agent wrote are never shown on a relay card. When Coworker asks structured questions, each one gets a field (its header, an "optional" mark, and its options as buttons), and the card shows the exact text that will go to Coworker before you send it.
 - **Display controls:**
   - **Presenter** (`p`): bigger type, the story only;
   - **Mask ids** (`m`, on by default): masks org, user and episode ids (org ids also inside URLs), AEM hosts, Workfront hosts, emails and the signatures of signed links, plus any `REDACT_TERMS` (org names, for example), for recordings and screenshots;
@@ -177,7 +188,7 @@ npm run test:e2e
   - the HTTP API: guards, remote access, SSE, webhooks, static files;
   - the rule checker, the shipped fixtures, config and the child-env allowlist, the prompt, the mock and id masking.
 - **`npm run check:runs`:** checks every run log in `.runs/` and `fixtures/replays/` against the run rules in `src/shared/check.ts`. The rules: events in order; every call answered; no call that the policy denies; approvals given; Coworker's questions relayed and answered word for word; no widget-only tool; steps closed; an outcome; evidence for learnings; no secrets. The same checks are shown on the Trace tab of every run.
-- **`npm run test:e2e`:** the dashboard in a real browser (Playwright, Chromium; install it once with `npx playwright install chromium`), against its own server on port 4390 and its own run folder. Recorded runs need nothing. Three tests start real agent runs against the mock Coworker and skip without a Claude token: approvals and a relay answered in the UI, Stop, and a terminal run followed live. Output goes to `.playwright-cli/`.
+- **`npm run test:e2e`:** the dashboard in a real browser (Playwright, Chromium; install it once with `npx playwright install chromium`), against its own server on port 4390 and its own run folder. Recorded runs need nothing. Five tests start real agent runs against the mock Coworker and skip without a Claude token: approvals and a plan relay answered in the UI, a brief answered in the question form, a new AEM Assets collection approved through Coworker's plan, Stop, and a terminal run followed live. Output goes to `.playwright-cli/`.
 
 ### Live integration tests
 
@@ -201,26 +212,27 @@ E2E_LIVE=1 npx playwright test e2e/live.spec.ts
 
 Tested on macOS on 2026-12-04 and 2026-12-05 (US Eastern), Agent SDK 0.3.337 (Claude Code 2.1.337), claude-sonnet-5-5 unless noted. Details and numbers are in [ai-docs/2026-12-04-coworker-orchestrator/test-results.md](../../ai-docs/2026-12-04-coworker-orchestrator/test-results.md).
 
-- `npm test`: 135 tests pass. `npm run typecheck` (server, dashboard, browser and live tests) and `npm run build` pass.
-- `npm run test:e2e`: 11 of 11 pass with a Claude token; the live test skips unless opted in. In a fresh clone without a token, 7 pass and 5 skip.
-- A fresh clone (same Mac): `npm ci`, the tests, typecheck, build and `check:runs` pass.
-- `npm run check:runs`: 51 run logs, 0 errors.
+- `npm test`: 140 tests pass. `npm run typecheck` (server, dashboard, browser and live tests) and `npm run build` pass.
+- `npm run test:e2e`: 12 of 12 pass with a Claude token; the live test skips unless opted in.
+- A fresh clone (same Mac, before the 2026-12-05 live change round): `npm ci`, the tests, typecheck, build and `check:runs` pass.
+- `npm run check:runs`: 58 run logs, 0 errors.
 - Agent runs with a real Claude token, against the mock:
   - the readiness check under all three `ask_aep_agent` policies, the brief and the audience creation under allow and ask, the other samples under allow;
   - all five Coworker suspend kinds relayed to a person word for word, including a person declining a plan and refusing an export;
   - nobody answering, a denied approval, the turn limit;
   - Opus and Haiku as well as Sonnet.
 - In the dashboard: a run with approvals and a relayed plan approval answered in the UI, webhook start, Stop, replay, presenter mode, dark theme, masking, phone width.
-- Live against Adobe's Coworker, in the trial org, all calls pinned, nothing changed (27 `ask_aep_agent` calls in 15 conversations, on 2026-12-05):
+- Live against Adobe's Coworker, in the trial org, all calls pinned, nothing changed (35 `ask_aep_agent` calls in 20 conversations, on 2026-12-05):
   - the contract called directly: tools and inputs match the mock, episode continuity, the `user_question` and `plan_approval` payloads, a plan declined;
   - 12 agent runs: every sample work item, ask mode approved and denied, Coworker's questions relayed word for word, runs in the dashboard with the question form, and a failed Coworker call that the agent retried;
-  - `npm run test:live` 6 of 6, and the live browser test 1 of 1.
+  - `npm run test:live` 6 of 6, and the live browser test 1 of 1;
+  - one change Jack approved, in AEM Assets: a new, empty collection, asked for through the agent run in the dashboard. Coworker's plan was approved and Coworker made the create call, but AEM rejected it: the call needs a type field that Coworker's schema does not show. Two more attempts failed the same way, and AEM was read after each run: nothing changed.
 - Live, read-only, through the SDK with the legacy handshake: the `core_list_*` lookups, and Adobe's AEM MCP server (`AEM_MCP=on`; reads only, the write tools never offered to the model).
 
 Not tested:
 
 - **The suspend kinds `entity_mutation`, `permission` and `needs_auth` from the live server.** Never observed; they are relayed generically, and the mock's payloads for them are invented.
-- **Approving a live plan or change.** Deliberately not done.
+- **A live change that succeeds.** See the AEM Assets attempt above.
 - **`artifacts` from the live server.** Coworker sends them only to widget-capable hosts.
 - **Windows and Linux.**
 - **Real Jira, Workfront or Notion webhooks.**

@@ -23,6 +23,14 @@ test("the prompt states the idea, the story tools, the relay rule and the writin
   assert.doesNotMatch(p, /[\u2013\u2014]/);
 });
 
+test("changes in Adobe: Coworker's own plan is the approval, never the agent's question", () => {
+  const p = systemPrompt({ coworkerMode: "live", actions: "ask", aem: true });
+  assert.match(p, /show its plan first and wait for approval/);
+  assert.match(p, /Never ask the person to approve a change yourself/);
+  assert.match(p, /Never tell Coworker that a change is already approved/);
+  assert.match(p, /check it yourself with these tools/);
+});
+
 test("the work item prompt carries the goal, details and source", () => {
   const p = workItemPrompt({ goal: "Do X", context: "  Because Y  ", trigger: { kind: "webhook", source: "webhook:jira", ref: "MKT-1", url: "https://t/1", requester: "Pat" }, coworker: "mock", coworkerActions: "allow" });
   assert.match(p, /Goal: Do X/);

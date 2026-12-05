@@ -7,6 +7,15 @@ import { useMask } from "../hooks";
 import { ActorTag, Disclosure, JsonView, Markdown } from "./common";
 import { HostNotice, QuestionForm, SuspendQuestions } from "./Suspend";
 
+/**
+ * One-click replies on a Coworker relay card, written by the app. Live, a plain approval runs a
+ * plan and any other words make Coworker revise it (2026-12-05). Other kinds get none until their
+ * replies have been seen live.
+ */
+export const RELAY_QUICK: Partial<Record<string, string[]>> = {
+  plan_approval: ["Approve.", "No, do not run it."],
+};
+
 /** Everything waiting on a person, pinned above the tabs while the run waits. */
 export function PeoplePanel({ runId, view, readOnly = false }: { runId: string; view: RunView; readOnly?: boolean }) {
   return (
@@ -85,7 +94,8 @@ function Question({ runId, h, turn, readOnly = false }: { runId: string; h: Huma
       setBusy(false);
     }
   };
-  const quick = relay && r.coworkerKind === "plan_approval" ? ["approve", "Do not run it"] : r.options ?? [];
+  // On a relay the reply is the person's own: only the app's fixed replies, never options the agent wrote.
+  const quick = relay ? (RELAY_QUICK[r.coworkerKind ?? ""] ?? []) : (r.options ?? []);
   return (
     <div className={`ask-card ${relay ? "relay" : ""}`}>
       <div className="ask-head">
@@ -117,6 +127,9 @@ function Question({ runId, h, turn, readOnly = false }: { runId: string; h: Huma
         </Disclosure>
       )}
       {r.coworkerKind === "needs_auth" && <div className="warn small">Open the sign-in link above yourself, then reply "done".</div>}
+      {relay && r.coworkerKind === "plan_approval" && !readOnly && (
+        <div className="muted small">A plain "Approve." runs the plan. Anything else you write reads as a change to the plan, and Coworker sends a revised one.</div>
+      )}
       {error && <div className="error">{error}</div>}
       {asForm && qContext && (
         <div className="ask-quote">

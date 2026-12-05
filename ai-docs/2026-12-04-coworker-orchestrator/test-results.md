@@ -2,7 +2,7 @@
 
 Date: 2026-12-04 to 2026-12-05 (US Eastern), macOS, Node 22.22, Agent SDK 0.3.337 (Claude Code 2.1.337), model claude-sonnet-5-5 (the CLI default) unless a row says otherwise, on a Claude subscription token. Costs are the SDK's notional list price; a subscription token is not billed per call.
 
-There were three rounds. The first built the app and tested it by hand. The second followed Jack's "do as much testing as we can, and focus on thoroughness of coverage": an independent code review, automated tests for every module, a rule checker over every run log, browser tests, a matrix of agent runs and more live read-only runs. The third, the next session on 2026-12-05, followed Jack's "I really care about integration testing... call a few Ask ADP [ask_aep_agent] agents": live `ask_aep_agent` calls, directly and through the agent and the dashboard, and an opt-in live test suite. It is the first section below.
+There were four rounds. The first built the app and tested it by hand. The second followed Jack's "do as much testing as we can, and focus on thoroughness of coverage": an independent code review, automated tests for every module, a rule checker over every run log, browser tests, a matrix of agent runs and more live read-only runs. The third, the next session on 2026-12-05, followed Jack's "I really care about integration testing... call a few Ask ADP [ask_aep_agent] agents": live `ask_aep_agent` calls, directly and through the agent and the dashboard, and an opt-in live test suite. The fourth, the same morning, followed Jack's yes to approving one live change, in AEM Assets, through the agents. The two live rounds are the first sections below, newest first.
 
 ## At a glance
 
@@ -10,15 +10,65 @@ There were three rounds. The first built the app and tested it by hand. The seco
 |---|---|
 | `COWORKER_LIVE_TESTS=1 npm run test:live`: the contract and the whole loop against Adobe's live Coworker | 6 of 6 pass (3 min 14 s) |
 | `E2E_LIVE=1 npx playwright test e2e/live.spec.ts`: the dashboard against live Coworker | 1 of 1 passes (4.6 min), after the two fixes in "Found by the live round" |
-| Live `ask_aep_agent` calls in the trial org | 27 calls in 15 Coworker conversations; nothing in Adobe was changed |
-| `npm test`: unit and integration tests, no network, no tokens | 135 tests in 18 files pass |
+| One live change in AEM Assets, approved through Coworker's plan (fourth round) | the approved plan ran end to end, and AEM rejected Coworker's create call twice; nothing in Adobe changed |
+| Live `ask_aep_agent` calls in the trial org | 35 calls in 20 Coworker conversations; Coworker's 2 create calls were rejected; nothing in Adobe was changed |
+| `npm test`: unit and integration tests, no network, no tokens | 140 tests in 18 files pass |
 | `npm run typecheck`: server, dashboard and browser tests (live suite included) | passes |
 | `npm run build` | passes |
-| `npm run test:e2e`: the dashboard in Chromium (Playwright), against its own server | 11 of 11 pass with a Claude token; the live test skips unless opted in |
+| `npm run test:e2e`: the dashboard in Chromium (Playwright), against its own server | 12 of 12 pass with a Claude token; the new collection test passed 3 more times on repeat; the live test skips unless opted in |
 | A fresh clone on the same Mac: `npm ci`, tests, typecheck, build, `check:runs`, browser tests without a token | passes; the first try found the no-token phone-width bug below |
-| `npm run check:runs`: the run rules over every run log | 51 logs, 0 errors (live runs included); warnings: steps left open in 6, and one live run cut off by its test |
+| `npm run check:runs`: the run rules over every run log | 58 logs, 0 errors (live runs included); warnings: steps left open in 6, and one live run cut off by its test |
 | Agent runs with a real Claude token | 10 in the first round; 18 mock cases, 4 live read-only runs and 2 fixture recordings in the second |
 | Independent code review | 8 findings (1 high, 4 medium, 3 low), all fixed, each with a test |
+
+## One live change in AEM Assets (2026-12-05, third session)
+
+Jack's yes covered one change in AEM Assets in the trial org, made through the agents: Claude asks Coworker, Coworker makes the change, and a person approves Coworker's plan. Claude stood in for Jack as that person. Every call was pinned to the trial org. Runs went one at a time, through the dashboard, with `ask_aep_agent` on ask and the app's read-only AEM connection on (`AEM_MCP=on`). No ids, host, environment or brand names, or quotes of Coworker's answers or AEM's errors are recorded here. The whole story is in `prompt-log-2-live-change.md`.
+
+### Before choosing the change, read-only
+
+| Check | How | Result |
+|---|---|---|
+| A1: what Coworker can reach in AEM Assets | `npm run probe -- ask` (1 conversation, 163 s) | Coworker's direct route to AEM's APIs was refused, because its client is not on the environment's allowlist. It switched to AEM's MCP server, which worked for reads, and listed the top-level folders. |
+| Folders, collections and search with Jack's own read-only AEM sign-in | AEM MCP server, `read-api`, from a scratch script | The folder API returned a server error (both its stable and experimental paths). Listing collections worked, with none present, and so did asset search. |
+| Write endpoints visible to that sign-in | `lookup-api-spec` | None: a read-only token sees only reads, so the create schema could not be checked ahead. |
+
+The change chosen with the advisor was **one new, empty collection with a unique demo name**. It adds one object, edits nothing, and can be checked by count. The cap was three attempts. Claude would not write to AEM itself.
+
+### The runs
+
+The run ids are local (`.runs/` is gitignored). Costs are notional.
+
+| Run | Work item | Coworker turns (s) | Suspends relayed | Outcome | Time | Cost |
+|---|---|---|---|---|---|---|
+| LC0 | MKT-106 | none | none | stopped by Claude: the agent planned to ask the person to approve the change itself | 24 s | - |
+| LC1 | MKT-106 | 55, 11, 14 | 2 `plan_approval` | blocked: the approved create call was rejected by AEM (a required type field was missing) | 212 s | $0.083 |
+| LC2 | follow-up: look up the field's values first | 29 | none | blocked: Coworker's schema has no such field; no write | 67 s | $0.180 |
+| LC3 | last attempt, with the type and visibility values named | 47 | none | blocked: Coworker made the write without a plan and left out the two fields; AEM rejected it | 116 s | $0.127 |
+| LR1 | MKT-106 again, after the fixes | 45, 4 | 1 `plan_approval` | partial: the plan was declined with the new button; nothing created | 110 s | $0.064 |
+
+AEM, read through Jack's own read-only sign-in after each run: 0 collections and the same asset count every time (baseline, after LC1, before and after LC3, after LR1). In LC3 the agent also read the collections list itself, through the app's AEM connection, and reported it empty.
+
+### Findings
+
+| Finding | Seen in | What changed |
+|---|---|---|
+| A plain "Approve." runs Coworker's plan. A reply that adds anything ("Approve. Run only that one create call...") reads as a change request, and Coworker sends a revised plan. | LC1 | The plan card offers "Approve." and "No, do not run it." and says so; the mock does the same |
+| Coworker shows a plan only when asked. Asked to "please create" something, it made the write straight away, with no approval step of its own. | LC3 (once) | The prompt makes the agent ask for the plan in the same message as the change; under Allow, the dashboard warns |
+| What Coworker sends can differ from the request: it left out two fields the request named. | LC3 | The person approves Coworker's own plan, which shows what Coworker will do, not the agent's description of it |
+| The agent sometimes asked the person to approve a change itself when the work item said "show me the plan". In LC3, that approval was then given to a request Coworker did not follow. | LC0, LC3 | The prompt's "Changes in Adobe" section; LR1 and 4 mock runs went straight to Coworker |
+| On a relay card for a kind other than a plan approval, the agent's suggested options were shown as one-click replies. One click would have sent Claude's words as the person's reply. | code review after LC1 | Relay cards show only the app's replies |
+| AEM's collection create call needs a type field that Coworker's create schema does not show. Adobe's published create schema doesn't show it either: the experimental bundle names the values only for collections already made. | LC1 to LC3 | Not fixed: needs the schema from Adobe, a collection made by hand to read its type, or a different change |
+
+### Suites after the fixes
+
+| Check | Result |
+|---|---|
+| `npm test` | 140 pass: 5 new tests cover the mock's collection flow, how it reads a reply to a plan, the prompt's change rule and the new replay |
+| `npm run test:e2e` | 12 of 12; the new test (MKT-106 in mock: Coworker's plan is the only approval, only the app's replies, a plain Approve runs it) passed 4 of 4 times |
+| `npm run check:runs` | 58 logs, 0 errors |
+| `npm run typecheck`, `npm run build` | pass |
+| `test:live` and `e2e/live.spec.ts` | not rerun: they still decline every plan, and this change did not touch how Coworker is called |
 
 ## Live integration with ask_aep_agent (2026-12-05, second session)
 
@@ -294,9 +344,9 @@ The review found the commit clean of secrets, real ids, hosts, emails, personal 
 ## Not tested
 
 - **The suspend kinds `entity_mutation`, `permission` and `needs_auth` from the live server.** Never observed. They are relayed the same way, and the person sees Coworker's `response` after the line for the calling agent; their payloads in the mock are invented.
-- **Approving a live plan or change.** Deliberately not done: nothing in the trial org was changed.
+- **A live change that succeeds.** Jack approved one change in AEM Assets. Coworker's approved plan ran, and AEM rejected the create call (third session, above). Nothing in the trial org was changed.
 - **`artifacts` from the live server.** Coworker sends them to widget-capable hosts only, and this client is not one.
-- **A better-provisioned org.** The trial org's access limits (no profile region, AEM 403 for Coworker's client, no data views) hid most of Coworker's data skills.
+- **A better-provisioned org.** The trial org's access limits (no profile region, no data views) hid most of Coworker's data skills. AEM refuses Coworker's direct API route, but Coworker reaches AEM through AEM's MCP server for reads.
 - **Windows and Linux.**
 - **Real Jira, Workfront or Notion webhooks.**
 - **`npm run dev`** (hot reload) and **`npm run adobe:login`** from the app. The live runs used the POC's sign-in through `ORCH_TOKEN_ENV_FILE` and `ORCH_ADOBE_AUTH_DIR`.

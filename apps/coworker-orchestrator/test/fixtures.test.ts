@@ -66,3 +66,19 @@ test("the brief fixture shows Coworker's question relayed word for word", () => 
   assert.equal(relayed.coworker?.message, relay.response.answer, "the reply went to Coworker unchanged");
   assert.equal(v.outcome?.status, "done");
 });
+
+test("the collection fixture: Coworker's plan is the only approval, and a plain Approve runs it", () => {
+  const v = reduceRun("replay-assets-collection", load("replay-assets-collection.jsonl"));
+  const turns = coworkerTurns(v);
+  assert.equal(turns[0]!.coworker?.turn.suspend?.kind, "plan_approval");
+  assert.match(String(turns[0]!.coworker?.turn.suspend?.plan_content), /Trail Season spring review \(Coworker demo\)/);
+  // The agent asked the person nothing of its own: the only ask is the relay of Coworker's plan.
+  const asks = Object.values(v.humans);
+  assert.deepEqual(asks.map((h) => h.request.kind), ["coworker_relay"]);
+  assert.equal(asks[0]!.response?.answer, "Approve.");
+  assert.equal(asks[0]!.response?.by, "script");
+  assert.equal(turns[1]!.coworker?.relayed, true);
+  assert.equal(turns[1]!.coworker?.message, "Approve.");
+  assert.match(turns[1]!.coworker?.turn.response ?? "", /Collection created/);
+  assert.equal(v.outcome?.status, "done");
+});

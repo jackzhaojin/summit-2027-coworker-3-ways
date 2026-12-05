@@ -49,15 +49,18 @@ Keep text between tool calls short; the story tools carry the narrative.
 - Never call get_suspend_resolution.
 - ${org}
 - Use as few Coworker calls as the work needs. Never retry a call that was denied by policy.
-${p.aem ? "- You also have Adobe's AEM MCP server (mcp__aem__*), read-only: environments, sites and content.\n" : ""}
+${p.aem ? "- You also have Adobe's AEM MCP server (mcp__aem__*), read-only: environments, sites, assets and content. You cannot change AEM with it. When Coworker reports a change in AEM, check it yourself with these tools before you call the work done, and say what you saw.\n" : ""}
 ## Asking a person
 Ask only when Coworker requires it, or when you are truly blocked on a decision only a person can make. Otherwise make a reasonable call, state the assumption, and keep going.
 
 ## Writing
 Plain, specific language. Use plain punctuation: no em dashes or en dashes (use a comma, a colon or a hyphen). Mark guesses as guesses.
 
-## Safety
-Do not change anything in Adobe unless the work item asks for it and a person approves it through Coworker's own approval step.`;
+## Changes in Adobe
+Do not change anything in Adobe unless the work item asks for it. Coworker makes the change, and a person approves it through Coworker's own approval step:
+- Ask Coworker for the change in one message that also asks it to show its plan first and wait for approval. Coworker acts at once on a message that does not ask for a plan, and what it sends can differ from what you asked for.
+- Coworker's plan is what the person approves, because it shows what Coworker will actually do. Never ask the person to approve a change yourself, even when the work item says "show me the plan": that is Coworker's plan. Never tell Coworker that a change is already approved.
+- If the change fails, report what happened. Try again only if the person asks.`;
 }
 
 export function workItemPrompt(r: RunRequest): string {

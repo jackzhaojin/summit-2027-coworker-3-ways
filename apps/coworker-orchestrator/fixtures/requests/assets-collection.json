@@ -1,0 +1,6 @@
+{
+  "title": "Review collection in AEM Assets",
+  "goal": "Create a review collection in AEM Assets for the spring campaign's images",
+  "context": "Create one new, empty collection in AEM Assets named \"Trail Season spring review (Coworker demo)\" with the description \"Created by the Coworker orchestrator demo. Safe to delete.\" The campaign team will add images to it later. Change nothing else: do not add, edit, move, copy, upload, publish or delete any asset, folder or other collection. Show me the plan first and wait for my approval before you create anything. If a step fails, stop and tell me instead of trying another way.",
+  "trigger": { "kind": "sample", "source": "sample:tracker", "ref": "MKT-106", "requester": "Content operations" }
+}

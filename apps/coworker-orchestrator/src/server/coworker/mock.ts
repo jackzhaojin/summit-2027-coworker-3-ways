@@ -109,7 +109,7 @@ const ASSETS = [
 interface Episode {
   id: string;
   turns: number;
-  pending?: { kind: string; topic: string; callId: string };
+  pending?: { kind: string; topic: string; callId: string; plan?: string; data?: Record<string, string> };
 }
 
 type Reply = { turn: CoworkerTurn; axes: ResolvedAxes };
@@ -124,6 +124,18 @@ const SUSPEND_TITLE: Record<string, string> = { user_question: "Question", plan_
 /** A reply that declines ("No, do not create it") never counts as consent, even if it says "approve". */
 const declines = (m: string) => /^\s*no\b/.test(m) || word(m, "not", "don't", "dont", "decline", "reject", "cancel", "stop", "never");
 const consents = (m: string) => !declines(m) && (has(m, "approve", "yes", "go ahead", "proceed", "allow") || word(m, "ok", "okay"));
+/**
+ * Live (2026-12-05), a plain "Approve." ran a plan, while "Approve. Run only that one call..." came
+ * back as a revised plan: Coworker reads extra words as changes. The mock draws the line at 6 words.
+ */
+const plainConsent = (m: string) => consents(m) && m.trim().split(/\s+/).length <= 6;
+/** How a reply to a plan reads: run it, decline it, or (approval with conditions, or anything else) revise it. */
+export function planReply(m: string): "run" | "decline" | "revise" {
+  const msg = m.toLowerCase();
+  if (/^\s*(approve[ds]?|yes|ok|okay|go ahead|proceed)\b/.test(msg)) return plainConsent(msg) ? "run" : "revise";
+  if (declines(msg)) return "decline";
+  return plainConsent(msg) ? "run" : "revise";
+}
 
 function axes(org: string | undefined, sandbox: string | undefined): ResolvedAxes {
   return {
@@ -154,10 +166,10 @@ export class MockCoworkerBrain {
     const base = { episode_id: ep.id, coworker_url: null, turn_id: null } as const;
     const ax = axes(input.org_id, input.sandbox_name);
     const done = (response: string): Reply => ({ turn: { status: "completed", response, ...base }, axes: ax });
-    const suspend = (kind: string, topic: string, response: string, extra: Record<string, unknown>): Reply => {
+    const suspend = (kind: string, topic: string, response: string, extra: Record<string, unknown>, data?: Record<string, string>): Reply => {
       const callId = `tooluse_mock${this.nextCall++}`;
       const turnId = `mock-turn-${ep!.id}-${ep!.turns}`;
-      ep!.pending = { kind, topic, callId };
+      ep!.pending = { kind, topic, callId, plan: typeof extra.plan_content === "string" ? extra.plan_content : undefined, data };
       return {
         turn: {
           status: "input_required",
@@ -175,9 +187,27 @@ export class MockCoworkerBrain {
       const p = ep.pending;
       ep.pending = undefined;
       if (p.kind === "plan_approval") {
-        return consents(msg)
-          ? done(glue("Plan approved by the user.", "Running the audience creation steps now.") + MOCK_CREATED_AUDIENCE)
-          : done(glue("The user did not approve the plan.") + "# Plan not run\n\nUnderstood. I did not create anything. Tell me what to change and I will draft a new plan.");
+        const read = planReply(msg);
+        if (read === "decline") return done(glue("The user did not approve the plan.") + "# Plan not run\n\nUnderstood. I did not create anything. Tell me what to change and I will draft a new plan.");
+        if (read === "revise" && p.plan) {
+          // Like live: anything but a plain approval reads as changes, and the plan comes back.
+          return suspend(
+            "plan_approval",
+            p.topic,
+            glue("I updated the plan with your reply.") + `Review the plan below and approve it, or describe the changes you want.\n\n${p.plan}\n\n**Your reply, taken as changes:** ${input.message.slice(0, 300)}`,
+            { plan_content: p.plan, plan_file_path: `.agent/plans/mock-${p.topic}.md` },
+            p.data,
+          );
+        }
+        if (read !== "run") return done(glue("I could not tell whether you approved.") + "# Plan not run\n\nNothing was created. Reply with a plain approval to run the plan.");
+        if (p.topic === "create-collection") {
+          const name = p.data?.name ?? "Spring campaign review";
+          return done(
+            glue("Plan approved by the user.", "Creating the collection now.") +
+              `# Collection created\n\n| Field | Value |\n|---|---|\n| Name | ${name} |\n| Items | none |\n| Visibility | private |\n\nOne create call ran. Nothing else changed.`,
+          );
+        }
+        return done(glue("Plan approved by the user.", "Running the audience creation steps now.") + MOCK_CREATED_AUDIENCE);
       }
       if (p.topic === "brief") return done(briefAnswer(input.message));
       if (p.kind === "entity_mutation") {
@@ -265,6 +295,25 @@ export class MockCoworkerBrain {
         glue("That data lives in your CRM connector.") +
           "# Sign-in needed\n\nTo read it, sign in to the CRM connector here: https://example.com/mock-connector-sign-in (made-up link; it expires in 10 minutes). Tell me when you are done.",
         { connector: "crm", tool_call_id: "mock-auth-1" },
+      );
+    }
+
+    // A new AEM Assets collection goes through a plan the user approves. Live, Coworker showed a
+    // plan when the message asked for one and acted at once when it did not; the mock always plans.
+    if (word(msg, "create", "make", "set up", "add", "new") && word(msg, "collection")) {
+      const name = /named\s+["\u201c]([^"\u201d]{1,120})["\u201d]/i.exec(input.message)?.[1] ?? "Spring campaign review";
+      const description = /description\s+["\u201c]([^"\u201d]{1,200})["\u201d]/i.exec(input.message)?.[1];
+      const plan =
+        `# Plan: create an empty collection in AEM Assets\n\n` +
+        `1. Create one collection named **${name}**${description ? ` with the description "${description}"` : ""}, private to you, with no assets in it.\n` +
+        `2. Change nothing else: no asset, folder or other collection is touched.\n\n` +
+        `One create call. If it fails, I stop and tell you the error. Nothing is created until you approve.`;
+      return suspend(
+        "plan_approval",
+        "create-collection",
+        glue("I'll check how collections are created here before drafting a plan.") + `Review the plan below and approve it, or describe the changes you want.\n\n${plan}`,
+        { plan_content: plan, plan_file_path: ".agent/plans/mock-create-collection.md" },
+        { name },
       );
     }
 

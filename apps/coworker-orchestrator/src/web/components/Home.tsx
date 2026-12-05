@@ -132,7 +132,13 @@ export function Home({ health }: { health?: Health }) {
                       </option>
                     ))}
                   </select>
-                  <small className="muted">{mode === "live" ? "Each Coworker turn starts a conversation in your Adobe account." : "In mock mode nothing is created anywhere."}</small>
+                  <small className="muted">
+                    {mode !== "live"
+                      ? "In mock mode nothing is created anywhere."
+                      : actions === "allow"
+                        ? "Each Coworker turn starts a conversation in your Adobe account. With Allow, nobody reads the agent's message first, and Coworker can act on it without a plan: choose Ask for work that changes Adobe."
+                        : "Each Coworker turn starts a conversation in your Adobe account."}
+                  </small>
                 </fieldset>
                 <fieldset>
                   <legend>Model</legend>
