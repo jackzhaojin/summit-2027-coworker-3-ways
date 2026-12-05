@@ -13,7 +13,7 @@ This repo is a plugin marketplace: the manifest is [.claude-plugin/marketplace.j
 ## Rules for a plugin that works in both hosts
 
 - `.mcp.json` carries both shapes: `mcpServers` for Claude Code and `mcp_servers.servers[]` for Coworker. See the campaign-approvals README.
-- Set `displayName` in the marketplace entry and in `plugin.json`, and a top-level `description` and `version` in `marketplace.json`.
+- Set `displayName` in the marketplace entry and in `plugin.json`, and a top-level `description` and `version` in `marketplace.json`, as a working community Coworker marketplace does. Coworker listed our plugin after these were added and a first Sync. Whether they are required is untested.
 - Skills go in `skills/<name>/SKILL.md` inside the plugin folder.
 - Bump the version for every change. In Coworker, Sync the marketplace, then Update the plugin.
 - Check with `claude plugin validate plugins/<name>` and `claude plugin validate .` before pushing.

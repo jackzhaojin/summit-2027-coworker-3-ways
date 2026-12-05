@@ -2,7 +2,7 @@
 
 Working agreement for people and AI agents in this repo. `AGENTS.md` is a symlink to this file, so Claude Code, Codex and other agents read the same rules. Before working in a subfolder, also read its `README.md`.
 
-**Start here:** the newest folder in `ai-docs/` says where things stand and what is next. Today that is `ai-docs/2026-12-05-campaign-approvals-mcp/` (pattern 3: our MCP server and plugin, used by Coworker): read `initial-intent.md`, `prompt-log-0-build.md`, `decisions.md`, `test-results.md` and `status-and-next.md`, in that order. The story app (pattern 2) is in `ai-docs/2026-12-04-coworker-orchestrator/`: `initial-intent.md`, `prompt-log-0-story-app.md` to `prompt-log-3-talk-docs.md`, `decisions.md`, `test-results.md`, `status-and-next.md`. The folder before it, `ai-docs/2026-12-04-intent-and-first-poc/`, has the project's intent and the POC.
+**Start here:** the newest folder in `ai-docs/` says where things stand and what is next. Today that is `ai-docs/2026-12-05-campaign-approvals-mcp/` (pattern 3: our MCP server and plugin, used by Coworker): read `initial-intent.md`, `prompt-log-0-build.md`, `prompt-log-1-review-and-data-edit.md`, `decisions.md`, `test-results.md` and `status-and-next.md`, in that order. The story app (pattern 2) is in `ai-docs/2026-12-04-coworker-orchestrator/`: `initial-intent.md`, `prompt-log-0-story-app.md` to `prompt-log-3-talk-docs.md`, `decisions.md`, `test-results.md`, `status-and-next.md`. The folder before it, `ai-docs/2026-12-04-intent-and-first-poc/`, has the project's intent and the POC.
 
 ## What this is
 
@@ -71,10 +71,11 @@ This repo is public. These are hard rules.
 
 ## MCP servers and Coworker plugins
 
-- Remote MCP servers run on Cloudflare Workers, one Worker per server, on a purpose-named hostname `<purpose>-mcp.jackzhaojin.com`. Never a bare `mcp.` (Jack). Log every Cloudflare change in Jack's configs repo, as `~/dev/AGENTS.md` says.
+- Remote MCP servers run on Cloudflare Workers, one Worker per server, on a purpose-named hostname `<purpose>-mcp.jackzhaojin.com`. Never a bare `mcp.` (Jack). Log every Cloudflare change in Jack's private Cloudflare change log (outside this repo).
 - Use the official MCP TypeScript SDK v2 (`@modelcontextprotocol/server`) with stateless Streamable HTTP, so 2025-era clients (Coworker speaks 2025-11-25) and 2026-07-28 clients both work.
 - This repo is a plugin marketplace (`.claude-plugin/marketplace.json`) that Coworker installs from GitHub `main`. A plugin's `.mcp.json` must carry both shapes: `mcpServers` for Claude Code and `mcp_servers.servers[]` (`name`, `source`, `transport: streamable_http`, `tool_timeout_seconds`) for Coworker. Coworker ignores the Claude Code shape. Set `displayName`, bump the version on every change, run `claude plugin validate`, then in Coworker Sync the marketplace and Update the plugin. See `plugins/README.md`.
 - A server's data change needs `npm run deploy`. A push to `main` only updates the plugin and its skill.
+- Tests compute what to expect from the server's data file and never name a record, so a data edit never blocks a deploy.
 - Tests are integration tests against the running server: real MCP clients on both protocol generations, the MCP Inspector CLI, an agent with the plugin loaded, and Coworker. Prove a Coworker fetch with the Worker's log (`npm run tail`) and facts that exist only in the data.
 
 ## Claude side

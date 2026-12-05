@@ -31,3 +31,8 @@ Each decision, why, and who made it. Dates are 2026-12-05, US Eastern.
 - **Two protocol generations.** Each check runs with a 2025-era client, which is what Coworker speaks, and with a 2026-07-28 client. Claude decided after seeing the 2.x client default to the old handshake.
 - **The agent test uses the Agent SDK on the `setup-token` token, not `claude -p`.** Claude Code's stored login had expired in this shell, and agents never type credentials. Claude decided.
 - **One `ask_aep_agent` question, read-only, pinned to the trial org.** It covers the same ground as Jack's earlier go-ahead for live Coworker calls in tests. Claude decided.
+- **Expected values come from the data file, and no check names a campaign.**
+  - The first tests pinned facts about five campaigns. A data edit as likely as a stage being approved would have failed `npm test` and blocked `npm run deploy`.
+  - The tests now work out what to expect from the data, restating the tools' rules apart from the server's code.
+  - Claude decided, after the advisor's review.
+- **A real data edit, kept: TS-111.** One more made-up campaign proves the loop a person or an agent would use: edit the file, `npm test`, `npm run deploy`, ask Coworker. Claude decided.

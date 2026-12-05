@@ -41,7 +41,7 @@ npx @modelcontextprotocol/inspector --cli https://campaign-mcp.jackzhaojin.com/m
 The data is [data/campaigns.json](data/campaigns.json): one object per campaign. A person or an agent can add or edit campaigns there.
 
 1. Edit the file. Keep a campaign's `status` consistent with its approval stages; the schema in [src/data.ts](src/data.ts) explains the rules and refuses an edit that breaks them (for example `approved` while a stage is still `pending`).
-2. Run `npm test`. It checks the file and runs every client against it.
+2. Run `npm test`. It checks the file and runs every client against it. The tests work out what to expect from the file, so they need no change.
 3. Run `npm run deploy` to publish.
 
 A push to `main` updates the plugin and skill that Coworker reads, but **not** the server's data: the Worker serves the copy bundled at its last deploy. So data changes need step 3.
@@ -52,9 +52,9 @@ The tests are integration tests: the real server, driven by real MCP clients ove
 
 | Command | What it does |
 |---|---|
-| `npm test` | Starts the Worker under `wrangler dev`, then runs 49 checks: the data file and its edit guard; the HTTP surface (CORS preflight, `GET /mcp` 405, a 2025-era `initialize`, bad JSON, wrong content type, 404); the full tool checks with the SDK's 1.x client, its 2.x client, and its 2.x client pinned to the 2026-07-28 protocol; the MCP Inspector CLI; and stdio. Expected values are computed from the data file. |
-| `npm run test:deployed` | The same checks against the deployed Worker (48: stdio is local only). Set `CAMPAIGN_MCP_BASE` to test another deployment. |
-| `npm run test:agent` | A real Claude agent (Claude Agent SDK) loads the plugin folder, its skill and its MCP server, asks which campaigns are ready and why the Ultralight Pack Launch is not, and must call both tools and answer with facts that exist only in the data. Needs `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token` in this folder's `.env` (or `TOKEN_ENV_FILE` pointing at another `.env`); see [.env.example](.env.example). |
+| `npm test` | Starts the Worker under `wrangler dev`, then runs 53 checks: the data file and its edit guards; the HTTP surface (CORS preflight, `GET /mcp` 405, a 2025-era `initialize`, bad JSON, wrong content type, 404); the full tool checks with the SDK's 1.x client, its 2.x client, and its 2.x client pinned to the 2026-07-28 protocol, among them every campaign's detail against the data file; the MCP Inspector CLI; and stdio. Every expected value is computed from the data file and no check names a campaign, so editing the data does not break the tests. |
+| `npm run test:deployed` | The same checks against the deployed Worker (52: stdio is local only). Set `CAMPAIGN_MCP_BASE` to test another deployment. |
+| `npm run test:agent` | A real Claude agent (Claude Agent SDK) loads the plugin folder, its skill and its MCP server, asks which campaigns are ready, and about one campaign that is approved but not ready (or, if none is, one in review), both picked from the data file. It must call both tools and answer with facts that exist only in the data. Needs `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token` in this folder's `.env` (or `TOKEN_ENV_FILE` pointing at another `.env`); see [.env.example](.env.example). |
 | `npm run deploy` | Typecheck, `npm test`, then `wrangler deploy`. |
 | `npm run tail` | Streams the live Worker's log: one line per MCP request with the method, the tool and its arguments, the protocol version and the client's user agent (no IP addresses). Run it while Coworker answers to see it call the server. |
 
@@ -65,6 +65,7 @@ Results so far are in [ai-docs/2026-12-05-campaign-approvals-mcp/test-results.md
 - Coworker Chat, with the plugin installed from this repo, called `list_campaign_approvals` and `get_campaign_approval` on its own and answered with facts that exist only in the data file (a legal ticket number, a localization owner). The Worker log shows the calls from `CXCoworker/1.0` on protocol 2025-11-25.
 - The same happened through Coworker's MCP tool, `ask_aep_agent`, called from outside: a Coworker conversation started over MCP also uses the plugin's server.
 - A Claude agent used the same plugin through Claude Code's plugin loader.
+- A data edit reached Coworker with `npm run deploy` alone: a campaign added to the data file was in Coworker's next answer, with no Sync and no plugin update.
 - Coworker reads a plugin's MCP servers from `.mcp.json` in its own shape, not Claude Code's. The plugin's README explains the file that serves both.
 
 ## Notes

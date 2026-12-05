@@ -44,4 +44,4 @@ Found on 2026-12-05:
 - The Coworker shape came from another public Coworker marketplace on GitHub. With it, the integration appeared at once.
 - Each host ignores the other's key, and `claude plugin validate` passes.
 
-The marketplace entry and `plugin.json` also set `displayName`. Coworker listed the plugin only after that and a top-level `description` and `version` were added to `marketplace.json`.
+The marketplace entry and `plugin.json` also set `displayName`, and `marketplace.json` has a top-level `description` and `version`, as a working community Coworker marketplace does. Coworker first listed 0 plugins. It listed this one after those fields were added and the marketplace was synced. Whether the fields are needed is untested: the first Sync alone may have done it.

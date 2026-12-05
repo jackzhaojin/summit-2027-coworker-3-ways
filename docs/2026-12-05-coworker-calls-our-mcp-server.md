@@ -54,31 +54,34 @@ sequenceDiagram
 
 ## The evidence
 
-The Worker writes one log line per MCP request: the method, the tool and its arguments, the protocol version and the client's user agent. These are Coworker's tool calls (times UTC):
+The Worker writes one log line per MCP request: the method, the tool and its arguments, the protocol version and the client's user agent. These are Coworker's tool calls (times US Eastern):
 
 | Time | Asked through | Tool call |
 |---|---|---|
-| 18:46:16 | Coworker Chat | `list_campaign_approvals` `{"search": "Spring Trail Re-engagement"}` |
-| 18:46:16 | Coworker Chat | `list_campaign_approvals` `{"readyToLaunch": true}` |
-| 18:46:19 | Coworker Chat | `get_campaign_approval` `{"campaign": "TS-103"}` |
-| 18:50:46 | Coworker Chat, server from the plugin alone | `list_campaign_approvals` `{"channel": "email", "launchFrom": "2027-01-01", "launchTo": "2027-03-31"}` |
-| 18:50:50 | Coworker Chat, server from the plugin alone | `get_campaign_approval` `{"campaign": "TS-105"}` |
-| 18:56:48 | `ask_aep_agent`, called from outside over MCP | `list_campaign_approvals` `{"readyToLaunch": true}` |
+| 13:46:16 | Coworker Chat, server added by hand | `list_campaign_approvals` `{"search": "Spring Trail Re-engagement"}` |
+| 13:46:16 | Coworker Chat, server added by hand | `list_campaign_approvals` `{"readyToLaunch": true}` |
+| 13:46:19 | Coworker Chat, server added by hand | `get_campaign_approval` `{"campaign": "TS-103"}` |
+| 13:50:46 | Coworker Chat, server from the plugin alone | `list_campaign_approvals` `{"channel": "email", "launchFrom": "2027-01-01", "launchTo": "2027-03-31"}` |
+| 13:50:50 | Coworker Chat, server from the plugin alone | `get_campaign_approval` `{"campaign": "TS-105"}` |
+| 13:56:48 | `ask_aep_agent`, called from outside over MCP | `list_campaign_approvals` `{"readyToLaunch": true}` |
+| 14:16:50 | Coworker Chat, after a new campaign was deployed | `list_campaign_approvals` `{"search": "Trailhead Check-in Rewards"}` |
+| 14:16:53 | Coworker Chat, after a new campaign was deployed | `get_campaign_approval` `{"campaign": "TS-111"}` |
 
-Every request came from `CXCoworker/1.0` on MCP protocol 2025-11-25.
+Every request came from `CXCoworker/1.0` on MCP protocol 2025-11-25. The first three reached the server at its first hostname, `mcp.jackzhaojin.com`. The rest reached `campaign-mcp.jackzhaojin.com`.
 
 The answers were right, and each one rests on details that exist only in the data file:
 
 - the legal ticket `LGL-4417` and the "waterproof for life" claim holding up TS-103;
 - Chris Tan, the localization lead who owes the missing French Canadian email for TS-105;
-- the final sign-off note "Approved, pending the French Canadian email".
+- the final sign-off note "Approved, pending the French Canadian email";
+- for TS-111, a campaign added to the data file that afternoon: the privacy review `PRIV-2208` of the app's location prompt, owned by Sam Whitfield, holding up the Brand review.
 
 Coworker also noticed, unprompted, that the Canadian version of the spring campaign was sent back by Legal.
 
 ## How it went, and what did not work at first
 
 1. **A thin version first.** The server, a minimal plugin and the marketplace went to `main` before any tests, because whether Coworker would take them was the riskiest unknown.
-2. **The marketplace listed 0 plugins.** It worked once the plugin had a `displayName` and `marketplace.json` had a top-level `description` and `version`, as a working community Coworker marketplace does.
+2. **The marketplace listed 0 plugins.** It listed ours after three things: the plugin got a `displayName`, `marketplace.json` got a top-level `description` and `version` (as a working community Coworker marketplace has), and we clicked Sync. Which of them mattered was not tested. The marketplace had never been synced before, so a Sync alone may have been enough.
 3. **The plugin installed its skill but not its server.**
    - The server was declared in `.mcp.json` in Claude Code's shape. Declaring it inline in `plugin.json` did not help either.
    - The Worker log showed Coworker had never called the server.
@@ -90,6 +93,10 @@ Coworker also noticed, unprompted, that the Canadian version of the spring campa
    - The plugin's `.mcp.json` now carries both shapes, one for each host.
    - The hand-added integration was removed, and the plugin alone brought the server in.
 6. **A purpose-named hostname.** Jack asked not to use a generic `mcp.` hostname. The server moved from `mcp.jackzhaojin.com` to `campaign-mcp.jackzhaojin.com` and the old name was deleted.
+7. **A data edit, end to end.**
+   - A new campaign, TS-111, went into the data file.
+   - `npm test` passed, `npm run deploy` published it, and a new Coworker chat answered about it at once.
+   - There was no Sync and no plugin update: a data change needs only a deploy.
 
 The Experience League pages on Coworker plugins did not document the file formats. Everything above is what Coworker did with each version.
 
@@ -97,13 +104,19 @@ The Experience League pages on Coworker plugins did not document the file format
 
 | Check | Result |
 |---|---|
-| `npm test`: 49 integration checks against the Worker under `wrangler dev`, with the SDK's 1.x client, 2.x client and 2.x client on the 2026-07-28 protocol, the MCP Inspector CLI, stdio, the HTTP rules and the data edit guard | 49 of 49 |
-| `npm run test:deployed`: the same against `campaign-mcp.jackzhaojin.com` | 48 of 48 (stdio is local only) |
-| `npm run test:agent`: a Claude agent loads the plugin folder and must call both tools and answer from the data | passed: both tools called, right answer, 10 s |
+| `npm test`: 53 integration checks against the Worker under `wrangler dev`, with the SDK's 1.x client, 2.x client and 2.x client on the 2026-07-28 protocol, the MCP Inspector CLI, stdio, the HTTP rules and the data edit guards | 53 of 53 |
+| `npm run test:deployed`: the same against `campaign-mcp.jackzhaojin.com` | 52 of 52 (stdio is local only) |
+| `npm run test:agent`: a Claude agent loads the plugin folder and must call both tools and answer from the data | passed: both tools called, right answer |
 | `claude plugin validate` for the plugin and the marketplace | passes |
-| Coworker Chat, twice, and `ask_aep_agent` once | right answers, with the calls in the Worker log |
+| Coworker Chat three times, and `ask_aep_agent` once | right answers, with the calls in the Worker log |
 
 There are no unit tests: every check drives the running server.
+
+- **The tests follow the data.** Every expected value is computed from the data file, so editing the data does not break them.
+- **The tests catch bugs.** A readiness bug put into the server on purpose failed 10 checks.
+- **A realistic edit passes.** Legal approving a campaign passed all of them.
+
+Both the bug and the edit were reverted.
 
 ## Try it
 

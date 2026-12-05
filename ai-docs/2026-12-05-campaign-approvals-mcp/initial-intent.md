@@ -27,7 +27,7 @@ Then, while it ran:
 
 | Question | Answer |
 |---|---|
-| Hosting | "cloudflare workers for sure", done like his eds-multiplayer-authoring project |
+| Hosting | "cloudflare workers for sure", done the way his other Cloudflare Workers projects are |
 | Auth | No auth: made-up, read-only data |
 | Data | Trail Season, the story app's made-up brand |
 | Tools | List and detail, read-only |

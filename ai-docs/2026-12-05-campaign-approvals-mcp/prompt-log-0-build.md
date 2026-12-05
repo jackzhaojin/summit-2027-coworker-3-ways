@@ -23,7 +23,7 @@ The advisor reviewed the plan and moved the riskiest step first: whether Coworke
 
 ## 3. Coworker, in four tries
 
-1. **The marketplace.** Added under Personal as `coworker-3-ways`. It was "Ready" but listed **0 plugins**. After adding `displayName` to the plugin entry and to `plugin.json`, and a top-level `description` and `version` to `marketplace.json`, a Sync listed the plugin.
+1. **The marketplace.** Added under Personal as `coworker-3-ways`. It was "Ready" but listed **0 plugins**. After adding `displayName` to the plugin entry and to `plugin.json`, and a top-level `description` and `version` to `marketplace.json`, a Sync listed the plugin. It was the marketplace's first Sync, so whether the new fields were needed was not tested.
 2. **Installed: skill only.** The plugin page showed the skill but no integration. Adobe Target's plugin page, for comparison, lists its server under Integrations. The Worker log had no `/mcp` request at all. Declaring the server inline in `plugin.json` (0.1.1) changed nothing.
 3. **The fault, split.**
    - The same server, added by hand under Integrations: Test listed both tools. The Worker log showed `initialize`, `notifications/initialized` and `tools/list` from `CXCoworker/1.0` on protocol 2025-11-25.
