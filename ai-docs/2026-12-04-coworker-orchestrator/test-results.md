@@ -11,13 +11,13 @@ There were four rounds. The first built the app and tested it by hand. The secon
 | `COWORKER_LIVE_TESTS=1 npm run test:live`: the contract and the whole loop against Adobe's live Coworker | 6 of 6 pass (3 min 14 s) |
 | `E2E_LIVE=1 npx playwright test e2e/live.spec.ts`: the dashboard against live Coworker | 1 of 1 passes (4.6 min), after the two fixes in "Found by the live round" |
 | One live change in AEM Assets, approved through Coworker's plan (fourth round) | the approved plan ran end to end, and AEM rejected Coworker's create call twice; nothing in Adobe changed |
-| Live `ask_aep_agent` calls in the trial org | 35 calls in 20 Coworker conversations; Coworker's 2 create calls were rejected; nothing in Adobe was changed |
-| `npm test`: unit and integration tests, no network, no tokens | 140 tests in 18 files pass |
+| Live `ask_aep_agent` calls in the trial org | 42 calls in 24 Coworker conversations; Coworker's 2 create calls were rejected; nothing in Adobe was changed |
+| `npm test`: unit and integration tests, no network, no tokens | 141 tests in 18 files pass |
 | `npm run typecheck`: server, dashboard and browser tests (live suite included) | passes |
 | `npm run build` | passes |
-| `npm run test:e2e`: the dashboard in Chromium (Playwright), against its own server | 12 of 12 pass with a Claude token; the new collection test passed 3 more times on repeat; the live test skips unless opted in |
+| `npm run test:e2e`: the dashboard in Chromium (Playwright), against its own server | 13 of 13 pass with a Claude token; the new collection test passed 3 more times on repeat; the live test skips unless opted in |
 | A fresh clone on the same Mac: `npm ci`, tests, typecheck, build, `check:runs`, browser tests without a token | passes; the first try found the no-token phone-width bug below |
-| `npm run check:runs`: the run rules over every run log | 58 logs, 0 errors (live runs included); warnings: steps left open in 6, and one live run cut off by its test |
+| `npm run check:runs`: the run rules over every run log | 61 logs, 0 errors (live runs included); warnings: steps left open in 6, and one live run cut off by its test |
 | Agent runs with a real Claude token | 10 in the first round; 18 mock cases, 4 live read-only runs and 2 fixture recordings in the second |
 | Independent code review | 8 findings (1 high, 4 medium, 3 low), all fixed, each with a test |
 
@@ -57,18 +57,21 @@ AEM, read through Jack's own read-only sign-in after each run: 0 collections and
 | Coworker shows a plan only when asked. Asked to "please create" something, it made the write straight away, with no approval step of its own. | LC3 (once) | The prompt makes the agent ask for the plan in the same message as the change; under Allow, the dashboard warns |
 | What Coworker sends can differ from the request: it left out two fields the request named. | LC3 | The person approves Coworker's own plan, which shows what Coworker will do, not the agent's description of it |
 | The agent sometimes asked the person to approve a change itself when the work item said "show me the plan". In LC3, that approval was then given to a request Coworker did not follow. | LC0, LC3 | The prompt's "Changes in Adobe" section; LR1 and 4 mock runs went straight to Coworker |
-| On a relay card for a kind other than a plan approval, the agent's suggested options were shown as one-click replies. One click would have sent Claude's words as the person's reply. | code review after LC1 | Relay cards show only the app's replies |
-| AEM's collection create call needs a type field that Coworker's create schema does not show. Adobe's published create schema doesn't show it either: the experimental bundle names the values only for collections already made. | LC1 to LC3 | Not fixed: needs the schema from Adobe, a collection made by hand to read its type, or a different change |
+| On a relay card for a kind other than a plan approval, the agent's suggested options were shown as one-click replies. One click would have sent Claude's words as the person's reply. | code review after LC1 | Relay cards show only the app's replies (`quickReplies`, unit test) |
+| A run followed read-only (started in a terminal) showed clickable plan replies, which would have tried to answer a run this server does not own. | the test written for the row above | No replies on a read-only card (browser test) |
+| AEM's collection create call needs a type field that Coworker's create schema does not show. Adobe's published create schema doesn't show it either: the experimental bundle names the values only for collections already made. | LC1 to LC3 | Open. The named values never reached AEM: Coworker left them out in LC3. Next, with Jack's yes: one plan-first run, approved only if Coworker's plan shows both fields |
 
 ### Suites after the fixes
 
 | Check | Result |
 |---|---|
-| `npm test` | 140 pass: 5 new tests cover the mock's collection flow, how it reads a reply to a plan, the prompt's change rule and the new replay |
-| `npm run test:e2e` | 12 of 12; the new test (MKT-106 in mock: Coworker's plan is the only approval, only the app's replies, a plain Approve runs it) passed 4 of 4 times |
-| `npm run check:runs` | 58 logs, 0 errors |
+| `npm test` | 141 pass: 6 new tests cover the mock's collection flow, how it reads a reply to a plan, the prompt's change rule, the relay replies and the new replay |
+| `npm run test:e2e` | 13 of 13; the MKT-106 test (in mock: Coworker's plan is the only approval, only the app's replies, a plain Approve runs it) passed 4 of 4 times |
+| A fresh clone of commit 8d36c82, no tokens | `npm ci`, 140 tests, typecheck, build and `check:runs` pass; browser tests 7 pass and 5 skip |
+| `npm run check:runs` | 61 logs, 0 errors |
 | `npm run typecheck`, `npm run build` | pass |
-| `test:live` and `e2e/live.spec.ts` | not rerun: they still decline every plan, and this change did not touch how Coworker is called |
+| `COWORKER_LIVE_TESTS=1 npm run test:live` | 6 of 6 (3 min 20 s), with the new prompt and the AEM connection attached (`AEM_MCP=on`): 5 calls in 3 conversations, every plan declined |
+| `E2E_LIVE=1 npx playwright test e2e/live.spec.ts` | 1 of 1 (1.8 min), with the new prompt and the AEM connection attached: 2 calls in 1 conversation, Coworker's questions answered in the form |
 
 ## Live integration with ask_aep_agent (2026-12-05, second session)
 

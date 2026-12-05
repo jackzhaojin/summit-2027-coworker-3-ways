@@ -4,6 +4,7 @@ import {
   composeReply,
   metaFrom,
   parseCoworkerTurn,
+  quickReplies,
   relayPrompt,
   resolvedAxesFrom,
   splitHostNotice,
@@ -146,4 +147,13 @@ test("resolvedAxesFrom reads the gateway's resolved axes from _meta", () => {
   const meta = metaFrom({ _meta: { "gateway/resolved_axes": { org_id: { value: "x", source: "argument" }, dataview_id: { source: "unresolved" } } } });
   assert.deepEqual(resolvedAxesFrom(meta), { org_id: { value: "x", source: "argument" }, dataview_id: { source: "unresolved" } });
   assert.equal(resolvedAxesFrom(undefined), undefined);
+});
+
+test("quick replies: a relay offers only the app's replies, never options the agent wrote", () => {
+  assert.deepEqual(quickReplies({ kind: "coworker_relay", coworkerKind: "plan_approval", options: ["Approve and also publish it"] }), ["Approve.", "No, do not run it."]);
+  for (const k of ["entity_mutation", "permission", "needs_auth", "user_question", undefined]) {
+    assert.deepEqual(quickReplies({ kind: "coworker_relay", coworkerKind: k, options: ["Yes, approve"] }), [], String(k));
+  }
+  assert.deepEqual(quickReplies({ kind: "question", options: ["A", "B"] }), ["A", "B"], "the agent's own question keeps its options");
+  assert.deepEqual(quickReplies({ kind: "question" }), []);
 });

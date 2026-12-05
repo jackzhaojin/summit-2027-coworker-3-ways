@@ -70,14 +70,19 @@ MKT-106 ran once more against live Coworker with the new prompt (LR1).
 - The plan card showed the app's two replies and the note.
 - Claude declined with "No, do not run it.", and nothing was created.
 
-Tally for this session: 8 `ask_aep_agent` calls in 5 conversations, 2 create calls made by Coworker, both rejected by AEM, 0 changes. Since the live work began: 35 calls in 20 conversations.
+Tally for these runs: 8 `ask_aep_agent` calls in 5 conversations, 2 create calls made by Coworker, both rejected by AEM, 0 changes.
 
 ## 8. Open
 
-A change that succeeds needs one of these:
+The values Adobe's experimental API names for the missing field never reached AEM: Coworker left them out of its call in LC3. So the open question is whether Coworker will send a field its own schema does not list. Ways forward:
 
-- the right request schema for collections, from Adobe;
-- a collection Jack makes by hand, so a read-only call can show its type;
-- or a different small change that Jack names, such as an edit on the supported asset metadata path.
+- **One more plan-first run** (the advisor's pick), approved only if Coworker's own plan shows both fields in the request. It needs Jack's yes.
+- **A collection Jack makes by hand,** so a read-only call can show the field as AEM stores it.
+- **A different small change that Jack names,** such as an edit on the supported asset metadata path.
+- **The request schema, from Adobe.**
 
 Until then, every live run that would change Adobe stays declined.
+
+## 9. After the review
+
+The advisor's review of this write-up found two errors. It said the last attempt tested Adobe's values, and it gave a wrong reason for skipping the live suite: the prompt had changed, and `AEM_MCP=on` now attaches AEM to every live run. Both were corrected. The live suites were run again, with the AEM connection attached: `npm run test:live` 6 of 6 (5 calls in 3 conversations) and the live browser test 1 of 1 (2 calls in 1 conversation). Since the live work began, that makes 42 calls in 24 conversations. A test was added for the relay-card fix. Writing that test exposed an older bug: a run followed read-only showed clickable plan replies, which would have tried to answer a run this server does not own. They are hidden now.

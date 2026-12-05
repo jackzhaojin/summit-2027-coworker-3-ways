@@ -146,6 +146,29 @@ test("a run left waiting by another process (a terminal, or a crash) does not bl
   await expect(page.getByText("A run is active.")).toHaveCount(0);
 });
 
+test("a run followed read-only shows Coworker's prompt but offers no replies, and never the agent's options", async ({ page }) => {
+  mkdirSync(RUNS_DIR, { recursive: true });
+  const runId = `run-e2e-relay-${Date.now()}`;
+  const t0 = Date.now();
+  const ev = (i: number, body: Record<string, unknown>) => JSON.stringify({ ...body, v: 1, runId, seq: i, ts: new Date(t0 + i * 1000).toISOString() });
+  writeFileSync(
+    resolve(RUNS_DIR, `${runId}.jsonl`),
+    [
+      ev(0, { type: "run.started", request: { goal: "Followed relay", trigger: { kind: "cli" }, coworker: "mock", coworkerActions: "allow" }, app: { name: "t", version: "0" }, environment: {} }),
+      ev(1, { type: "run.status", status: "waiting", phase: "waiting on a person" }),
+      ev(2, { type: "human.request", requestId: "ask-e2e-relay", question: "Rename the audience to Gold loyalty members?", kind: "coworker_relay", coworkerKind: "plan_approval", episodeId: "mock-ep-0001", options: ["Agent-written yes"] }),
+    ].join("\n") + "\n",
+  );
+  await expect.poll(async () => (await page.request.get(`/api/runs/${runId}`)).status(), { timeout: 15_000 }).toBe(200);
+  await page.goto(`/#/runs/${runId}`);
+  const card = page.locator(".ask-card.relay");
+  await expect(card.getByText("Rename the audience to Gold loyalty members?")).toBeVisible();
+  await expect(page.getByText("This run was started in the terminal: answer there.")).toBeVisible();
+  await expect(card.locator(".quick button")).toHaveCount(0);
+  await expect(card.locator("textarea")).toHaveCount(0);
+  await expect(page.getByText("Agent-written yes")).toHaveCount(0);
+});
+
 test("presenter mode and theme follow the keyboard", async ({ page }) => {
   await page.goto("/#/runs/replay-campaign-brief");
   await expect(page.locator(".now")).toBeVisible();

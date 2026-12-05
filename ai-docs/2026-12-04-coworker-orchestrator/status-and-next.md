@@ -8,26 +8,26 @@ Date: 2026-12-05, about 09:30 US Eastern (after the first live change, attempted
 |---|---|
 | A goal-driven Claude Agent SDK agent that owns a work item and uses Coworker as its coworker: plan, steps, learnings, deliverable | `apps/coworker-orchestrator/`; `test-results.md`, both rounds of agent runs |
 | Mock Coworker with the live server's tool names, inputs, annotations and reply shapes, and all five suspend kinds | `src/server/coworker/mock.ts`; live `core_list_*` keys matched; matrix cases M05, M08, M11, M12, M13 |
-| Live `ask_aep_agent`, called directly, by the agent and from the dashboard: 35 calls in 20 conversations in the trial org, all pinned, nothing changed | `test-results.md`, both live sections |
+| Live `ask_aep_agent`, called directly, by the agent and from the dashboard: 42 calls in 24 conversations in the trial org, all pinned, nothing changed | `test-results.md`, both live sections |
 | The approval path, live: Coworker's plan reached the person, the approval went back word for word, Coworker carried out the plan against AEM Assets, and the result came back into the outcome. AEM rejected the create call, so nothing changed. | `test-results.md`, "One live change", LC1; AEM read after every run |
 | Coworker's plan is the only approval: the agent asks for it with the change, never asks the person to approve a change itself, and never tells Coworker a change is approved | live LR1; the MKT-106 browser test, 4 of 4; `replay-assets-collection`; `prompt` tests |
-| Relay cards offer only the app's replies, and a plan approval says that a plain "Approve." runs it | the MKT-106 browser test; live LR1 |
+| Relay cards offer only the app's replies, a plan approval says that a plain "Approve." runs it, and a read-only card offers none | `quickReplies` unit test; the MKT-106 and read-only browser tests; live LR1 |
 | Coworker's live questions reach the person in full (a form in the dashboard), the agent is told what was asked, and the reply goes back word for word | live runs LA2, LA4, LT2, LE1, LE3; the checker's relay rule |
-| An opt-in live integration suite (`npm run test:live`) and a live browser test (`e2e/live.spec.ts`) | 6 of 6 and 1 of 1 |
+| An opt-in live integration suite (`npm run test:live`) and a live browser test (`e2e/live.spec.ts`) | 6 of 6 and 1 of 1, both rerun after this session's prompt change, with AEM attached |
 | The mock follows the live contract: tools, inputs, the text the model sees, question and plan payloads | `npm run probe -- tools`; the live contract test; `mock` tests |
 | Live Coworker lookups: legacy handshake, org pinned | `test-results.md`, run 7 and L01 to L04 |
 | Live AEM MCP inside the app (`AEM_MCP=on`): reads only, writes never offered to the model; the agent uses it to check what Coworker changed | `test-results.md`, L02 and LC3 |
 | Coworker's relay rule enforced in code: word for word, one reply in flight, the episode suspended until Coworker answers, the suspended turn's org and sandbox kept | `permissions` and `message-map` tests; every matrix suspend; live `user_question` turns; the checker's relay rule over every log |
 | The org pin forced on every org-scoped Coworker call in live mode | `permissions` tests |
 | Per-run `ask_aep_agent` policy (off, ask, allow); approvals and declines by a person or a script, labeled as such | matrix M02, M03, M05, M10; L03, L04; browser test |
-| Run event schema v1, JSONL logs, SSE, one reducer, a rule checker over the trace (tests, `npm run check:runs`, the Trace tab) | 140 unit tests; 58 logs, 0 errors |
-| Dashboard: Home, Story, Coworker, Trace with rule checks, Report, Needs you (with the question form), replay, presenter, mask, dark theme, phone width | 12 browser tests, plus the opt-in live one |
+| Run event schema v1, JSONL logs, SSE, one reducer, a rule checker over the trace (tests, `npm run check:runs`, the Trace tab) | 141 unit tests; 61 logs, 0 errors |
+| Dashboard: Home, Story, Coworker, Trace with rule checks, Report, Needs you (with the question form), replay, presenter, mask, dark theme, phone width | 13 browser tests, plus the opt-in live one |
 | Runs started in the terminal show up live in the dashboard, read-only | browser test; `run-manager` tests |
 | Server safety: Host allowlist, JSON and Origin guards, `DASHBOARD_TOKEN` and `WEBHOOK_SECRET` for other hosts, nothing recorded after a run ends | `http`, `context` and `run-manager` tests |
 | Masking: dashboard and terminal mask before they cut, org ids inside URLs and signed-link signatures included; the terminal masks by default | `redact` tests; live L04: 0 full or partial ids; LA2's log; the live browser test |
 | Three public replay fixtures (mock data only), with correct labels, read before commit; the third shows a plan approved through Coworker | `fixtures/replays/`; `fixtures` tests |
 | An independent code review: 8 findings, all fixed with tests | `test-results.md`, "Findings and fixes" |
-| A fresh clone installs and passes the tests, typecheck, build, checker and browser tests without tokens (same Mac) | `test-results.md`, "At a glance" |
+| A fresh clone installs and passes the tests, typecheck, build, checker and browser tests without tokens (same Mac; last checked on commit 8d36c82) | `test-results.md`, "One live change" |
 
 ## Done, not verified
 
@@ -36,13 +36,13 @@ Date: 2026-12-05, about 09:30 US Eastern (after the first live change, attempted
 - Windows and Linux.
 - The live suspend kinds `entity_mutation`, `permission` and `needs_auth`: never observed live, relayed generically.
 - A live change that succeeds: the approved plan ran, but AEM rejected Coworker's create call.
-- The fresh clone check was not rerun after this session's changes.
 
 ## Waiting on a person
 
 - **Jack:** the trial org hides most of Coworker's data skills. The Adobe profile used has no region set, so Experience Platform reads fail, and analytics data views are denied. Coworker's direct route to AEM's APIs is refused (its client is not on the environment's allowlist), but it reads AEM through AEM's MCP server. AEM's folder API returns a server error on this environment. For a richer demo, set the region on the Adobe account (or in the Admin Console), or use a better-provisioned sandbox org.
-- **Jack:** pick the way to a change that succeeds. AEM's collection create call needs a type field that Coworker's schema does not show. The ways:
-  - make one collection by hand in AEM Assets, so a read-only call can show its type, then allow one more attempt;
+- **Jack:** pick the way to a change that succeeds. AEM's collection create call needs a type field that Coworker's schema does not show. The values Adobe's experimental API names never reached AEM, because Coworker left them out of its call. The ways:
+  - one more plan-first run, approved only if Coworker's own plan shows both fields (the advisor's pick);
+  - make one collection by hand in AEM Assets, so a read-only call can show the field as AEM stores it;
   - name a different small change, such as an edit on the supported asset metadata path;
   - or ask Adobe for the request schema.
 

@@ -1,20 +1,11 @@
 import { useState } from "react";
-import { isRecord, splitNotes, suspendQuestions, SUSPEND_KIND_LABEL } from "../../shared/coworker";
+import { isRecord, quickReplies, splitNotes, suspendQuestions, SUSPEND_KIND_LABEL } from "../../shared/coworker";
 import type { CoworkerTurn } from "../../shared/events";
 import { pendingHumans, pendingPermissions, type HumanView, type PermissionView, type RunView } from "../../shared/reduce";
 import { api } from "../api";
 import { useMask } from "../hooks";
 import { ActorTag, Disclosure, JsonView, Markdown } from "./common";
 import { HostNotice, QuestionForm, SuspendQuestions } from "./Suspend";
-
-/**
- * One-click replies on a Coworker relay card, written by the app. Live, a plain approval runs a
- * plan and any other words make Coworker revise it (2026-12-05). Other kinds get none until their
- * replies have been seen live.
- */
-export const RELAY_QUICK: Partial<Record<string, string[]>> = {
-  plan_approval: ["Approve.", "No, do not run it."],
-};
 
 /** Everything waiting on a person, pinned above the tabs while the run waits. */
 export function PeoplePanel({ runId, view, readOnly = false }: { runId: string; view: RunView; readOnly?: boolean }) {
@@ -94,8 +85,8 @@ function Question({ runId, h, turn, readOnly = false }: { runId: string; h: Huma
       setBusy(false);
     }
   };
-  // On a relay the reply is the person's own: only the app's fixed replies, never options the agent wrote.
-  const quick = relay ? (RELAY_QUICK[r.coworkerKind ?? ""] ?? []) : (r.options ?? []);
+  // On a relay only the app's fixed replies, never the agent's options; none on a read-only card.
+  const quick = readOnly ? [] : quickReplies(r);
   return (
     <div className={`ask-card ${relay ? "relay" : ""}`}>
       <div className="ask-head">

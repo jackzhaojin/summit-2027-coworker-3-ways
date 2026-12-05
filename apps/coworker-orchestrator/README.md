@@ -212,27 +212,27 @@ E2E_LIVE=1 npx playwright test e2e/live.spec.ts
 
 Tested on macOS on 2026-12-04 and 2026-12-05 (US Eastern), Agent SDK 0.3.337 (Claude Code 2.1.337), claude-sonnet-5-5 unless noted. Details and numbers are in [ai-docs/2026-12-04-coworker-orchestrator/test-results.md](../../ai-docs/2026-12-04-coworker-orchestrator/test-results.md).
 
-- `npm test`: 140 tests pass. `npm run typecheck` (server, dashboard, browser and live tests) and `npm run build` pass.
-- `npm run test:e2e`: 12 of 12 pass with a Claude token; the live test skips unless opted in.
-- A fresh clone (same Mac, before the 2026-12-05 live change round): `npm ci`, the tests, typecheck, build and `check:runs` pass.
-- `npm run check:runs`: 58 run logs, 0 errors.
+- `npm test`: 141 tests pass. `npm run typecheck` (server, dashboard, browser and live tests) and `npm run build` pass.
+- `npm run test:e2e`: 13 of 13 pass with a Claude token; the live test skips unless opted in.
+- A fresh clone of commit 8d36c82 (same Mac, no tokens): `npm ci`, 140 tests, typecheck, build and `check:runs` pass; browser tests 7 pass and 5 skip.
+- `npm run check:runs`: 61 run logs, 0 errors.
 - Agent runs with a real Claude token, against the mock:
   - the readiness check under all three `ask_aep_agent` policies, the brief and the audience creation under allow and ask, the other samples under allow;
   - all five Coworker suspend kinds relayed to a person word for word, including a person declining a plan and refusing an export;
   - nobody answering, a denied approval, the turn limit;
   - Opus and Haiku as well as Sonnet.
 - In the dashboard: a run with approvals and a relayed plan approval answered in the UI, webhook start, Stop, replay, presenter mode, dark theme, masking, phone width.
-- Live against Adobe's Coworker, in the trial org, all calls pinned, nothing changed (35 `ask_aep_agent` calls in 20 conversations, on 2026-12-05):
+- Live against Adobe's Coworker, in the trial org, all calls pinned, nothing changed (42 `ask_aep_agent` calls in 24 conversations, on 2026-12-05):
   - the contract called directly: tools and inputs match the mock, episode continuity, the `user_question` and `plan_approval` payloads, a plan declined;
   - 12 agent runs: every sample work item, ask mode approved and denied, Coworker's questions relayed word for word, runs in the dashboard with the question form, and a failed Coworker call that the agent retried;
-  - `npm run test:live` 6 of 6, and the live browser test 1 of 1;
-  - one change Jack approved, in AEM Assets: a new, empty collection, asked for through the agent run in the dashboard. Coworker's plan was approved and Coworker made the create call, but AEM rejected it: the call needs a type field that Coworker's schema does not show. Two more attempts failed the same way, and AEM was read after each run: nothing changed.
+  - `npm run test:live` 6 of 6 and the live browser test 1 of 1, both run again after the change round, with `AEM_MCP=on`;
+  - one change Jack approved, in AEM Assets: a new, empty collection, asked for through the agent run in the dashboard. Coworker's plan was approved and Coworker made the create call, but AEM rejected it: the call needs a type field that Coworker's schema does not show. A follow-up stopped before any write. A last attempt named the field's values from Adobe's experimental Assets API, but Coworker left them out of its call, and AEM rejected it the same way. AEM was read after each run: nothing changed.
 - Live, read-only, through the SDK with the legacy handshake: the `core_list_*` lookups, and Adobe's AEM MCP server (`AEM_MCP=on`; reads only, the write tools never offered to the model).
 
 Not tested:
 
 - **The suspend kinds `entity_mutation`, `permission` and `needs_auth` from the live server.** Never observed; they are relayed generically, and the mock's payloads for them are invented.
-- **A live change that succeeds.** See the AEM Assets attempt above.
+- **A live change that succeeds.** See the AEM Assets attempt above. Next: one more plan-first run, approved only if Coworker's own plan shows the two fields, and only with Jack's yes.
 - **`artifacts` from the live server.** Coworker sends them only to widget-capable hosts.
 - **Windows and Linux.**
 - **Real Jira, Workfront or Notion webhooks.**

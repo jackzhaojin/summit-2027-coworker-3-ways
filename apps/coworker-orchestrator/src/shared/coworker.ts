@@ -204,6 +204,20 @@ export function suspendKind(turn: CoworkerTurn | undefined): string | undefined 
   return k ?? (turn?.status === "input_required" ? "unknown" : undefined);
 }
 
+/**
+ * One-click replies on a person's card. On a Coworker relay the reply is the person's own, so only
+ * the app's fixed replies are offered, never options the agent wrote. Live (2026-12-05), a plain
+ * approval ran a plan and any other words made Coworker revise it. Other kinds get none until their
+ * replies have been seen live.
+ */
+export const RELAY_QUICK: Partial<Record<string, string[]>> = {
+  plan_approval: ["Approve.", "No, do not run it."],
+};
+
+export function quickReplies(r: { kind: string; coworkerKind?: string; options?: string[] }): string[] {
+  return r.kind === "coworker_relay" ? [...(RELAY_QUICK[r.coworkerKind ?? ""] ?? [])] : [...(r.options ?? [])];
+}
+
 export const SUSPEND_KIND_LABEL: Record<string, string> = {
   user_question: "Coworker has a question for you",
   plan_approval: "Coworker wants you to approve a plan",
