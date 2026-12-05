@@ -24,9 +24,13 @@ One campaign runs end to end. A Claude Agent SDK app drives each step and tells 
 |---|---|
 | [CX Coworker / AEM MCP from the Claude Agent SDK](references/poc/claude/cx-coworker-agent-sdk-poc/) | **Working POC.** The Agent SDK runs on a Claude subscription token, signs in to Adobe's AEM and Coworker MCP servers with its own OAuth client, lists their tools, makes read-only calls, and got an answer from Coworker's `ask_aep_agent`. First proof for pattern 2. |
 | [Story app: coworker-orchestrator](apps/coworker-orchestrator/) | **Working.** A Claude Agent SDK agent owns a work item and uses Coworker as its coworker. A live dashboard shows who holds the work, what the agent is doing, what Coworker returns, what it learned, and a full trace, with replay and presenter mode. Runs end to end against a mock Coworker, and live: Coworker's questions and plans reach a person, and one approved change was attempted in AEM Assets (AEM rejected the call, so nothing changed). |
-| MCP servers, skills, plugins, marketplace | Planned. Each has a home below with a README. |
+| [Campaign approvals MCP server](mcp-servers/campaign-approvals/) and its [plugin](plugins/campaign-approvals/) | **Working, live with Coworker.** A remote MCP server on Cloudflare Workers (official TypeScript SDK v2) serves made-up campaign approval status. This repo is a plugin marketplace: Coworker installs the plugin from GitHub, gets its skill and its MCP server, and fetches the status itself. First proof for pattern 3. |
+| More MCP servers, skills and plugins | Planned. Each has a home below with a README. |
 
-See it without running anything: [docs/2026-12-05-coworker-over-mcp.md](docs/2026-12-05-coworker-over-mcp.md) shows the live sequence as an animation, with every use case tried so far.
+See it without running anything:
+
+- [docs/2026-12-05-coworker-over-mcp.md](docs/2026-12-05-coworker-over-mcp.md): an AI agent asks Coworker to change AEM over MCP (pattern 2), as an animation, with every use case tried so far.
+- [docs/2026-12-05-coworker-calls-our-mcp-server.md](docs/2026-12-05-coworker-calls-our-mcp-server.md): Coworker fetches campaign approval status from our MCP server (pattern 3).
 
 Where things stand and what is next: [ai-docs/2026-12-04-coworker-orchestrator/status-and-next.md](ai-docs/2026-12-04-coworker-orchestrator/status-and-next.md).
 

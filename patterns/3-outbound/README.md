@@ -4,17 +4,25 @@ Coworker is the main agent loop and calls external MCP servers we build for just
 
 ## Story beat
 
-Coworker runs the campaign. When it needs data Adobe does not have (campaign context, brand data, business facts), it calls our MCP servers at that moment instead of having the data copied into Adobe first.
+Coworker runs the campaign. When it needs data Adobe does not have (campaign context, brand data, business facts), it calls our MCP servers at that moment instead of having the data copied into Adobe first. "Your campaign status: you don't have to paste it in. The AI fetches it."
 
 ## Pieces
 
 | Piece | Where | State |
 |---|---|---|
-| Campaign and brand data MCP servers, plus mocks for recorded demos | [mcp-servers/](../../mcp-servers/) | planned |
-| Plugins that connect those servers so Coworker can call out | [plugins/](../../plugins/) | planned |
-| Skills that teach the agent when and how to use them | [skills/](../../skills/) | planned |
+| Campaign approvals MCP server: list and detail of campaign approval status, read-only, made-up data | [mcp-servers/campaign-approvals](../../mcp-servers/campaign-approvals/), at `https://campaign-mcp.jackzhaojin.com/mcp` | **working**: Coworker called it live (2026-12-05) |
+| Plugin that bundles that server with a skill, installed in Coworker from this repo's marketplace | [plugins/campaign-approvals](../../plugins/campaign-approvals/) | **working** in Coworker and Claude Code (2026-12-05) |
+| Brand data server | [mcp-servers/](../../mcp-servers/) | planned |
 
-## Open questions
+## Answers to the first open questions (2026-12-05)
 
-- How Coworker registers external MCP servers today, and what auth it supports for them.
-- Where the servers are hosted for the demo (public HTTPS endpoint needed).
+- **How Coworker registers external MCP servers.**
+  - **Through plugins.** A plugin installed from a marketplace on GitHub (Customizations > Marketplaces, `org/repo` and a branch) brings its skills and its MCP servers. The servers must be in the plugin's `.mcp.json` in Coworker's own shape (`mcp_servers.servers[]`), which differs from Claude Code's.
+  - **Directly.** A server can also be added by hand under Customizations > Integrations: a name, a URL, SSE or HTTP, a tool timeout, authentication, headers.
+  - **Who calls it.** Coworker's backend calls the server itself (user agent `CXCoworker/1.0`, protocol 2025-11-25), so the server needs a public HTTPS address.
+- **Hosting.** A Cloudflare Worker on a purpose-named hostname. No containers.
+- **Auth.** None for this demo: the data is made up and read-only. Coworker offers authentication options and custom headers, and plugins can reference values kept in Coworker's Secrets. That route is untested here.
+
+## Write-ups
+
+- 2026-12-05: [Coworker fetches campaign approval status from our MCP server](../../docs/2026-12-05-coworker-calls-our-mcp-server.md)

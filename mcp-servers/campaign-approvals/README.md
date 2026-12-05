@@ -1,0 +1,79 @@
+# campaign-approvals MCP server
+
+A remote MCP server that answers "where does each campaign stand in approval?" for the made-up Trail Season brand. It is pattern 3 of the talk (outbound): Coworker fetches the campaign approval status itself, instead of someone pasting it in. Its plugin, [plugins/campaign-approvals](../../plugins/campaign-approvals/), bundles a skill with this server, and Coworker installs both from this repo's plugin marketplace.
+
+- **Endpoint:** `https://campaign-mcp.jackzhaojin.com/mcp` (Streamable HTTP, stateless). `/` describes the server; `/health` answers for checks.
+- **Hosting:** a Cloudflare Worker, `campaign-approvals-mcp`, on Jack's account. No containers and no storage: the data is bundled with the code.
+- **Auth:** none. The data is made up and both tools only read. A real approvals system would need sign-in; see [What is next](#what-is-next).
+- **SDK:** the official MCP TypeScript SDK v2 (`@modelcontextprotocol/server` 2.4.0), the current stable line for the 2026-07-28 spec. The 1.x package is the maintenance line. One server serves both 2025-era clients (Coworker spoke 2025-11-25) and 2026-07-28 clients.
+
+## Tools
+
+| Tool | What it returns |
+|---|---|
+| `list_campaign_approvals` | One summary per campaign, most recently updated first: status, current review stage, who it waits on, whether it is ready to launch, launch date, channels, markets, owner, open blockers. Filters: `status`, `readyToLaunch`, `channel`, `market`, `launchFrom`, `launchTo`, `search`, `limit`. |
+| `get_campaign_approval` | One campaign's full record, by id (`TS-103`) or name: every approval stage with approver, decision, date and comment, the assets and their review status, open blockers, and history. An unknown or ambiguous name is a tool error that says what to do next. |
+
+Both tools declare `outputSchema` and return `structuredContent` plus the same JSON as text. Both are annotated read-only, idempotent, not destructive and closed-world.
+
+## Run it
+
+Node 22 (`.nvmrc`), then:
+
+```bash
+npm ci
+```
+
+```bash
+npm run dev
+```
+
+`npm run dev` serves the Worker locally with `wrangler dev` (Cloudflare's own runtime) at `http://localhost:8788/mcp`. For a local client that starts servers as a command, use stdio instead: `npx tsx src/stdio.ts`.
+
+To try it by hand, the official MCP Inspector works against either address:
+
+```bash
+npx @modelcontextprotocol/inspector --cli https://campaign-mcp.jackzhaojin.com/mcp --transport http --method tools/list
+```
+
+## Change the data
+
+The data is [data/campaigns.json](data/campaigns.json): one object per campaign. A person or an agent can add or edit campaigns there.
+
+1. Edit the file. Keep a campaign's `status` consistent with its approval stages; the schema in [src/data.ts](src/data.ts) explains the rules and refuses an edit that breaks them (for example `approved` while a stage is still `pending`).
+2. Run `npm test`. It checks the file and runs every client against it.
+3. Run `npm run deploy` to publish.
+
+A push to `main` updates the plugin and skill that Coworker reads, but **not** the server's data: the Worker serves the copy bundled at its last deploy. So data changes need step 3.
+
+## Tests
+
+The tests are integration tests: the real server, driven by real MCP clients over real transports. There are no unit tests.
+
+| Command | What it does |
+|---|---|
+| `npm test` | Starts the Worker under `wrangler dev`, then runs 49 checks: the data file and its edit guard; the HTTP surface (CORS preflight, `GET /mcp` 405, a 2025-era `initialize`, bad JSON, wrong content type, 404); the full tool checks with the SDK's 1.x client, its 2.x client, and its 2.x client pinned to the 2026-07-28 protocol; the MCP Inspector CLI; and stdio. Expected values are computed from the data file. |
+| `npm run test:deployed` | The same checks against the deployed Worker (48: stdio is local only). Set `CAMPAIGN_MCP_BASE` to test another deployment. |
+| `npm run test:agent` | A real Claude agent (Claude Agent SDK) loads the plugin folder, its skill and its MCP server, asks which campaigns are ready and why the Ultralight Pack Launch is not, and must call both tools and answer with facts that exist only in the data. Needs `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token` in this folder's `.env` (or `TOKEN_ENV_FILE` pointing at another `.env`); see [.env.example](.env.example). |
+| `npm run deploy` | Typecheck, `npm test`, then `wrangler deploy`. |
+| `npm run tail` | Streams the live Worker's log: one line per MCP request with the method, the tool and its arguments, the protocol version and the client's user agent (no IP addresses). Run it while Coworker answers to see it call the server. |
+
+Results so far are in [ai-docs/2026-12-05-campaign-approvals-mcp/test-results.md](../../ai-docs/2026-12-05-campaign-approvals-mcp/test-results.md).
+
+## What it proved (2026-12-05)
+
+- Coworker Chat, with the plugin installed from this repo, called `list_campaign_approvals` and `get_campaign_approval` on its own and answered with facts that exist only in the data file (a legal ticket number, a localization owner). The Worker log shows the calls from `CXCoworker/1.0` on protocol 2025-11-25.
+- The same happened through Coworker's MCP tool, `ask_aep_agent`, called from outside: a Coworker conversation started over MCP also uses the plugin's server.
+- A Claude agent used the same plugin through Claude Code's plugin loader.
+- Coworker reads a plugin's MCP servers from `.mcp.json` in its own shape, not Claude Code's. The plugin's README explains the file that serves both.
+
+## Notes
+
+- The Worker logs one JSON line per MCP request and nothing else. Within minutes of the hostname going live, scanners started asking for `/.env`, `/.git/HEAD` and the like; they get the JSON 404. There is nothing secret on this Worker.
+- Code must run on macOS and Windows: the tests start `wrangler` and the Inspector without a shell on macOS and Linux, and through `npx.cmd` and `taskkill` on Windows (not tried on Windows).
+- The Cloudflare change history is in Jack's private configs repo, not here.
+
+## What is next
+
+- Sign-in for a server with real data: Coworker's integration settings offer authentication and custom headers, and plugins can reference values from Coworker's Secrets (seen in another public Coworker marketplace, not tried here).
+- A brand data server under the same pattern, at its own `<purpose>-mcp.jackzhaojin.com` hostname.

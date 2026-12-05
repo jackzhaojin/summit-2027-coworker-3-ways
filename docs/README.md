@@ -11,6 +11,7 @@ Name each write-up `yyyy-mm-dd-topic.md` for the day it records, and leave it as
 
 | Date | Write-up |
 |---|---|
+| 2026-12-05 | [Coworker fetches campaign approval status from our MCP server](2026-12-05-coworker-calls-our-mcp-server.md): pattern 3, live. A plugin from this repo gives Coworker a skill and our MCP server, and Coworker fetches the status itself |
 | 2026-12-05 | [An AI agent asks Adobe Coworker to change AEM, over MCP](2026-12-05-coworker-over-mcp.md): the live sequence as an animation, and every use case tried so far, with what worked and what did not |
 
 ## Animations
