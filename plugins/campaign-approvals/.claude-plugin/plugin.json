@@ -2,7 +2,7 @@
   "name": "campaign-approvals",
   "displayName": "Campaign approvals",
   "description": "Fetch the latest campaign approval status from the Trail Season campaign approvals system over MCP: a skill that says when and how, and the MCP server it calls. Made-up demo data.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "Jack Jin",
     "url": "https://github.com/jackzhaojin"
@@ -16,5 +16,11 @@
     "content-supply-chain",
     "mcp",
     "coworker"
-  ]
+  ],
+  "mcpServers": {
+    "campaign-approvals": {
+      "type": "http",
+      "url": "https://mcp.jackzhaojin.com/mcp"
+    }
+  }
 }
