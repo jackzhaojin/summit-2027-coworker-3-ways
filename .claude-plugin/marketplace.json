@@ -4,6 +4,8 @@
     "name": "Jack Jin",
     "url": "https://github.com/jackzhaojin"
   },
+  "description": "Plugins from the Adobe Summit 2027 session \"3 Ways to Use Coworker\": skills bundled with MCP servers, so Coworker or any agent can fetch data Adobe does not hold.",
+  "version": "0.1.0",
   "metadata": {
     "description": "Plugins from the Adobe Summit 2027 session \"3 Ways to Use Coworker\": skills bundled with MCP servers, so Coworker or any agent can fetch data Adobe does not hold.",
     "version": "0.1.0"
@@ -11,6 +13,7 @@
   "plugins": [
     {
       "name": "campaign-approvals",
+      "displayName": "Campaign approvals",
       "source": "./plugins/campaign-approvals",
       "description": "Fetch the latest campaign approval status (approved, ready to launch, in review and with whom, changes requested) from the Trail Season campaign approvals system over MCP, instead of pasting it in. Made-up demo data.",
       "version": "0.1.0",
@@ -18,7 +21,13 @@
         "name": "Jack Jin"
       },
       "category": "productivity",
-      "tags": ["campaigns", "approvals", "content-supply-chain", "mcp", "demo"]
+      "tags": [
+        "campaigns",
+        "approvals",
+        "content-supply-chain",
+        "mcp",
+        "demo"
+      ]
     }
   ]
 }
