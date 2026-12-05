@@ -20,7 +20,7 @@ One campaign runs end to end. A Claude Agent SDK app drives each step and tells 
 
 ## Status: v0.1 (2026-12-05)
 
-**v0.1:** two of the three patterns work live in a trial org. Pattern 2 (inbound): an outside agent calls Coworker. Pattern 3 (outbound): Coworker calls an MCP server we built. Pattern 1 (out of the box) is not built yet. Versions are git tags.
+**v0.1:** two of the three patterns work live in a trial org. Pattern 2 (inbound): an outside agent calls Coworker. Pattern 3 (outbound): Coworker calls an MCP server we built. Pattern 1 (out of the box) needs nothing built: it is Coworker as Adobe ships it, set up by configuration. Its setup write-up is still to come. Versions are git tags.
 
 | Piece | State |
 |---|---|
