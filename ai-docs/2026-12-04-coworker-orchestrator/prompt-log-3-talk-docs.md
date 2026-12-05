@@ -77,3 +77,13 @@ Then he added two goals:
   - "Three MCP connections". Only two are verified MCP calls: Coworker's route to AEM was never reported.
   - The plan card showed LC1's first plan, with a read-back step. The plan actually approved was the revised one, which had dropped it.
 - **A correction.** The closing message of the previous step said AEM rejected Coworker's create call "all three times". It was two create calls, in LC1 and LC3; LC2 made no write. The committed docs already had it right.
+
+## 5. After the push
+
+The write-up went to `main` and was checked on GitHub itself:
+
+- the GIF plays in the page;
+- the Mermaid diagram draws;
+- all 8 relative links return 200.
+
+Claude then asked whether the two Coworker observations in the write-up could stay public under the private-report rule. Jack: "Keep them public." The other open question, the small-GIF exception to keeping renders out of git, is still in `status-and-next.md`.

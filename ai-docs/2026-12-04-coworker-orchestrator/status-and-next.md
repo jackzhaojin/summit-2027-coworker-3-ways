@@ -48,9 +48,7 @@ Date: 2026-12-05, about 13:30 US Eastern (after the first talk write-up; live ch
   - Ask Adobe for the request schema.
 
   Until then every plan or change is declined, as before.
-- **Jack: two things to confirm about the public docs.**
-  - The talk write-up states two observations that the ai-docs already record: Coworker wrote once without its own approval step when the request did not ask for a plan, and it read AEM through AEM's MCP server after its direct route was refused. Are they fine to keep public under the private-report rule?
-  - Is a small GIF (under 2 MB) next to a write-up an acceptable exception to keeping renders out of git?
+- **Jack:** is a small GIF (under 2 MB) next to a write-up an acceptable exception to keeping renders out of git? `docs/README.md` allows it for now.
 - **Jack:** confirm the reading of "don't worry about access for now". It was taken as "don't depend on product access", and the read-only rule was kept. If it meant to drop the rule, the defaults in `triggers.ts` change.
 - **Jack and Gary:** pick the storyline and use case. The sample work items and the mock's fictional brand are placeholders.
 - From the first session, still open:

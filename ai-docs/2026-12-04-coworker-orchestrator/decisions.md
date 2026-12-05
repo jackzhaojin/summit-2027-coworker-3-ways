@@ -108,3 +108,7 @@ Jack, after a yes to one more attempt: "Actually, we don't need to do more, at l
   - AEM's rejection is described in our own words.
   - The route Coworker used for its create call was never reported, so it is drawn as Coworker's own route rather than guessed.
   - Claude decided, with the advisor.
+- **The two Coworker observations stay public.**
+  - Coworker once made a write without its own approval step, when the request did not ask for a plan.
+  - It read AEM through AEM's MCP server after its direct route was refused.
+  - Claude did not read either as a security weakness, and both were already in the ai-docs. Asked whether they could stay public in the talk write-up under the private-report rule, Jack said: "Keep them public." Jack decided.
