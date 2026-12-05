@@ -20,6 +20,7 @@ Date: 2026-12-05, about 01:00 US Eastern. Update this file, or start a new dated
 | Masking: dashboard and terminal mask before they cut; the terminal masks by default | `redact` tests; live L04: 0 full or partial ids |
 | Two public replay fixtures (mock data only), recorded again with correct labels, read before commit | `fixtures/replays/`; `fixtures` tests |
 | An independent code review: 8 findings, all fixed with tests | `test-results.md`, "Findings and fixes" |
+| A fresh clone installs and passes the tests, typecheck, build, checker and browser tests without tokens (same Mac) | `test-results.md`, "At a glance" |
 
 ## Done, not verified
 

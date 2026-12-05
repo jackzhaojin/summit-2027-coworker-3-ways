@@ -51,6 +51,8 @@ test("replay a recorded run: story, Coworker, trace checks, report", async ({ pa
   await expect(page.getByText("Conversation 1")).toBeVisible();
   await expect(page.getByText("This is your reply to Coworker, sent word for word.")).toBeVisible();
   await expect(page.getByText("Coworker wants you to approve a plan").first()).toBeVisible();
+  // Mock lookups are marked as mock too, not only the conversation.
+  await expect(page.locator(".lookup .mode-badge.mock").first()).toBeVisible();
 
   await page.getByRole("link", { name: /^Trace/ }).click();
   await expect(page.getByText("Rule checks")).toBeVisible();
@@ -62,27 +64,49 @@ test("replay a recorded run: story, Coworker, trace checks, report", async ({ pa
   await expect(page.locator(".report")).toContainText("Run report: Set up the lapsed trail runners audience");
 });
 
-test("masking hides org ids and requester names until it is turned off", async ({ page }) => {
+test("masking: ids, emails, the ticket ref and REDACT_TERMS never show, not even before the terms arrive", async ({ page }) => {
   mkdirSync(RUNS_DIR, { recursive: true });
   const t0 = Date.now();
-  const ev = (i: number, body: Record<string, unknown>) => JSON.stringify({ ...body, v: 1, runId: "run-e2e-mask-0001", seq: i, ts: new Date(t0 + i * 1000).toISOString() });
+  // A new id each time: the server loads logs left by earlier test runs when it starts.
+  const runId = `run-e2e-mask-${t0}`;
+  const ev = (i: number, body: Record<string, unknown>) => JSON.stringify({ ...body, v: 1, runId, seq: i, ts: new Date(t0 + i * 1000).toISOString() });
   writeFileSync(
-    resolve(RUNS_DIR, "run-e2e-mask-0001.jsonl"),
+    resolve(RUNS_DIR, `${runId}.jsonl`),
     [
-      ev(0, { type: "run.started", request: { goal: "Masking test", trigger: { kind: "manual", requester: "someone@example.com" }, coworker: "live", coworkerActions: "off" }, app: { name: "t", version: "0" }, environment: {} }),
-      ev(1, { type: "agent.text", text: `Working in ${FAKE_ORG} now.` }),
+      ev(0, { type: "run.started", request: { goal: "Masking test", trigger: { kind: "manual", ref: "BLUEFINCH-42", requester: "someone@example.com" }, coworker: "live", coworkerActions: "off" }, app: { name: "t", version: "0" }, environment: {} }),
+      ev(1, { type: "agent.text", text: `Working in ${FAKE_ORG} for Bluefinch Retail now.` }),
       ev(2, { type: "run.finished", status: "completed", ok: true, durationMs: 2000 }),
     ].join("\n") + "\n",
   );
   // The server picks up new log files on its next scan (every 1.5 s).
-  await expect.poll(async () => (await page.request.get("/api/runs/run-e2e-mask-0001")).status(), { timeout: 15_000 }).toBe(200);
-  await page.goto("/#/runs/run-e2e-mask-0001");
+  await expect.poll(async () => (await page.request.get(`/api/runs/${runId}`)).status(), { timeout: 15_000 }).toBe(200);
+  // Record anything raw that ever reaches the page, even for one frame.
+  const RAW = [FAKE_ORG, "someone@example.com", "BLUEFINCH", "Bluefinch"];
+  await page.addInitScript((raw) => {
+    const w = window as unknown as { __leaks: string[] };
+    w.__leaks = [];
+    new MutationObserver(() => {
+      const text = document.body?.innerText ?? "";
+      for (const r of raw) if (text.includes(r) && !w.__leaks.includes(r)) w.__leaks.push(r);
+    }).observe(document, { subtree: true, childList: true, characterData: true });
+  }, RAW);
+  // REDACT_TERMS come with /api/health: answer it late, with terms, to prove the run waits for them.
+  await page.route("**/api/health", async (route) => {
+    const res = await route.fetch();
+    const h = await res.json();
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.fulfill({ response: res, json: { ...h, redactTerms: ["BLUEFINCH", "Bluefinch Retail"] } });
+  });
+  await page.goto(`/#/runs/${runId}`);
   await expect(page.getByText("Masking test").first()).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator("body")).toContainText("<org-id>@AdobeOrg");
-  await expect(page.locator("body")).not.toContainText(FAKE_ORG);
-  await expect(page.locator("body")).not.toContainText("someone@example.com");
+  const body = page.locator("body");
+  await expect(body).toContainText("<org-id>@AdobeOrg");
+  await expect(body).toContainText("<redacted>-42");
+  await expect(body).toContainText("for <redacted> now");
+  expect(await page.evaluate(() => (window as unknown as { __leaks: string[] }).__leaks)).toEqual([]);
   await page.keyboard.press("m");
-  await expect(page.locator("body")).toContainText(FAKE_ORG);
+  await expect(body).toContainText(FAKE_ORG);
+  await expect(body).toContainText("BLUEFINCH-42");
 });
 
 test("presenter mode and theme follow the keyboard", async ({ page }) => {
@@ -97,14 +121,26 @@ test("presenter mode and theme follow the keyboard", async ({ page }) => {
   await expect(page.locator("body")).not.toHaveClass(/presenter/);
 });
 
-test("narrow screens: no sideways scrolling", async ({ page }) => {
+test("narrow screens: no sideways scrolling, with and without tokens", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  const noOverflow = async (label: string) => {
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, label).toBeLessThanOrEqual(1);
+  };
   for (const url of ["/", "/#/runs/replay-create-audience", "/#/runs/replay-create-audience/trace"]) {
     await page.goto(url);
     await page.waitForTimeout(500);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow, url).toBeLessThanOrEqual(1);
+    await noOverflow(url);
   }
+  // A fresh clone has no tokens: the setup card then shows long words (variable names, commands).
+  await page.route("**/api/health", async (route) => {
+    const res = await route.fetch();
+    const h = await res.json();
+    await route.fulfill({ response: res, json: { ...h, claudeToken: { ...h.claudeToken, set: false }, coworker: { ...h.coworker, live: { ...h.coworker.live, signedIn: false } } } });
+  });
+  await page.goto("/");
+  await expect(page.getByText("Paste CLAUDE_CODE_OAUTH_TOKEN into .env")).toBeVisible();
+  await noOverflow("/ without tokens");
 });
 
 test("a live mock run: approval, Coworker's plan relayed to a person, outcome, checks", async ({ page }) => {
@@ -150,7 +186,8 @@ test("a run started in the terminal shows up live, read-only", async ({ page }) 
   // Runs from earlier e2e runs stay in the folder, so find this test's run by its id, not its title.
   const runIds = async () => ((await (await page.request.get("/api/runs")).json()) as Array<{ runId: string }>).map((r) => r.runId);
   const before = new Set(await runIds());
-  const cli = spawn("npx", ["tsx", "src/server/cli.ts", "--sample", "brand-assets", "--coworker", "mock", "--quiet"], {
+  // node --import tsx rather than npx, so this also starts on Windows without a shell.
+  const cli = spawn(process.execPath, ["--import", "tsx", "src/server/cli.ts", "--sample", "brand-assets", "--coworker", "mock", "--quiet"], {
     env: { ...process.env, ORCH_RUNS_DIR: RUNS_DIR, MOCK_LATENCY: "0.5" },
     stdio: "ignore",
   });

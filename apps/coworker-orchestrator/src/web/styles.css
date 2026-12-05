@@ -669,9 +669,13 @@ fieldset small {
 }
 .readiness li {
   display: grid;
-  grid-template-columns: 22px 120px 1fr;
+  grid-template-columns: 22px 120px minmax(0, 1fr);
   gap: 8px;
   align-items: baseline;
+}
+.readiness li > :last-child {
+  /* Variable names and commands are long single words. */
+  overflow-wrap: anywhere;
 }
 .check {
   width: 18px;
@@ -1807,7 +1811,8 @@ body.presenter .deliverable {
   .home-grid,
   .story-grid,
   .trace-grid {
-    grid-template-columns: 1fr;
+    /* minmax(0, ...) so one long word cannot widen the column past the screen. */
+    grid-template-columns: minmax(0, 1fr);
   }
   .story-side {
     position: static;

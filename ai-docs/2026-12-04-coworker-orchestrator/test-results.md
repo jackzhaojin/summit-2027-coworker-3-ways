@@ -11,7 +11,8 @@ There were two rounds. The first built the app and tested it by hand. The second
 | `npm test`: unit and integration tests, no network, no tokens | 124 tests in 18 files pass |
 | `npm run typecheck`: server, dashboard and browser tests | passes |
 | `npm run build` | passes |
-| `npm run test:e2e`: the dashboard in Chromium (Playwright), against its own server | 8 of 8 pass, twice in a row |
+| `npm run test:e2e`: the dashboard in Chromium (Playwright), against its own server | 8 of 8 pass, twice in a row, with a Claude token |
+| A fresh clone on the same Mac: `npm ci`, tests, typecheck, build, `check:runs`, browser tests without a token | passes; the first try found the no-token phone-width bug below |
 | `npm run check:runs`: the run rules over every run log | 36 logs, 0 errors; 6 logs warn that a step was left open |
 | Agent runs with a real Claude token | 10 in the first round; 18 mock cases, 4 live read-only runs and 2 fixture recordings in the second |
 | Independent code review | 8 findings (1 high, 4 medium, 3 low), all fixed, each with a test |
@@ -48,15 +49,22 @@ There were two rounds. The first built the app and tested it by hand. The second
 | Test | What it proves |
 |---|---|
 | home | the sample work items, setup status and recorded runs show; picking a work item fills the form |
-| replay | a recorded run replays at 16x to its outcome; the Coworker tab shows the conversation and the relayed reply; the Trace tab's rule checks all hold; the report renders |
-| masking | a run log with a made-up org id and email shows only masks until `m` turns masking off |
+| replay | a recorded run replays at 16x to its outcome and keeps its MOCK badge; the Coworker tab shows the conversation, the relayed reply and MOCK on the lookups; the Trace tab's rule checks all hold; the report renders |
+| masking | a run log with a made-up org id, email, ticket ref and a `REDACT_TERMS` name shows only masks, and a page watcher confirms the raw values never reached the page, not even while `/api/health` (which carries the terms) was held back 1.5 s; `m` shows the raw values. With the fix reverted, the test fails |
 | presenter and theme | `p`, `t` and Escape work |
-| narrow screens | at 390 px wide, home, a run and its trace scroll no wider than the screen |
+| narrow screens | at 390 px wide, home, a run and its trace scroll no wider than the screen, and home also in the no-token state |
 | live mock run | approve the first Coworker call, answer Coworker's plan approval through the relay card, reach the outcome, all rule checks hold |
 | Stop | stopping a live run leaves no approval form and no spinner |
 | a terminal run | a run started with the CLI appears on the home page without a reload, is followed read-only (no Stop), and ends |
 
-First passes found two problems, both fixed: the run tabs and the checks grid were 23 px too wide on a phone screen, and the terminal-run test picked a finished run left over from an earlier test run with the same title. It now finds its own run by id.
+The browser tests found four problems, all fixed:
+
+- the run tabs and the checks grid were 23 px too wide on a phone screen;
+- without a Claude token, as in a fresh clone, the setup card's long variable name made the home page 31 px too wide on a phone. The phone-width test now renders the no-token state too, so it no longer depends on the machine;
+- the terminal-run test picked a finished run with the same title, left over from an earlier test run. It now finds its own run by id;
+- the masking test read a log with the same id from an earlier test run, because the server loads old logs when it starts. It now writes a new id each time.
+
+The test that starts a terminal run uses `node --import tsx` rather than `npx`, so it can start on Windows without a shell (not tried on Windows).
 
 ## Agent runs, first round
 
@@ -166,7 +174,7 @@ A reviewer read the first commit and the work in progress, without running anyth
 | medium | With `HOST` beyond loopback, any network client could start runs, approve calls and read exports; the content-type check was a substring match | Host allowlist (also stops DNS rebinding), parsed media types, `DASHBOARD_TOKEN` for the API from other hosts (kept in an HttpOnly cookie), `WEBHOOK_SECRET` for remote webhooks | `http` |
 | low | An event stream asked to start at or past the end never closed | it closes at once | `http` |
 | low | The OAuth callback page showed `error` text unescaped (also in the POC) | escaped in both | `oauth` |
-| low | Dashboard details: requester and ticket ref not masked, `REDACT_TERMS` applied late, the REPLAY badge hid MOCK, scripted approvals labeled "by you", a re-plan dropped step results | all fixed; the fixtures were recorded again so their labels are right | `reduce`, `fixtures`, browser masking test |
+| low | Dashboard details: requester and ticket ref not masked, `REDACT_TERMS` applied late, the REPLAY badge hid MOCK, scripted approvals labeled "by you", a re-plan dropped step results | all fixed; the fixtures were recorded again so their labels are right | `reduce`, `fixtures`, the browser masking and replay tests |
 
 The review found the commit clean of secrets, real ids, hosts, emails, personal paths and employer names.
 
@@ -174,7 +182,7 @@ The review found the commit clean of secrets, real ids, hosts, emails, personal 
 
 - The rule checker flagged scripted approvals as missing a person's approval (M02, M05). The checker now accepts approvals by a person, a script or the relay rule, and the label says which.
 - The terminal masking gap (L03) and the M04 mock gap, above.
-- Narrow screens and the e2e test isolation, above.
+- The two phone-width bugs and the two test isolation bugs, above.
 
 ## Not tested
 

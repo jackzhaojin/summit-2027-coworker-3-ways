@@ -161,6 +161,10 @@ npm run check:runs
 ```
 
 ```bash
+npx playwright install chromium
+```
+
+```bash
 npm run test:e2e
 ```
 
@@ -172,7 +176,7 @@ npm run test:e2e
   - the HTTP API: guards, remote access, SSE, webhooks, static files;
   - the rule checker, the shipped fixtures, config and the child-env allowlist, the prompt, the mock and id masking.
 - **`npm run check:runs`:** checks every run log in `.runs/` and `fixtures/replays/` against the run rules in `src/shared/check.ts`. The rules: events in order; every call answered; no call that the policy denies; approvals given; Coworker's questions relayed and answered word for word; no widget-only tool; steps closed; an outcome; evidence for learnings; no secrets. The same checks are shown on the Trace tab of every run.
-- **`npm run test:e2e`:** the dashboard in a real browser (Playwright, Chromium), against its own server on port 4390 and its own run folder. Recorded runs need nothing. Three tests start real agent runs against the mock Coworker and skip without a Claude token: approvals and a relay answered in the UI, Stop, and a terminal run followed live. Output goes to `.playwright-cli/`.
+- **`npm run test:e2e`:** the dashboard in a real browser (Playwright, Chromium; install it once with `npx playwright install chromium`), against its own server on port 4390 and its own run folder. Recorded runs need nothing. Three tests start real agent runs against the mock Coworker and skip without a Claude token: approvals and a relay answered in the UI, Stop, and a terminal run followed live. Output goes to `.playwright-cli/`.
 
 `npm run fixture -- <run-id> <name>` turns a finished **mock** run into a public replay fixture. It masks ids, applies `REDACT_TERMS`, refuses live runs, and refuses to write if it finds anything that looks like an org id, a token or a local path. Read the file before committing it.
 
@@ -181,10 +185,11 @@ npm run test:e2e
 Tested on macOS on 2026-12-04 and 2026-12-05 (US Eastern), Agent SDK 0.3.337 (Claude Code 2.1.337), claude-sonnet-5-5 unless noted. Details and numbers are in [ai-docs/2026-12-04-coworker-orchestrator/test-results.md](../../ai-docs/2026-12-04-coworker-orchestrator/test-results.md).
 
 - `npm test`: 124 tests pass. `npm run typecheck` (server, dashboard and browser tests) and `npm run build` pass.
-- `npm run test:e2e`: 8 of 8 pass, twice in a row.
+- `npm run test:e2e`: 8 of 8 pass, twice in a row. In a fresh clone without a token, 5 pass and 3 skip.
+- A fresh clone (same Mac): `npm ci`, the tests, typecheck, build and `check:runs` pass.
 - `npm run check:runs`: 36 run logs, 0 errors.
 - Agent runs with a real Claude token, against the mock:
-  - every sample work item under each `ask_aep_agent` policy;
+  - the readiness check under all three `ask_aep_agent` policies, the brief and the audience creation under allow and ask, the other samples under allow;
   - all five Coworker suspend kinds relayed to a person word for word, including a person declining a plan and refusing an export;
   - nobody answering, a denied approval, the turn limit;
   - Opus and Haiku as well as Sonnet.
