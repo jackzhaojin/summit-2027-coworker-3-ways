@@ -1,0 +1,80 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import type { RunEvent, RunEventBody } from "../src/shared/events.js";
+import { coworkerTurns, pendingHumans, pendingPermissions, phaseOf, reduceRun, runningCalls, summarize } from "../src/shared/reduce.js";
+import { runReport } from "../src/shared/report.js";
+
+function events(bodies: RunEventBody[]): RunEvent[] {
+  const t0 = Date.parse("2026-12-05T00:00:00Z");
+  return bodies.map((b, i) => ({ ...b, v: 1, runId: "run-test-0001", seq: i, ts: new Date(t0 + i * 1000).toISOString() }) as RunEvent);
+}
+
+const base: RunEventBody[] = [
+  {
+    type: "run.started",
+    request: { goal: "Ticket goal", trigger: { kind: "sample", ref: "MKT-1" }, coworker: "mock", coworkerActions: "ask" },
+    app: { name: "t", version: "0" },
+    environment: {},
+  },
+  { type: "run.status", status: "running" },
+  { type: "plan.set", goal: "Agent's goal", steps: [{ id: "s1", title: "Ask Coworker", owner: "coworker" }, { id: "s2", title: "Write", owner: "claude" }] },
+  { type: "step.update", stepId: "s1", status: "in_progress", doing: "Asking", coworkerUse: "For audiences" },
+  { type: "tool.call", callId: "c1", fq: "mcp__coworker__ask_aep_agent", server: "coworker", tool: "ask_aep_agent", category: "coworker", input: { message: "hi" } },
+  { type: "permission.request", requestId: "p1", callId: "c1", tool: "ask_aep_agent", input: { message: "hi" }, reason: "r" },
+];
+
+test("the ticket goal stays the run's goal; the agent's wording is planGoal", () => {
+  const v = reduceRun("run-test-0001", events(base));
+  assert.equal(v.goal, "Ticket goal");
+  assert.equal(v.planGoal, "Agent's goal");
+  assert.equal(v.activeStepId, "s1");
+  assert.deepEqual(v.steps[0]!.callIds, ["c1"]);
+});
+
+test("a call waiting for approval is not running, and the phase says so", () => {
+  const v = reduceRun("run-test-0001", events(base));
+  assert.equal(pendingPermissions(v).length, 1);
+  assert.equal(runningCalls(v).length, 0);
+  assert.deepEqual(phaseOf(v), { label: "Waiting for you", actor: "human" });
+  assert.equal(summarize(v).waitingOnHuman, true);
+});
+
+test("a full Coworker turn, a relay and the outcome reduce to the right summary and report", () => {
+  const v = reduceRun(
+    "run-test-0001",
+    events([
+      ...base,
+      { type: "permission.decision", requestId: "p1", callId: "c1", tool: "ask_aep_agent", decision: "allow", by: "human" },
+      { type: "tool.result", callId: "c1", ok: true, durationMs: 4000, text: "{}", textChars: 2 },
+      {
+        type: "coworker.turn",
+        callId: "c1",
+        message: "hi",
+        continuing: false,
+        turn: { status: "input_required", response: "Which audience?", episode_id: "ep1", suspend: { kind: "user_question" } },
+        notes: [],
+        answer: "Which audience?",
+        mock: true,
+      },
+      { type: "human.request", requestId: "h1", question: "Which audience?", kind: "coworker_relay", coworkerKind: "user_question", episodeId: "ep1" },
+      { type: "human.response", requestId: "h1", answer: "Lapsed runners", by: "dashboard" },
+      { type: "memory.add", id: "m1", kind: "semantic", source: "coworker", fact: "Four audiences exist", evidenceCallId: "c1" },
+      { type: "step.update", stepId: "s1", status: "done", result: "Got it" },
+      { type: "outcome", status: "done", summary: "Done.", deliverable: "# Brief", nextActions: ["Ship"], openQuestions: [] },
+      { type: "run.finished", status: "completed", ok: true, durationMs: 15000, turns: 7, costUsd: 0.05 },
+    ]),
+  );
+  assert.equal(pendingHumans(v).length, 0);
+  assert.equal(coworkerTurns(v).length, 1);
+  assert.equal(v.calls.c1!.permission?.decision, "allow");
+  const s = summarize(v);
+  assert.equal(s.status, "completed");
+  assert.equal(s.coworkerCalls, 1);
+  assert.equal(s.outcome, "done");
+  assert.equal(phaseOf(v).label, "Done");
+  const md = runReport(v);
+  assert.match(md, /# Run report: Ticket goal/);
+  assert.match(md, /Lapsed runners/);
+  assert.match(md, /\(semantic, from coworker\) Four audiences exist/);
+  assert.match(md, /## Outcome: done/);
+});

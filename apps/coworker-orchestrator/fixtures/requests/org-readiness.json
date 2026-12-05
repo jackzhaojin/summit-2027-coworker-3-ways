@@ -1,0 +1,6 @@
+{
+  "title": "Adobe readiness check",
+  "goal": "Check that our Adobe setup is ready for the spring campaign",
+  "context": "Before we kick off the Trail Season spring campaign, confirm what we have in Adobe: sandboxes, audiences we could use, analytics data views and the Workfront instance. Flag anything missing. Deliver a one-page readiness note the campaign lead can read in two minutes.",
+  "trigger": { "kind": "sample", "source": "sample:tracker", "ref": "MKT-101", "requester": "Campaign lead" }
+}

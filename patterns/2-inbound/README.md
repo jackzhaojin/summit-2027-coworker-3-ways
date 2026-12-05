@@ -11,7 +11,7 @@ The campaign is planned by the company's own AI, which knows the business. When 
 | Piece | Where | State |
 |---|---|---|
 | Proof that an external agent can sign in to Coworker's MCP server and call it | [references/poc/claude/cx-coworker-agent-sdk-poc](../../references/poc/claude/cx-coworker-agent-sdk-poc/) | **working** (2026-12-04) |
-| Story app: a Claude Agent SDK program that drives the campaign and narrates how it uses Coworker at each step | [apps/](../../apps/) | planned |
+| Story app: a Claude Agent SDK agent that owns a work item, uses Coworker as its coworker, and narrates each step on a live dashboard (plan, what it is doing, how it uses Coworker, what Coworker returns, what it learned, full trace) | [apps/coworker-orchestrator](../../apps/coworker-orchestrator/) | **working** with mock Coworker and live read-only lookups (2026-12-05); storyline not fixed yet |
 | A2A variant | to be decided | not started |
 
 ## What the POC already shows
@@ -20,3 +20,9 @@ The campaign is planned by the company's own AI, which knows the business. When 
 - Through the Claude Agent SDK, the agent lists orgs and hands a question to Coworker's `ask_aep_agent`, which answers.
 - The SDK needs `MCP_PROTOCOL_NEGOTIATION=legacy` to see Coworker's tools.
 - Adobe's docs say Coworker cannot be connected to custom agentic harnesses outside the supported AI platforms, so this is an observation, not a supported path. Check with Adobe before the talk.
+
+## What the story app adds
+
+- The pattern as a running agent: an enterprise AI (Claude) owns the goal and its general knowledge; Coworker supplies the Adobe semantic memory (what is in the org) and procedural memory (how the work is done there).
+- Coworker's `input_required` turns go to a person, word for word, enforced in code; the agent never answers for the user.
+- Every Coworker exchange is visible: the message, the resolved org and sandbox, Coworker's working notes, the answer, and the time it took.

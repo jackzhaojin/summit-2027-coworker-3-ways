@@ -6,9 +6,12 @@
 .claude-config/
 .browser-profile/
 .debug/
+.runs/
 .dev.vars
 .wrangler/
 .claude/settings.local.json
+# Local preview config (points at one person's token files)
+.claude/launch.json
 
 # Dependencies and build output
 node_modules/

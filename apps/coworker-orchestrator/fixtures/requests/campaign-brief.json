@@ -1,0 +1,6 @@
+{
+  "title": "Campaign brief",
+  "goal": "Draft the campaign brief for the spring re-engagement campaign",
+  "context": "We want to bring back customers who have gone quiet over the winter. Use what we already know from last season. The brief goes to the creative team on Friday.",
+  "trigger": { "kind": "sample", "source": "sample:tracker", "ref": "MKT-102", "requester": "Campaign lead" }
+}

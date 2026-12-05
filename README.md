@@ -23,9 +23,10 @@ One campaign runs end to end. A Claude Agent SDK app drives each step and tells 
 | Piece | State |
 |---|---|
 | [CX Coworker / AEM MCP from the Claude Agent SDK](references/poc/claude/cx-coworker-agent-sdk-poc/) | **Working POC.** The Agent SDK runs on a Claude subscription token, signs in to Adobe's AEM and Coworker MCP servers with its own OAuth client, lists their tools, makes read-only calls, and got an answer from Coworker's `ask_aep_agent`. First proof for pattern 2. |
-| Story app, MCP servers, skills, plugins, marketplace | Planned. Each has a home below with a README. |
+| [Story app: coworker-orchestrator](apps/coworker-orchestrator/) | **Working.** A Claude Agent SDK agent owns a work item and uses Coworker as its coworker. A live dashboard shows who holds the work, what the agent is doing, what Coworker returns, what it learned, and a full trace, with replay and presenter mode. Runs end to end against a mock Coworker; live read-only lookups tested. |
+| MCP servers, skills, plugins, marketplace | Planned. Each has a home below with a README. |
 
-Where things stand and what is next: [ai-docs/2026-12-04-intent-and-first-poc/status-and-next.md](ai-docs/2026-12-04-intent-and-first-poc/status-and-next.md).
+Where things stand and what is next: [ai-docs/2026-12-04-coworker-orchestrator/status-and-next.md](ai-docs/2026-12-04-coworker-orchestrator/status-and-next.md).
 
 ## Layout
 
@@ -43,6 +44,24 @@ docs/           talk material: outline, abstract, demo scripts
 ```
 
 The plugin marketplace manifest (`.claude-plugin/marketplace.json`) is added at the root together with the first plugin. Each app, server and POC has its own `package.json`, `README.md` and `.env.example`. Root npm workspaces come once two of them share code.
+
+## Run the story app
+
+Node 22. Recorded runs replay with no tokens; your own Claude token from `claude setup-token` starts new runs against a mock Coworker; `npm run adobe:login` adds live Coworker.
+
+```bash
+cd apps/coworker-orchestrator
+```
+
+```bash
+npm ci
+```
+
+```bash
+npm start
+```
+
+Then open http://127.0.0.1:4280. The [app README](apps/coworker-orchestrator/README.md) has the details.
 
 ## Run the POC
 

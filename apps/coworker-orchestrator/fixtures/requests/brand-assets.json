@@ -1,0 +1,6 @@
+{
+  "title": "Hero imagery",
+  "goal": "Find approved hero imagery for the spring landing page",
+  "context": "The landing page needs one hero image and one supporting lifestyle image. Only use assets that are approved and cleared for use through the end of the campaign in June. List anything we should not use and why.",
+  "trigger": { "kind": "sample", "source": "sample:tracker", "ref": "MKT-103", "requester": "Web producer" }
+}

@@ -1,0 +1,6 @@
+{
+  "title": "Create the audience",
+  "goal": "Set up the lapsed trail runners audience for the spring campaign",
+  "context": "Create an audience of customers who bought trail running gear before but have not purchased or visited in the last 90 days, email-consented only, in production. Confirm the size when done.",
+  "trigger": { "kind": "sample", "source": "sample:tracker", "ref": "MKT-105", "requester": "CRM manager" }
+}

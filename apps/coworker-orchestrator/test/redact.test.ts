@@ -1,0 +1,27 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { redactText, redactValue } from "../src/shared/redact.js";
+
+// All ids below are made up in the real formats.
+test("masks IMS org ids, also inside AEP sub-org ids", () => {
+  assert.equal(redactText("org 0123456789ABCDEF01234567@AdobeOrg"), "org <org-id>@AdobeOrg");
+  assert.equal(redactText("AEP_0123456789ABCDEF01234567@AdobeOrg"), "AEP_<org-id>@AdobeOrg");
+});
+
+test("masks IMS user ids, episode ids, AEM hosts, Workfront hosts and emails", () => {
+  assert.equal(redactText("0123456789ABCDEF01234567@abcdef0123456789abcd.e"), "<user-id>");
+  assert.equal(redactText("https://experience.adobe.com/coworker/1234567890123456789"), "https://experience.adobe.com/coworker/<episode-id>");
+  assert.equal(redactText("author-p12345-e67890.adobeaemcloud.com"), "author-p<program>-e<env>.adobeaemcloud.com");
+  assert.equal(redactText("https://acme-demo.my.workfront.com/x"), "https://<instance>.my.workfront.com/x");
+  assert.equal(redactText("mail someone@example.com now"), "mail <email> now");
+});
+
+test("leaves short numbers, the mock org id and plain text alone", () => {
+  assert.equal(redactText("48,200 profiles in 2026"), "48,200 profiles in 2026");
+  assert.equal(redactText("00000000000000000000DEMO@AdobeOrg"), "00000000000000000000DEMO@AdobeOrg");
+});
+
+test("masks extra terms and walks nested values", () => {
+  assert.equal(redactText("Example Org Name trial", ["Example Org Name"]), "<redacted> trial");
+  assert.deepEqual(redactValue({ a: ["x someone@example.com"], b: 3 }), { a: ["x <email>"], b: 3 });
+});

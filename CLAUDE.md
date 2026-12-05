@@ -2,7 +2,7 @@
 
 Working agreement for people and AI agents in this repo. `AGENTS.md` is a symlink to this file, so Claude Code, Codex and other agents read the same rules. Before working in a subfolder, also read its `README.md`.
 
-**Start here:** the newest folder in `ai-docs/` says where things stand and what is next. Today that is `ai-docs/2026-12-04-intent-and-first-poc/`: read `initial-intent.md`, `prompt-log-0-poc-to-monorepo.md`, `decisions.md` and `status-and-next.md`, in that order.
+**Start here:** the newest folder in `ai-docs/` says where things stand and what is next. Today that is `ai-docs/2026-12-04-coworker-orchestrator/` (the story app): read `initial-intent.md`, `prompt-log-0-story-app.md`, `decisions.md`, `test-results.md` and `status-and-next.md`, in that order. The folder before it, `ai-docs/2026-12-04-intent-and-first-poc/`, has the project's intent and the POC.
 
 ## What this is
 

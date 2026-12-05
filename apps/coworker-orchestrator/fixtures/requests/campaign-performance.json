@@ -1,0 +1,6 @@
+{
+  "title": "Last season's results",
+  "goal": "Review last season's campaign results and recommend where to focus this spring",
+  "context": "Leadership wants a short recommendation: which channel and audience to lead with this spring, backed by last season's numbers.",
+  "trigger": { "kind": "sample", "source": "sample:tracker", "ref": "MKT-104", "requester": "Marketing director" }
+}

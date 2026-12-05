@@ -1,0 +1,338 @@
+/**
+ * Mock Adobe CX Coworker: an in-process MCP server with the same server key ("coworker"),
+ * the same tool names, input fields and annotations as the live server's tools/list
+ * (captured 2026-12-04), and answers in the same shape as the live ask_aep_agent
+ * structuredContent. Everything it says is made up: a fictional brand and org.
+ *
+ * Use it to build and rehearse without Adobe access and without creating Coworker
+ * conversations. Its answers read like real ones on purpose (so a rehearsal flows like the
+ * real thing); the dashboard marks the run and every mock answer with a MOCK badge, and
+ * `_meta["mock/coworker"]` marks each reply. Nothing it "creates" exists anywhere.
+ *
+ * Top-level keys of the core_list_* replies match what the live server returned on 2026-12-05
+ * (sandboxes, dataviews, workfrontInstances; orgs on 2026-12-04). Item fields inside those
+ * lists, sub-org replies and `suspend` payloads were never observed live: they are invented
+ * here and may differ from the real server.
+ */
+import { createSdkMcpServer, tool } from "@anthropic-ai/claude-agent-sdk";
+import { z } from "zod";
+import type { CoworkerTurn, ResolvedAxes } from "../../shared/events.js";
+import type { McpTool } from "./mcp-http.js";
+
+export const MOCK_ORG_ID = "00000000000000000000DEMO@AdobeOrg";
+export const MOCK_ORG_NAME = "Kestrel & Fern Outfitters";
+
+const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+const ASK = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true };
+
+/** Same names, titles and annotations as the live tools/list. Descriptions shortened. */
+export const MOCK_TOOLS: McpTool[] = [
+  { name: "core_list_orgs", title: "List Organisations", annotations: RO, description: "Lists the Adobe organisations the current user belongs to, with their name and ID. Read-only." },
+  { name: "core_list_sub_orgs", title: "List Sub-orgs", annotations: RO, description: "Lists the sub-orgs of the current org (or org_id). Read-only." },
+  { name: "core_list_sandboxes", title: "List Sandboxes", annotations: RO, description: "Lists the AEP sandboxes of the current org (or org_id). Read-only." },
+  { name: "core_list_dataviews", title: "List Dataviews", annotations: RO, description: "Lists the CJA dataviews of the current org (or org_id). Read-only." },
+  { name: "core_list_workfront_instances", title: "List Workfront Instances", annotations: RO, description: "Lists the Workfront instances of the current org (or org_id). Read-only." },
+  {
+    name: "ask_aep_agent",
+    title: "CX Enterprise Coworker",
+    annotations: ASK,
+    description:
+      "Adobe CX Enterprise Coworker agent. Sends a message to run a full agent turn (LLM and tools) for AEP tasks: exploring data, answering questions, and driving supported workflows. Also use it to draft a campaign brief, review campaign performance, or find brand assets. Pass episode_id from the previous response to continue a conversation. A status=\"input_required\" response means the turn is suspended awaiting the end user: relay its response verbatim, do not answer it yourself, then call again with the user's own reply and the same episode_id. Never call get_suspend_resolution.",
+  },
+  {
+    name: "get_suspend_resolution",
+    title: "Suspend widget internal",
+    annotations: RO,
+    description: "Widget-internal: you must not call this. To continue a suspended turn, call ask_aep_agent with the user's reply and the same episode_id.",
+  },
+];
+
+const desc = (name: string) => MOCK_TOOLS.find((t) => t.name === name)!.description!;
+const orgArg = z.string().optional().describe("Optional; defaults to your bearer's org.");
+const forceArg = z.boolean().optional().describe("Optional; bypass the one-hour cache.");
+
+// ---------------------------------------------------------------- the made-up org
+
+const SANDBOXES = [
+  { name: "prod", title: "Production", type: "production", region: "VA7", preferred: true },
+  { name: "campaign-dev", title: "Campaign development", type: "development", region: "VA7", preferred: false },
+];
+
+const AUDIENCES = [
+  { name: "Lapsed trail runners (90 days)", size: "48,200", evaluated: "daily batch, 06:00 UTC", origin: "Segmentation service" },
+  { name: "Loyalty members, gold tier", size: "12,950", evaluated: "streaming", origin: "Segmentation service" },
+  { name: "Newsletter subscribers, opted in", size: "203,400", evaluated: "daily batch", origin: "Uploaded audience (CSV)" },
+  { name: "Cart abandoners, last 14 days", size: "7,310", evaluated: "streaming", origin: "Segmentation service" },
+];
+
+const ASSETS = [
+  { path: "/content/dam/kestrel-fern/campaigns/trail-season/hero-ridge-sunrise.jpg", status: "Approved", rights: "until 2027-09-30", tags: "hero, landscape, sunrise" },
+  { path: "/content/dam/kestrel-fern/campaigns/trail-season/runner-forest-path.jpg", status: "Approved", rights: "until 2027-06-30", tags: "lifestyle, running" },
+  { path: "/content/dam/kestrel-fern/brand/logo/kf-wordmark-dark.svg", status: "Approved", rights: "perpetual", tags: "logo" },
+  { path: "/content/dam/kestrel-fern/campaigns/trail-season/jacket-detail-rain.jpg", status: "In review", rights: "until 2027-03-31", tags: "product, rain shell" },
+];
+
+// ---------------------------------------------------------------- the made-up brain
+
+interface Episode {
+  id: string;
+  turns: number;
+  pending?: { kind: string; topic: string; callId: string };
+}
+
+type Reply = { turn: CoworkerTurn; axes: ResolvedAxes };
+
+const glue = (...notes: string[]) => notes.join(""); // live notes arrive run together, no spaces
+
+function axes(org: string | undefined, sandbox: string | undefined): ResolvedAxes {
+  return {
+    org_id: { value: org ?? MOCK_ORG_ID, source: org ? "argument" : "default" },
+    sandbox_name: sandbox ? { value: sandbox, source: "argument" } : { value: "prod", source: "default" },
+    sub_org_id: { value: `AEP_${org ?? MOCK_ORG_ID}`, label: "Adobe Experience Platform", source: "default" },
+    dataview_id: { source: "unresolved" },
+  };
+}
+
+const has = (msg: string, ...words: string[]) => words.some((w) => msg.includes(w));
+/** Whole-word match, so "creative" does not count as "create". */
+const word = (msg: string, ...words: string[]) => words.some((w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(msg));
+
+export class MockCoworkerBrain {
+  private episodes = new Map<string, Episode>();
+  private nextEpisode = 1;
+  private nextCall = 1;
+
+  reply(input: { message: string; episode_id?: string | null; org_id?: string; sandbox_name?: string }): Reply {
+    const msg = input.message.toLowerCase();
+    let ep = input.episode_id ? this.episodes.get(String(input.episode_id)) : undefined;
+    if (!ep) {
+      ep = { id: `mock-ep-${String(this.nextEpisode++).padStart(4, "0")}`, turns: 0 };
+      this.episodes.set(ep.id, ep);
+    }
+    ep.turns++;
+    const base = { episode_id: ep.id, coworker_url: null, turn_id: null } as const;
+    const ax = axes(input.org_id, input.sandbox_name);
+    const done = (response: string): Reply => ({ turn: { status: "completed", response, ...base }, axes: ax });
+    const suspend = (kind: string, topic: string, response: string, extra: Record<string, unknown>): Reply => {
+      const callId = `mock-tc-${this.nextCall++}`;
+      ep!.pending = { kind, topic, callId };
+      return {
+        turn: { status: "input_required", response, ...base, turn_id: `mock-turn-${ep!.id}-${ep!.turns}`, suspend: { kind, tool_call_id: callId, ...extra } },
+        axes: ax,
+      };
+    };
+
+    // A reply to a suspended turn.
+    if (ep.pending) {
+      const p = ep.pending;
+      ep.pending = undefined;
+      if (p.kind === "plan_approval") {
+        return has(msg, "approve", "yes", "go ahead", "ok", "proceed")
+          ? done(glue("Plan approved by the user.", "Running the audience creation steps now.") + MOCK_CREATED_AUDIENCE)
+          : done(glue("The user did not approve the plan.") + "# Plan not run\n\nUnderstood. I did not create anything. Tell me what to change and I will draft a new plan.");
+      }
+      if (p.topic === "brief") return done(briefAnswer(input.message));
+      return done(glue("Thanks, continuing with your answer.") + "# Noted\n\nI used your answer and finished the request.");
+    }
+
+    if (has(msg, "what can you", "what you can", "capabilit", "get started", "help me get")) {
+      return done(
+        "# What I can do\n\n- Explore AEP data: audiences, schemas, datasets, sandboxes.\n- Draft a campaign brief.\n- Review campaign performance.\n- Find brand assets in AEM.\n- Drive supported workflows, such as creating an audience, after you approve a plan.",
+      );
+    }
+
+    if (has(msg, "brief") && word(msg, "draft", "write", "prepare", "create", "brief")) {
+      const specific = has(msg, "audience", "segment", "lapsed", "loyal", "subscriber") && has(msg, "email", "channel", "social", "web", "paid");
+      if (!specific) {
+        return suspend(
+          "user_question",
+          "brief",
+          glue("I can draft that brief.", "I need two choices from you first.") +
+            "# Two questions before I draft the brief\n\n1. **Audience:** which audience should the brief target? For example *Lapsed trail runners (90 days)* or *Loyalty members, gold tier*.\n2. **Channels:** which channels are in scope: email, web, paid social, or all three?",
+          {
+            questions: [
+              { id: "audience", question: "Which audience should the brief target?", options: AUDIENCES.map((a) => a.name) },
+              { id: "channels", question: "Which channels are in scope?", options: ["email", "web", "paid social", "all three"] },
+            ],
+          },
+        );
+      }
+      return done(briefAnswer(input.message));
+    }
+
+    // Writes go through a plan the user must approve, like the live agent's plan_approval.
+    if (word(msg, "create", "build", "set up", "make", "activate", "publish") && word(msg, "audience", "segment")) {
+      return suspend(
+        "plan_approval",
+        "create-audience",
+        glue("I'll check that a matching audience does not exist yet.", "No existing audience matches, so here is a plan.") +
+          `# Plan: create the audience "Lapsed trail runners, spring re-engagement"\n\n` +
+          `1. Start from profiles with at least one trail-running purchase in the last 24 months.\n` +
+          `2. Keep profiles with no purchase and no site visit in the last 90 days.\n` +
+          `3. Exclude profiles without email consent.\n` +
+          `4. Evaluate in the **prod** sandbox as a daily batch audience.\n\n` +
+          `Estimated size: about 41,000 profiles.\n\n**Approve this plan?** Reply "approve" to create it, or tell me what to change.`,
+        { plan: { title: "Create audience: Lapsed trail runners, spring re-engagement", steps: 4, sandbox: "prod" } },
+      );
+    }
+
+    if (has(msg, "asset", "image", "imagery", "photo", "hero", "visual")) {
+      return done(
+        glue("I'll search AEM Assets for approved campaign imagery.", "Filtering to assets with current usage rights.") +
+          "# Brand assets for the Trail Season campaign\n\n| Asset | Status | Usage rights | Tags |\n|---|---|---|---|\n" +
+          ASSETS.map((a) => `| \`${a.path}\` | ${a.status} | ${a.rights} | ${a.tags} |`).join("\n") +
+          "\n\n- Three assets are approved and cleared for use through the campaign window.\n- `jacket-detail-rain.jpg` is still in review: do not use it until brand approves it.\n- Brand guideline reminder: the wordmark sits on dark backgrounds only, with clear space equal to the K height.",
+      );
+    }
+
+    if (has(msg, "performance", "results", "how did", "kpi", "conversion", "open rate")) {
+      return done(
+        glue("I'll pull last season's campaign results from the dataview.", "Comparing them to the program benchmarks.") +
+          "# Last season: Autumn Trails campaign\n\n| Channel | Sent / reach | Open or view rate | Click rate | Conversion | Revenue |\n|---|---|---|---|---|---|\n" +
+          "| Email | 180,400 | 38.2% | 4.1% | 1.9% | $214,000 |\n| Web personalization | 96,000 visits | n/a | 6.8% | 2.6% | $178,500 |\n| Paid social | 1.2M reach | 2.9% | 0.8% | 0.4% | $61,200 |\n\n" +
+          "- Email to lapsed customers converted at **2.7%**, the best of any audience.\n- Paid social had the lowest return; creative fatigue set in after week two.\n- Recommendation: lead with email to lapsed runners, refresh social creative every 10 days.",
+      );
+    }
+
+    if (has(msg, "audience", "segment")) {
+      return done(
+        glue("I'll list the audiences in the prod sandbox.", "Pulling sizes and evaluation methods now.") +
+          "# Audiences in the prod sandbox\n\n| Audience | Profiles | Evaluation | Origin |\n|---|---|---|---|\n" +
+          AUDIENCES.map((a) => `| ${a.name} | ${a.size} | ${a.evaluated} | ${a.origin} |`).join("\n") +
+          "\n\nFor a re-engagement campaign, **Lapsed trail runners (90 days)** is the closest fit. It is evaluated daily, so changes show up the next morning.",
+      );
+    }
+
+    if (has(msg, "how do", "how to", "how should", "steps", "process", "workflow", "procedure")) {
+      return done(
+        glue("I'll outline how this is usually done in this org.") +
+          "# How a campaign moves through the content supply chain here\n\n" +
+          "1. **Request:** the campaign request and brief are logged in Workfront as a project from the *Campaign launch* template.\n" +
+          "2. **Audience:** the audience is defined in AEP (prod sandbox) and reviewed by the data team before activation.\n" +
+          "3. **Content:** copy and imagery are produced in AEM; only assets with *Approved* status and current usage rights may be used.\n" +
+          "4. **Brand check:** every asset and message goes through brand review before launch.\n" +
+          "5. **Launch and measure:** journeys run in Journey Optimizer; results land in the *Web + app* dataview in CJA.\n\n" +
+          "Writes in steps 2 and 5 need an approval from you before I run them.",
+      );
+    }
+
+    if (has(msg, "org", "setup", "set up", "inventory", "overview", "provisioned", "what's in", "what is in")) {
+      return done(
+        glue("I'll gather the org inventory with read-only listing tools.", "Now summarizing what I found.") +
+          `# Org overview: ${MOCK_ORG_NAME}\n\n` +
+          "## Products\n- Adobe Experience Platform (one sub-org)\n- AEM Sites and Assets\n- Workfront (one instance)\n- Customer Journey Analytics (one dataview)\n\n" +
+          "## Sandboxes\n| Name | Type | Preferred |\n|---|---|---|\n" +
+          SANDBOXES.map((s) => `| ${s.name} | ${s.type} | ${s.preferred ? "yes" : "no"} |`).join("\n") +
+          "\n\n## Audiences\n" +
+          AUDIENCES.map((a) => `- ${a.name}: ${a.size} profiles`).join("\n") +
+          "\n\nI changed nothing.",
+      );
+    }
+
+    return done(
+      glue("I'll look into that.") +
+        "# What I found\n\nI can help with this through AEP data, AEM assets and Workfront. Tell me which part matters most: the audience, the content, or the launch plan.",
+    );
+  }
+}
+
+const MOCK_CREATED_AUDIENCE =
+  "# Audience created\n\n| Field | Value |\n|---|---|\n| Name | Lapsed trail runners, spring re-engagement |\n| Sandbox | prod |\n| Evaluation | daily batch |\n| Estimated size | about 41,000 profiles |\n\nThe first evaluation runs tonight at 06:00 UTC; the size will be confirmed then.";
+
+function briefAnswer(message: string): string {
+  const m = message.toLowerCase();
+  const audience = AUDIENCES.find((a) => m.includes(a.name.toLowerCase().split(" (")[0]!.split(",")[0]!.toLowerCase()))?.name ?? "Lapsed trail runners (90 days)";
+  const channels = has(m, "all three", "all channels") ? "email, web and paid social" : [has(m, "email") && "email", has(m, "web") && "web", has(m, "social") && "paid social"].filter(Boolean).join(", ") || "email and web";
+  return (
+    glue("I'll draft the brief from the campaign request and last season's results.", "Checking brand guidelines and approved assets.") +
+    "# Campaign brief: Trail Season spring re-engagement\n\n" +
+    `**Objective:** bring lapsed trail runners back for the spring season and lift repeat purchases.\n\n` +
+    `**Audience:** ${audience}.\n\n**Channels:** ${channels}.\n\n` +
+    "**Key message:** *The trail is open again.* New-season gear, built for wet spring miles.\n\n" +
+    "**Offer:** 15% off a first spring purchase, valid for 21 days.\n\n" +
+    "**Deliverables**\n- 2 emails (launch, reminder at day 10)\n- 1 web hero banner and a personalized home page slot\n- 3 social variants, refreshed every 10 days\n\n" +
+    "**Approved imagery:** `hero-ridge-sunrise.jpg`, `runner-forest-path.jpg`.\n\n" +
+    "**KPIs:** conversion at or above 2.5% for email; 20% of lapsed runners re-engaged within 30 days.\n\n" +
+    "**Timeline:** brief sign-off this week, content in two weeks, launch in three.\n\n" +
+    "**Brand guardrails:** plain, outdoorsy voice; no discount language in subject lines; wordmark on dark backgrounds only."
+  );
+}
+
+// ---------------------------------------------------------------- the MCP server
+
+const sleep = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    const t = setTimeout(resolve, ms);
+    signal?.addEventListener("abort", () => {
+      clearTimeout(t);
+      resolve();
+    });
+  });
+
+const json = (v: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(v) }] });
+
+export function createMockCoworker(opts: { latency: number }) {
+  const brain = new MockCoworkerBrain();
+  const wait = (minMs: number, spreadMs: number, extra: unknown) =>
+    sleep((minMs + Math.random() * spreadMs) * opts.latency, (extra as { signal?: AbortSignal } | undefined)?.signal);
+
+  return createSdkMcpServer({
+    name: "coworker",
+    version: "0.1.0-mock",
+    alwaysLoad: true,
+    tools: [
+      tool("core_list_orgs", desc("core_list_orgs"), { force: forceArg }, async (_a, extra) => {
+        await wait(300, 600, extra);
+        return json({ orgs: [{ orgName: MOCK_ORG_NAME, orgId: MOCK_ORG_ID, userId: "MOCKUSER0000000000000000@mock.e", user_type: "eoa" }] });
+      }, { annotations: RO }),
+      tool("core_list_sub_orgs", desc("core_list_sub_orgs"), { org_id: orgArg, force: forceArg }, async (a, extra) => {
+        await wait(300, 600, extra);
+        const org = a.org_id ?? MOCK_ORG_ID;
+        return json({ sub_orgs: [{ name: `AEP_${org}`, product: "Adobe Experience Platform", id: `AEP_${org}` }] });
+      }, { annotations: RO }),
+      tool("core_list_sandboxes", desc("core_list_sandboxes"), { org_id: orgArg, force: forceArg }, async (_a, extra) => {
+        await wait(300, 600, extra);
+        return json({ sandboxes: SANDBOXES });
+      }, { annotations: RO }),
+      tool("core_list_dataviews", desc("core_list_dataviews"), { org_id: orgArg, force: forceArg }, async (_a, extra) => {
+        await wait(300, 600, extra);
+        return json({ dataviews: [{ id: "dv_kf_web_app", name: "Web + app", reportSuite: "kf-global" }] });
+      }, { annotations: RO }),
+      tool("core_list_workfront_instances", desc("core_list_workfront_instances"), { org_id: orgArg, force: forceArg }, async (_a, extra) => {
+        await wait(300, 600, extra);
+        return json({ workfrontInstances: [{ name: "Kestrel & Fern", url: "https://kestrel-fern-demo.my.workfront.com" }] });
+      }, { annotations: RO }),
+      tool(
+        "ask_aep_agent",
+        desc("ask_aep_agent"),
+        {
+          message: z.string().min(1).describe("The message to send to the agent"),
+          bot_id: z.string().nullable().optional(),
+          episode_id: z.string().nullable().optional().describe("Conversation thread id. Set it to continue a conversation."),
+          org_id: orgArg,
+          dataview_id: z.string().optional(),
+          sub_org_id: z.string().optional(),
+          sandbox_name: z.string().optional(),
+        },
+        async (a, extra) => {
+          await wait(2500, 3500, extra);
+          const { turn, axes: ax } = brain.reply(a);
+          const structured = Object.fromEntries(Object.entries(turn).filter(([, v]) => v !== undefined));
+          return {
+            content: [{ type: "text" as const, text: JSON.stringify(structured) }],
+            structuredContent: structured,
+            _meta: { "gateway/resolved_axes": ax, "mock/coworker": true },
+          };
+        },
+        { annotations: ASK },
+      ),
+      tool(
+        "get_suspend_resolution",
+        desc("get_suspend_resolution"),
+        { episode_id: z.string(), turn_id: z.string(), kind: z.string() },
+        async () => json({ resolved: false }),
+        { annotations: RO },
+      ),
+    ],
+  });
+}

@@ -1,5 +1,7 @@
 # Status and what is next
 
+> Superseded for current status by [../2026-12-04-coworker-orchestrator/status-and-next.md](../2026-12-04-coworker-orchestrator/status-and-next.md): the story app (next piece 1 below) now exists. The rest of this file is kept as the record of 2026-12-04.
+
 Date: 2026-12-04, 23:15 US Eastern. Update this file, or start a new dated folder, at the end of each working session.
 
 ## Done and verified
