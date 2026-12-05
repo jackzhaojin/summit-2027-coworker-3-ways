@@ -1,7 +1,7 @@
 {
   "brand": "Trail Season",
   "note": "Made-up demo data for the Adobe Summit 2027 session \"3 Ways to Use Coworker\". Trail Season, its people and its campaigns are fictional. Edit this file to change what the server returns: npm test checks it, and npm run deploy publishes it.",
-  "updatedAt": "2026-12-04T15:05:00-05:00",
+  "updatedAt": "2026-12-05T09:40:00-05:00",
   "campaigns": [
     {
       "id": "TS-101",
@@ -302,6 +302,39 @@
         { "at": "2026-12-04T15:05:00-05:00", "event": "Legal requested changes", "by": "Sam Whitfield" }
       ],
       "updatedAt": "2026-12-04T15:05:00-05:00"
+    },
+    {
+      "id": "TS-111",
+      "name": "Trailhead Check-in Rewards",
+      "status": "in_review",
+      "objective": "Grow app engagement by giving members points toward gear when they check in at a trailhead.",
+      "audience": "Trail Season app members in the US",
+      "channels": ["app", "email"],
+      "markets": ["US"],
+      "launchDate": "2027-04-12",
+      "endDate": "2027-06-30",
+      "owner": { "name": "Aisha Bello", "role": "Lifecycle marketing manager" },
+      "budgetUsd": 30000,
+      "approvals": [
+        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-12-04T11:10:00-05:00", "comment": "Badge art and the points screen are approved." },
+        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "pending" },
+        { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "not_started" },
+        { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "not_started" }
+      ],
+      "assets": [
+        { "name": "Check-in screen and badges", "type": "image", "status": "approved" },
+        { "name": "Rewards launch email", "type": "email", "status": "in_review" },
+        { "name": "Points program terms", "type": "copy", "status": "draft" }
+      ],
+      "blockers": [
+        { "summary": "The app's location permission prompt needs a privacy review before Brand will approve the check-in flow.", "owner": "Sam Whitfield, Legal counsel", "since": "2026-12-05", "ref": "PRIV-2208" }
+      ],
+      "history": [
+        { "at": "2026-12-03T15:00:00-05:00", "event": "Submitted for review", "by": "Aisha Bello" },
+        { "at": "2026-12-04T11:10:00-05:00", "event": "Creative approved", "by": "Daniel Kim" },
+        { "at": "2026-12-05T09:40:00-05:00", "event": "Brand review on hold for a privacy review of the location prompt", "by": "Priya Natarajan" }
+      ],
+      "updatedAt": "2026-12-05T09:40:00-05:00"
     }
   ]
 }
