@@ -15,6 +15,11 @@ Each decision, why, and who made it. Dates are 2026-12-05, US Eastern.
 
 - **A Cloudflare Worker, no containers.** Jack: "cloudflare workers for sure ... i would prefer not to use containers unless we need to." A stateless server needs none.
 - **A purpose-named hostname, `campaign-mcp.jackzhaojin.com`.** Jack asked for a domain, then for it not to be the generic `mcp.`. Later servers follow `<purpose>-mcp.jackzhaojin.com`. Jack decided the rule; Claude picked the name.
+- **Host and Origin checks on `/mcp` (server 0.3.0).**
+  - The MCP spec asks a Streamable HTTP server to check Origin, and the SDK's web-standard handler leaves that to the app.
+  - The Worker allows its own hostname (from `wrangler.jsonc`) and localhost. Any other origin gets 403.
+  - Coworker's requests carry no Origin header, according to the Worker log, so it is not affected. A chat after the deploy confirmed this.
+  - Claude decided, after the conformance suite pointed at it.
 - **One JSON log line per MCP request.** It records the method, tool, arguments, protocol, user agent and network name, and no IP address. It is how Coworker's calls were proven. Claude decided.
 
 ## The plugin and marketplace
@@ -35,4 +40,9 @@ Each decision, why, and who made it. Dates are 2026-12-05, US Eastern.
   - The first tests pinned facts about five campaigns. A data edit as likely as a stage being approved would have failed `npm test` and blocked `npm run deploy`.
   - The tests now work out what to expect from the data, restating the tools' rules apart from the server's code.
   - Claude decided, after the advisor's review.
+- **The official MCP conformance suite runs in `npm test`.**
+  - It is the standard harness for a server, so "working to standards" is measured with it.
+  - The scenarios this server cannot pass are listed in the test with a reason each. A new failure, or a listed scenario that starts to pass, fails the run.
+  - The test pins the latest stable version, 0.1.16. The 2026-07-28 requirements were checked once with 0.2.0-alpha.12.
+  - Claude decided, after the advisor asked what "to standards" had been tested with.
 - **A real data edit, kept: TS-111.** One more made-up campaign proves the loop a person or an agent would use: edit the file, `npm test`, `npm run deploy`, ask Coworker. Claude decided.

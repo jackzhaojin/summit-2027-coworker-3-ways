@@ -1,6 +1,6 @@
 # Prompt log 1: review fixes and a real data edit
 
-2026-12-05, about 14:00 to 14:50 US Eastern, in the same session as prompt log 0. Jack's standing words for it: "repeat until it's done ... make sure it's thoroughly tested before exiting the loop".
+2026-12-05, about 14:00 to 14:55 US Eastern, in the same session as prompt log 0. Jack's standing words for it: "repeat until it's done ... make sure it's thoroughly tested before exiting the loop".
 
 ## 1. A review before calling it done
 
@@ -48,3 +48,17 @@ The advisor (a second model that reads the whole session) reviewed the finished 
 - `test-results.md` gives the Worker version for each run, from `wrangler deployments list`.
 - The write-up's evidence table is in US Eastern and includes the TS-111 calls.
 - Every place that claimed a cause for the empty-marketplace fix now says it is untested.
+
+## 5. To standards: the official conformance suite
+
+- **Why.** A second review asked what "working to standards", in Jack's words, had been tested with. The MCP project publishes a conformance suite for that, `@modelcontextprotocol/conformance`.
+- **The suite against the deployed server.**
+  - 3 of its 30 active scenarios passed: initialize, ping, tools/list.
+  - Nearly all the rest call fixtures that a server under test has to provide, such as tools named `test_simple_text`, resources and prompts.
+- **One real gap.** The DNS rebinding scenario pointed at a rule from the spec: a server must check the Origin header. The SDK's docs say to put its two guards in front of the handler on a bare runtime like Workers.
+  - The Worker log showed that Coworker sends no Origin header, so the guard could not lock it out.
+  - The guard went in as server 0.3.0, Worker `ea9890dc`.
+  - After the deploy, Coworker answered a new question with every request answered 200.
+- **Now part of `npm test`.**
+  - The suite runs with a list of the 27 scenarios this server cannot pass, each with its reason: 25 need fixtures, 1 needs sessions, 1 needs a localhost URL.
+  - A run of the 2026-07-28 requirements, with the suite's alpha, found no failure other than missing fixtures.

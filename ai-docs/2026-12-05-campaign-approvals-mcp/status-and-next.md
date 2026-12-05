@@ -6,10 +6,11 @@ Date: 2026-12-05, about 14:50 US Eastern. Update this file, or start a new dated
 
 | What | Evidence |
 |---|---|
-| A remote MCP server for campaign approval status: official TypeScript SDK v2, two read-only tools, made-up Trail Season data in a schema-checked JSON file | `mcp-servers/campaign-approvals/`; `npm test` 53 of 53 |
-| Deployed on Cloudflare Workers at `https://campaign-mcp.jackzhaojin.com/mcp`, no containers | `npm run test:deployed` 52 of 52; Worker version `7ff49aeb` |
+| A remote MCP server for campaign approval status: official TypeScript SDK v2, two read-only tools, made-up Trail Season data in a schema-checked JSON file | `mcp-servers/campaign-approvals/`; `npm test` 55 of 55 |
+| Deployed on Cloudflare Workers at `https://campaign-mcp.jackzhaojin.com/mcp`, no containers | `npm run test:deployed` 54 of 54; Worker version `ea9890dc` |
 | Serves both protocol generations: 2025-era clients (Coworker, 2025-11-25) and 2026-07-28 clients | the 1.x, 2.x and pinned 2.x clients in `npm test`; Coworker's calls in the Worker log |
-| Passes the official MCP Inspector CLI | `npm test` and `npm run test:deployed` |
+| Passes the official MCP Inspector CLI, and every scenario of the official MCP conformance suite that applies to it | `npm test` and `npm run test:deployed`; `test-results.md`, "Conformance" |
+| `/mcp` refuses a browser page from another origin (DNS rebinding protection, server 0.3.0), and Coworker is not affected | the `http:` origin check; Coworker Chat 4 in `test-results.md` |
 | This repo is a plugin marketplace, and its plugin brings a skill and the MCP server into Coworker | Coworker's plugin page lists both; `claude plugin validate` passes |
 | Coworker fetches campaign approval status by itself, from chat and through `ask_aep_agent` | `test-results.md`, "Coworker, live"; tool calls from `CXCoworker/1.0` in the Worker log |
 | A Claude agent uses the same plugin | `npm run test:agent` |
@@ -20,14 +21,14 @@ Date: 2026-12-05, about 14:50 US Eastern. Update this file, or start a new dated
 ## Live state (what exists outside the repo)
 
 - **Cloudflare:**
-  - Worker `campaign-approvals-mcp` on the custom domain `campaign-mcp.jackzhaojin.com`, with workers.dev and preview URLs off. Current version `7ff49aeb`, serving 11 campaigns.
+  - Worker `campaign-approvals-mcp` on the custom domain `campaign-mcp.jackzhaojin.com`, with workers.dev and preview URLs off. Current version `ea9890dc` (server 0.3.0), serving 11 campaigns.
   - `mcp.jackzhaojin.com` existed from 13:36 to 13:48 ET and is deleted.
   - The changes are logged in Jack's private configs repo.
 - **Coworker, trial org, Jack's user:**
   - the personal marketplace `coworker-3-ways` (this repo, `main`);
   - the plugin `campaign-approvals` 0.2.0, installed;
   - the hand-added integration, removed.
-- **Coworker conversations:** four new ones (three chats and one `ask_aep_agent`), all read-only.
+- **Coworker conversations:** five new ones (four chats and one `ask_aep_agent`), all read-only.
 
 ## Done, not verified
 

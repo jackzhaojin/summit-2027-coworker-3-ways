@@ -73,10 +73,11 @@ This repo is public. These are hard rules.
 
 - Remote MCP servers run on Cloudflare Workers, one Worker per server, on a purpose-named hostname `<purpose>-mcp.jackzhaojin.com`. Never a bare `mcp.` (Jack). Log every Cloudflare change in Jack's private Cloudflare change log (outside this repo).
 - Use the official MCP TypeScript SDK v2 (`@modelcontextprotocol/server`) with stateless Streamable HTTP, so 2025-era clients (Coworker speaks 2025-11-25) and 2026-07-28 clients both work.
+- Guard `/mcp` with the SDK's `hostHeaderValidationResponse` and `originValidationResponse`: the server's own hostname and localhost pass, other origins get 403. Coworker sends no Origin header, so it is not affected.
 - This repo is a plugin marketplace (`.claude-plugin/marketplace.json`) that Coworker installs from GitHub `main`. A plugin's `.mcp.json` must carry both shapes: `mcpServers` for Claude Code and `mcp_servers.servers[]` (`name`, `source`, `transport: streamable_http`, `tool_timeout_seconds`) for Coworker. Coworker ignores the Claude Code shape. Set `displayName`, bump the version on every change, run `claude plugin validate`, then in Coworker Sync the marketplace and Update the plugin. See `plugins/README.md`.
 - A server's data change needs `npm run deploy`. A push to `main` only updates the plugin and its skill.
 - Tests compute what to expect from the server's data file and never name a record, so a data edit never blocks a deploy.
-- Tests are integration tests against the running server: real MCP clients on both protocol generations, the MCP Inspector CLI, an agent with the plugin loaded, and Coworker. Prove a Coworker fetch with the Worker's log (`npm run tail`) and facts that exist only in the data.
+- Tests are integration tests against the running server: real MCP clients on both protocol generations, the MCP Inspector CLI, the official MCP conformance suite (with the scenarios a server cannot pass listed as expected failures), an agent with the plugin loaded, and Coworker. Prove a Coworker fetch with the Worker's log (`npm run tail`) and facts that exist only in the data.
 
 ## Claude side
 

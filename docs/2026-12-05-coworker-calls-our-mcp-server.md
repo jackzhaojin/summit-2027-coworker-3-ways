@@ -66,6 +66,8 @@ The Worker writes one log line per MCP request: the method, the tool and its arg
 | 13:56:48 | `ask_aep_agent`, called from outside over MCP | `list_campaign_approvals` `{"readyToLaunch": true}` |
 | 14:16:50 | Coworker Chat, after a new campaign was deployed | `list_campaign_approvals` `{"search": "Trailhead Check-in Rewards"}` |
 | 14:16:53 | Coworker Chat, after a new campaign was deployed | `get_campaign_approval` `{"campaign": "TS-111"}` |
+| 14:36:12 | Coworker Chat, after the Host and Origin checks were deployed | `list_campaign_approvals` `{"status": "in_review"}` |
+| 14:36:16 | Coworker Chat, after the Host and Origin checks were deployed | `get_campaign_approval` `{"campaign": "TS-103"}` and `{"campaign": "TS-107"}` |
 
 Every request came from `CXCoworker/1.0` on MCP protocol 2025-11-25. The first three reached the server at its first hostname, `mcp.jackzhaojin.com`. The rest reached `campaign-mcp.jackzhaojin.com`.
 
@@ -97,6 +99,10 @@ Coworker also noticed, unprompted, that the Canadian version of the spring campa
    - A new campaign, TS-111, went into the data file.
    - `npm test` passed, `npm run deploy` published it, and a new Coworker chat answered about it at once.
    - There was no Sync and no plugin update: a data change needs only a deploy.
+8. **To standards.**
+   - The official MCP conformance suite passes every scenario that applies to this server. The rest call test fixtures that the server does not have.
+   - The suite pointed at one real gap: the spec asks a server to check the Origin header. `/mcp` now refuses a browser page from another site.
+   - Coworker sends no Origin header, so its next chat worked as before.
 
 The Experience League pages on Coworker plugins did not document the file formats. Everything above is what Coworker did with each version.
 
@@ -104,11 +110,12 @@ The Experience League pages on Coworker plugins did not document the file format
 
 | Check | Result |
 |---|---|
-| `npm test`: 53 integration checks against the Worker under `wrangler dev`, with the SDK's 1.x client, 2.x client and 2.x client on the 2026-07-28 protocol, the MCP Inspector CLI, stdio, the HTTP rules and the data edit guards | 53 of 53 |
-| `npm run test:deployed`: the same against `campaign-mcp.jackzhaojin.com` | 52 of 52 (stdio is local only) |
+| `npm test`: 55 integration checks against the Worker under `wrangler dev`, with the SDK's 1.x client, 2.x client and 2.x client on the 2026-07-28 protocol, the MCP Inspector CLI, the official MCP conformance suite, stdio, the HTTP rules and the data edit guards | 55 of 55 |
+| `npm run test:deployed`: the same against `campaign-mcp.jackzhaojin.com` | 54 of 54 (stdio is local only) |
+| Official MCP conformance suite 0.1.16, inside the two runs above | initialize, ping and tools/list pass. The other 27 scenarios need test fixtures, sessions or a localhost URL, and are listed as expected failures. |
 | `npm run test:agent`: a Claude agent loads the plugin folder and must call both tools and answer from the data | passed: both tools called, right answer |
 | `claude plugin validate` for the plugin and the marketplace | passes |
-| Coworker Chat three times, and `ask_aep_agent` once | right answers, with the calls in the Worker log |
+| Coworker Chat four times, and `ask_aep_agent` once | right answers, with the calls in the Worker log |
 
 There are no unit tests: every check drives the running server.
 

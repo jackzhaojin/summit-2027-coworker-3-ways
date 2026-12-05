@@ -1,28 +1,31 @@
 # Test results
 
-Date: 2026-12-05, US Eastern. macOS, Node 22.22.3, wrangler 4.171.0, `@modelcontextprotocol/server` 2.4.0, MCP Inspector 2.18.0, Claude Agent SDK 0.3.337. Server version 0.2.0 throughout.
+Date: 2026-12-05, US Eastern. macOS, Node 22.22.3, wrangler 4.171.0, `@modelcontextprotocol/server` 2.4.0, MCP Inspector 2.18.0, Claude Agent SDK 0.3.337, MCP conformance suite 0.1.16 (and 0.2.0-alpha.12 for one run).
 
 The Worker versions that day, from `wrangler deployments list`:
 
-| Version | Deployed (ET) | What changed |
-|---|---|---|
-| `2468fb18` | 13:36:54 | first deploy, at `mcp.jackzhaojin.com` |
-| `5259350b` | 13:48:17 | moved to `campaign-mcp.jackzhaojin.com` |
-| `991f5acb` | 13:57:53 | server version 0.2.0 |
-| `7ff49aeb` | 14:16:04 | campaign TS-111 added to the data (current) |
+| Version | Deployed (ET) | Server version | What changed |
+|---|---|---|---|
+| `2468fb18` | 13:36:54 | 0.1.0 | first deploy, at `mcp.jackzhaojin.com` |
+| `5259350b` | 13:48:17 | 0.1.0 | moved to `campaign-mcp.jackzhaojin.com` |
+| `991f5acb` | 13:57:53 | 0.2.0 | the version number |
+| `7ff49aeb` | 14:16:04 | 0.2.0 | campaign TS-111 added to the data |
+| `ea9890dc` | 14:35:13 | 0.3.0 | Host and Origin checks on `/mcp` (current) |
 
 ## At a glance
 
 | Check | Worker | Result |
 |---|---|---|
-| `npm test`: the Worker under `wrangler dev`, every client, 11 campaigns | local | 53 of 53 (49 of 49 before the tests were reworked) |
-| `npm run test:deployed`: the same against `https://campaign-mcp.jackzhaojin.com` | `7ff49aeb` | 52 of 52 (stdio is local only); 48 of 48 earlier, on `991f5acb` |
-| `npm run test:agent`: a Claude agent with the plugin folder loaded | `7ff49aeb` | pass: both tools called, the right answer, 4 turns, 7 s, $0.019 notional. A run before the rework also passed (10 s, $0.083). |
+| `npm test`: the Worker under `wrangler dev`, every client and the conformance suite, 11 campaigns | local | 55 of 55. Earlier: 53 of 53 before the Origin check and the conformance suite, 49 of 49 before the rework. |
+| `npm run test:deployed`: the same against `https://campaign-mcp.jackzhaojin.com` | `ea9890dc` | 54 of 54 (stdio is local only). Earlier: 52 of 52 on `7ff49aeb`, 48 of 48 on `991f5acb`. |
+| `npm run test:agent`: a Claude agent with the plugin folder loaded | `ea9890dc` | pass: both tools called, the right answer, 4 turns, 6 s, $0.012 notional. It also passed on `7ff49aeb`, and before the rework. |
 | `claude plugin validate` for the plugin and the marketplace | | pass (advice only: no icon, no privacy policy URL) |
 | Coworker Chat 1, server added by hand | `2468fb18` | right answer; 3 tool calls in the Worker log |
 | Coworker Chat 2, server from the plugin alone | `5259350b` | right answer; 2 tool calls in the Worker log |
 | `ask_aep_agent` from outside (the story app's probe), 1 conversation, 14.9 s | `5259350b` | right answer; 1 tool call in the Worker log |
 | Coworker Chat 3, about the campaign deployed at 14:16 | `7ff49aeb` | right answer; 2 tool calls in the Worker log |
+| Coworker Chat 4, after the Host and Origin checks | `ea9890dc` | right answer; 3 tool calls in the Worker log, every request 200 |
+| Official MCP conformance suite 0.1.16, against the deployed server | `ea9890dc` | every scenario that applies passes; see "Conformance" |
 
 ## What `npm test` covers
 
@@ -37,6 +40,23 @@ The Worker versions that day, from `wrangler deployments list`:
 | stdio | the same server over stdio: 2 tools, and the first campaign's status |
 
 Every expected value is computed from the data file, and no check names a campaign. The rules (ready to launch, current stage, who a campaign waits on, what search matches) are restated in the test, apart from `src/data.ts`, so the server is not graded against its own code.
+
+## Conformance
+
+The official MCP conformance suite (`@modelcontextprotocol/conformance`) connects as a client and checks the server against the specification. Most of its server scenarios call fixtures that a server under test has to provide: tools named `test_simple_text` and so on, resources, prompts, logging, completion. This server has none of them, so those scenarios fail by design.
+
+| Run | Passed | Failed, and why |
+|---|---|---|
+| 0.1.16 (latest stable), active suite, 30 scenarios, local and deployed, in `npm test` | `server-initialize`, `ping`, `tools-list` | 25 need fixtures. `server-sse-multiple-streams` needs a session id, and the server is stateless. `dns-rebinding-protection` needs a localhost URL (see below). All 27 are listed in the test as expected failures, so a new failure, or a listed one that starts to pass, fails `npm test`. |
+| 0.2.0-alpha.12, `--requirements 2026-07-28`, local, once | 98 checks, among them `server-stateless` 24 of 28, `tools-list` 4 of 4, `http-header-validation` 14 of 14, `caching` 4 of 7 | Every failing check either reported "not testable" because a diagnostic tool is missing (for example `test_missing_capability`, or a tool with `x-mcp-header`), or asked for prompts or resources. The 13 extension and pending scenarios are not scored. |
+
+**DNS rebinding.** The MCP spec asks a Streamable HTTP server to check the Origin header, and the SDK's web-standard handler leaves that to the app. Since 0.3.0 the Worker puts the SDK's `hostHeaderValidationResponse` and `originValidationResponse` in front of `/mcp`. It allows its own hostname and localhost, and answers 403 otherwise; a request with no Origin passes.
+
+- **Tested:** the `http:` check sends `Origin: https://evil.example` (403) and `Origin: http://localhost:6274` (200), locally and deployed.
+- **Coworker:** its requests carry no Origin header, according to the Worker log, so the change does not affect it. Chat 4 confirmed this.
+- **The suite's own scenario cannot run here.**
+  - It needs a localhost URL, so it does not apply to the deployed server.
+  - Under `wrangler dev` the Worker is handed the route's hostname in Host, so the scenario's probe passed 1 of its 2 checks there.
 
 ## Do the tests follow the data, and do they catch a bug?
 
@@ -59,6 +79,7 @@ Every expected value is computed from the data file, and no check names a campai
 | Chat 2 (plugin's server alone, 13:50 ET, Worker `5259350b`) | `list_campaign_approvals` with `channel: email` and the Q1 2027 window, `get_campaign_approval` TS-105. Answer: the four email campaigns, only TS-108 ready; TS-105 needs the fr-CA email from Chris Tan, open since 2026-12-01. |
 | `ask_aep_agent` (13:56 ET, Worker `5259350b`): "Which Trail Season campaigns are approved and ready to launch right now?" | `list_campaign_approvals` with `readyToLaunch: true`. Answer: TS-102 and TS-108, with the as-of time. |
 | Chat 3 (14:16 ET, Worker `7ff49aeb`), a minute after the deploy, with no Sync or Update: "What's the latest on the Trail Season campaign called Trailhead Check-in Rewards? Who is it waiting on, and is anything blocking it?" | `list_campaign_approvals` with `search: "Trailhead Check-in Rewards"`, then `get_campaign_approval` TS-111. Answer: in review, waiting on Priya Natarajan for Brand; blocker PRIV-2208, the privacy review of the app's location prompt, owned by Sam Whitfield since 2026-12-05; the launch email in review and the points terms in draft. |
+| Chat 4 (14:36 ET, Worker `ea9890dc`, after the Host and Origin checks): "Which Trail Season campaigns are waiting on Legal right now, and what does Legal need for each one?" | `list_campaign_approvals` with `status: in_review`, then `get_campaign_approval` for TS-103 and TS-107. Answer: both wait on Sam Whitfield; TS-103 needs the waterproofing test report (LGL-4417, Product team), TS-107 the signed co-branding agreement (Jordan Lee). It added that TS-111 is in review at Brand, not Legal. Every request was answered 200. |
 
 Every answer used details that exist only in the data file. No plan or change was offered or approved.
 
