@@ -9,10 +9,13 @@
  * real thing); the dashboard marks the run and every mock answer with a MOCK badge, and
  * `_meta["mock/coworker"]` marks each reply. Nothing it "creates" exists anywhere.
  *
- * Top-level keys of the core_list_* replies match what the live server returned on 2026-12-05
- * (sandboxes, dataviews, workfrontInstances; orgs on 2026-12-04). Item fields inside those
- * lists, sub-org replies and `suspend` payloads were never observed live: they are invented
- * here and may differ from the real server.
+ * Matches what the live server returned on 2026-12-05: the top-level keys of the core_list_*
+ * replies (sandboxes, dataviews, workfrontInstances; orgs on 2026-12-04); a text block that holds
+ * only {status, response, episode_id, turn_id}, so the model never sees `suspend`; suspended
+ * turns that open with a line for the calling agent; and the user_question (context, questions)
+ * and plan_approval (plan_content) suspend payloads. Item fields inside the lists, sub-org
+ * replies and the entity_mutation, permission and needs_auth payloads were never observed live:
+ * they are invented here and may differ from the real server.
  */
 import { createSdkMcpServer, tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
@@ -51,6 +54,35 @@ const desc = (name: string) => MOCK_TOOLS.find((t) => t.name === name)!.descript
 const orgArg = z.string().optional().describe("Optional; defaults to your bearer's org.");
 const forceArg = z.boolean().optional().describe("Optional; bypass the one-hour cache.");
 
+/** Input fields of each tool, as in the live tools/list (`npm run probe -- tools` compares them). */
+export const MOCK_INPUTS = {
+  core_list_orgs: { force: forceArg },
+  core_list_sub_orgs: { org_id: orgArg, force: forceArg },
+  core_list_sandboxes: { org_id: orgArg, force: forceArg },
+  core_list_dataviews: { org_id: orgArg, force: forceArg },
+  core_list_workfront_instances: { org_id: orgArg, force: forceArg },
+  ask_aep_agent: {
+    message: z.string().min(1).describe("The message to send to the agent"),
+    bot_id: z.string().nullable().optional(),
+    episode_id: z.string().nullable().optional().describe("Conversation thread id, as a string. Set it to continue a conversation."),
+    org_id: orgArg,
+    sandbox_name: z.string().optional(),
+    dataview_id: z.string().optional(),
+    sub_org_id: z.string().optional(),
+  },
+  get_suspend_resolution: {
+    episode_id: z.string(),
+    turn_id: z.string(),
+    bot_id: z.string().nullable().optional(),
+    kind: z.string(),
+    tool_call_ids: z.array(z.string()).optional(),
+    org_id: orgArg,
+    sandbox_name: z.string().optional(),
+    dataview_id: z.string().optional(),
+    sub_org_id: z.string().optional(),
+  },
+} satisfies Record<string, Record<string, z.ZodType>>;
+
 // ---------------------------------------------------------------- the made-up org
 
 const SANDBOXES = [
@@ -84,6 +116,15 @@ type Reply = { turn: CoworkerTurn; axes: ResolvedAxes };
 
 const glue = (...notes: string[]) => notes.join(""); // live notes arrive run together, no spaces
 
+/** Live suspended turns open with one line for the calling agent and a blank line (paraphrased). */
+export const MOCK_HOST_NOTICE =
+  "Paused, waiting for the user. The prompt below is the user's to answer: do not answer, approve or act on their behalf; wait for the user's reply.";
+const SUSPEND_TITLE: Record<string, string> = { user_question: "Question", plan_approval: "Plan approval", entity_mutation: "Approval", permission: "Permission", needs_auth: "Sign-in" };
+
+/** A reply that declines ("No, do not create it") never counts as consent, even if it says "approve". */
+const declines = (m: string) => /^\s*no\b/.test(m) || word(m, "not", "don't", "dont", "decline", "reject", "cancel", "stop", "never");
+const consents = (m: string) => !declines(m) && (has(m, "approve", "yes", "go ahead", "proceed", "allow") || word(m, "ok", "okay"));
+
 function axes(org: string | undefined, sandbox: string | undefined): ResolvedAxes {
   return {
     org_id: { value: org ?? MOCK_ORG_ID, source: org ? "argument" : "default" },
@@ -114,10 +155,17 @@ export class MockCoworkerBrain {
     const ax = axes(input.org_id, input.sandbox_name);
     const done = (response: string): Reply => ({ turn: { status: "completed", response, ...base }, axes: ax });
     const suspend = (kind: string, topic: string, response: string, extra: Record<string, unknown>): Reply => {
-      const callId = `mock-tc-${this.nextCall++}`;
+      const callId = `tooluse_mock${this.nextCall++}`;
+      const turnId = `mock-turn-${ep!.id}-${ep!.turns}`;
       ep!.pending = { kind, topic, callId };
       return {
-        turn: { status: "input_required", response, ...base, turn_id: `mock-turn-${ep!.id}-${ep!.turns}`, suspend: { kind, tool_call_id: callId, ...extra } },
+        turn: {
+          status: "input_required",
+          response: `${MOCK_HOST_NOTICE}\n\n${response}`,
+          ...base,
+          turn_id: turnId,
+          suspend: { kind, episode_id: ep!.id, turn_id: turnId, title: SUSPEND_TITLE[kind] ?? "Input needed", tool_call_id: callId, ...extra },
+        },
         axes: ax,
       };
     };
@@ -127,18 +175,18 @@ export class MockCoworkerBrain {
       const p = ep.pending;
       ep.pending = undefined;
       if (p.kind === "plan_approval") {
-        return has(msg, "approve", "yes", "go ahead", "ok", "proceed")
+        return consents(msg)
           ? done(glue("Plan approved by the user.", "Running the audience creation steps now.") + MOCK_CREATED_AUDIENCE)
           : done(glue("The user did not approve the plan.") + "# Plan not run\n\nUnderstood. I did not create anything. Tell me what to change and I will draft a new plan.");
       }
       if (p.topic === "brief") return done(briefAnswer(input.message));
       if (p.kind === "entity_mutation") {
-        return has(msg, "approve", "yes", "go ahead", "ok", "proceed")
+        return consents(msg)
           ? done(glue("Change approved by the user.", "Applying it now.") + "# Audience renamed\n\n*Loyalty members, gold tier* is now **Gold loyalty members**. Its definition, size and destinations did not change.")
           : done(glue("The user did not approve the change.") + "# Nothing changed\n\nThe audience keeps its current name.");
       }
       if (p.kind === "permission") {
-        return has(msg, "allow", "yes", "approve", "go ahead")
+        return consents(msg)
           ? done(glue("Permission granted by the user.") + "# Export prepared\n\nAn export of 203,400 newsletter subscriber profiles is ready for the destination you named. It expires in 7 days.")
           : done(glue("The user did not grant permission.") + "# No export\n\nI did not export any profiles. Customer data stays in the platform.");
       }
@@ -161,18 +209,30 @@ export class MockCoworkerBrain {
       // Only a named audience and a named channel count; "target audience" and "channels" do not.
       const specific = has(msg, "lapsed", "loyal", "subscriber", "abandon", "gold tier") && has(msg, "email", "social", "web ", "paid");
       if (!specific) {
-        return suspend(
-          "user_question",
-          "brief",
-          glue("I can draft that brief.", "I need two choices from you first.") +
-            "# Two questions before I draft the brief\n\n1. **Audience:** which audience should the brief target? For example *Lapsed trail runners (90 days)* or *Loyalty members, gold tier*.\n2. **Channels:** which channels are in scope: email, web, paid social, or all three?",
-          {
-            questions: [
-              { id: "audience", question: "Which audience should the brief target?", options: AUDIENCES.map((a) => a.name) },
-              { id: "channels", question: "Which channels are in scope?", options: ["email", "web", "paid social", "all three"] },
-            ],
-          },
-        );
+        // Like live: the response holds working notes only; the questions are in suspend.questions.
+        return suspend("user_question", "brief", glue("I can draft that brief.", "I need two choices from you first."), {
+          context: "I can draft the brief once I know who it is for and where it runs.",
+          questions: [
+            {
+              id: "1",
+              question: "Which audience should the brief target? For example Lapsed trail runners (90 days) or Loyalty members, gold tier.",
+              header: "Audience",
+              options: AUDIENCES.map((a) => ({ label: a.name, description: `${a.size} profiles, ${a.evaluated}` })),
+              multi_select: false,
+              required: true,
+              group: null,
+            },
+            {
+              id: "2",
+              question: "Which channels are in scope?",
+              header: "Channels",
+              options: [{ label: "email", description: "" }, { label: "web", description: "" }, { label: "paid social", description: "" }],
+              multi_select: true,
+              required: true,
+              group: null,
+            },
+          ],
+        });
       }
       return done(briefAnswer(input.message));
     }
@@ -210,18 +270,18 @@ export class MockCoworkerBrain {
 
     // Writes go through a plan the user must approve, like the live agent's plan_approval.
     if (word(msg, "create", "build", "set up", "make", "activate", "publish") && word(msg, "audience", "segment")) {
-      return suspend(
-        "plan_approval",
-        "create-audience",
-        glue("I'll check that a matching audience does not exist yet.", "No existing audience matches, so here is a plan.") +
-          `# Plan: create the audience "Lapsed trail runners, spring re-engagement"\n\n` +
-          `1. Start from profiles with at least one trail-running purchase in the last 24 months.\n` +
-          `2. Keep profiles with no purchase and no site visit in the last 90 days.\n` +
-          `3. Exclude profiles without email consent.\n` +
-          `4. Evaluate in the **prod** sandbox as a daily batch audience.\n\n` +
-          `Estimated size: about 41,000 profiles.\n\n**Approve this plan?** Reply "approve" to create it, or tell me what to change.`,
-        { plan: { title: "Create audience: Lapsed trail runners, spring re-engagement", steps: 4, sandbox: "prod" } },
-      );
+      // Like live: the plan is in the response and in suspend.plan_content.
+      const plan =
+        `# Plan: create the audience "Lapsed trail runners, spring re-engagement"\n\n` +
+        `1. Start from profiles with at least one trail-running purchase in the last 24 months.\n` +
+        `2. Keep profiles with no purchase and no site visit in the last 90 days.\n` +
+        `3. Exclude profiles without email consent.\n` +
+        `4. Evaluate in the **prod** sandbox as a daily batch audience.\n\n` +
+        `Estimated size: about 41,000 profiles. Nothing is created until you approve.`;
+      return suspend("plan_approval", "create-audience", `Review the plan below and approve it, or describe the changes you want.\n\n${plan}`, {
+        plan_content: plan,
+        plan_file_path: ".agent/plans/mock-create-audience.md",
+      });
     }
 
     if (has(msg, "asset", "image", "imagery", "photo", "hero", "visual")) {
@@ -319,6 +379,18 @@ const sleep = (ms: number, signal?: AbortSignal) =>
 
 const json = (v: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(v) }] });
 
+/** The MCP result for one mock ask_aep_agent turn, shaped like the live server's. */
+export function askResult({ turn, axes: ax }: Reply) {
+  const structured = Object.fromEntries(Object.entries(turn).filter(([, v]) => v !== undefined));
+  // Like live: the text the model sees holds only these four keys, never `suspend`.
+  const text = JSON.stringify({ status: turn.status, response: turn.response, episode_id: turn.episode_id, turn_id: turn.turn_id }, null, 2);
+  return {
+    content: [{ type: "text" as const, text }],
+    structuredContent: structured,
+    _meta: { "gateway/resolved_axes": ax, "mock/coworker": true },
+  };
+}
+
 export function createMockCoworker(opts: { latency: number }) {
   const brain = new MockCoworkerBrain();
   const wait = (minMs: number, spreadMs: number, extra: unknown) =>
@@ -329,55 +401,41 @@ export function createMockCoworker(opts: { latency: number }) {
     version: "0.1.0-mock",
     alwaysLoad: true,
     tools: [
-      tool("core_list_orgs", desc("core_list_orgs"), { force: forceArg }, async (_a, extra) => {
+      tool("core_list_orgs", desc("core_list_orgs"), MOCK_INPUTS.core_list_orgs, async (_a, extra) => {
         await wait(300, 600, extra);
         return json({ orgs: [{ orgName: MOCK_ORG_NAME, orgId: MOCK_ORG_ID, userId: "MOCKUSER0000000000000000@mock.e", user_type: "eoa" }] });
       }, { annotations: RO }),
-      tool("core_list_sub_orgs", desc("core_list_sub_orgs"), { org_id: orgArg, force: forceArg }, async (a, extra) => {
+      tool("core_list_sub_orgs", desc("core_list_sub_orgs"), MOCK_INPUTS.core_list_sub_orgs, async (a, extra) => {
         await wait(300, 600, extra);
         const org = a.org_id ?? MOCK_ORG_ID;
         return json({ sub_orgs: [{ name: `AEP_${org}`, product: "Adobe Experience Platform", id: `AEP_${org}` }] });
       }, { annotations: RO }),
-      tool("core_list_sandboxes", desc("core_list_sandboxes"), { org_id: orgArg, force: forceArg }, async (_a, extra) => {
+      tool("core_list_sandboxes", desc("core_list_sandboxes"), MOCK_INPUTS.core_list_sandboxes, async (_a, extra) => {
         await wait(300, 600, extra);
         return json({ sandboxes: SANDBOXES });
       }, { annotations: RO }),
-      tool("core_list_dataviews", desc("core_list_dataviews"), { org_id: orgArg, force: forceArg }, async (_a, extra) => {
+      tool("core_list_dataviews", desc("core_list_dataviews"), MOCK_INPUTS.core_list_dataviews, async (_a, extra) => {
         await wait(300, 600, extra);
         return json({ dataviews: [{ id: "dv_kf_web_app", name: "Web + app", reportSuite: "kf-global" }] });
       }, { annotations: RO }),
-      tool("core_list_workfront_instances", desc("core_list_workfront_instances"), { org_id: orgArg, force: forceArg }, async (_a, extra) => {
+      tool("core_list_workfront_instances", desc("core_list_workfront_instances"), MOCK_INPUTS.core_list_workfront_instances, async (_a, extra) => {
         await wait(300, 600, extra);
         return json({ workfrontInstances: [{ name: "Kestrel & Fern", url: "https://kestrel-fern-demo.my.workfront.com" }] });
       }, { annotations: RO }),
       tool(
         "ask_aep_agent",
         desc("ask_aep_agent"),
-        {
-          message: z.string().min(1).describe("The message to send to the agent"),
-          bot_id: z.string().nullable().optional(),
-          episode_id: z.string().nullable().optional().describe("Conversation thread id. Set it to continue a conversation."),
-          org_id: orgArg,
-          dataview_id: z.string().optional(),
-          sub_org_id: z.string().optional(),
-          sandbox_name: z.string().optional(),
-        },
+        MOCK_INPUTS.ask_aep_agent,
         async (a, extra) => {
           await wait(2500, 3500, extra);
-          const { turn, axes: ax } = brain.reply(a);
-          const structured = Object.fromEntries(Object.entries(turn).filter(([, v]) => v !== undefined));
-          return {
-            content: [{ type: "text" as const, text: JSON.stringify(structured) }],
-            structuredContent: structured,
-            _meta: { "gateway/resolved_axes": ax, "mock/coworker": true },
-          };
+          return askResult(brain.reply(a));
         },
         { annotations: ASK },
       ),
       tool(
         "get_suspend_resolution",
         desc("get_suspend_resolution"),
-        { episode_id: z.string(), turn_id: z.string(), kind: z.string() },
+        MOCK_INPUTS.get_suspend_resolution,
         async () => json({ resolved: false }),
         { annotations: RO },
       ),

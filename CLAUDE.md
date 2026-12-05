@@ -2,7 +2,7 @@
 
 Working agreement for people and AI agents in this repo. `AGENTS.md` is a symlink to this file, so Claude Code, Codex and other agents read the same rules. Before working in a subfolder, also read its `README.md`.
 
-**Start here:** the newest folder in `ai-docs/` says where things stand and what is next. Today that is `ai-docs/2026-12-04-coworker-orchestrator/` (the story app): read `initial-intent.md`, `prompt-log-0-story-app.md`, `decisions.md`, `test-results.md` and `status-and-next.md`, in that order. The folder before it, `ai-docs/2026-12-04-intent-and-first-poc/`, has the project's intent and the POC.
+**Start here:** the newest folder in `ai-docs/` says where things stand and what is next. Today that is `ai-docs/2026-12-04-coworker-orchestrator/` (the story app): read `initial-intent.md`, `prompt-log-0-story-app.md`, `prompt-log-1-live-integration.md`, `decisions.md`, `test-results.md` and `status-and-next.md`, in that order. The folder before it, `ai-docs/2026-12-04-intent-and-first-poc/`, has the project's intent and the POC.
 
 ## What this is
 
@@ -64,6 +64,8 @@ This repo is public. These are hard rules.
 - People sign in themselves and paste their own tokens into gitignored `.env` files. Agents never type passwords or tokens, and never print token values: show only names, claims and expiry.
 - Adobe's Coworker docs say Coworker cannot be connected to custom agentic harnesses outside the supported AI platforms. Describe results from our own clients as observations, not a supported path.
 - The Claude Code CLI inside Agent SDK 0.3.337 (CLI 2.1.337) sees 0 Coworker tools under its default MCP handshake. Set `MCP_PROTOCOL_NEGOTIATION=legacy` in the SDK child env; see the POC README.
+- A suspended Coworker turn (`status: "input_required"`) carries its questions in `suspend.questions`, not in `response`, and the model never sees `suspend`. Show the person what the structured reply holds; see the story app README.
+- Live tests (`npm run test:live`, `E2E_LIVE=1`) create Coworker conversations in the signed-in account. They are opt-in, pinned to `COWORKER_ORG_ID`, and decline every plan or change unless Jack names one.
 
 ## Claude side
 

@@ -1,6 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { metaFrom, parseCoworkerTurn, resolvedAxesFrom, splitNotes, structuredFrom, suspendKind, toolResultText } from "../src/shared/coworker.js";
+import {
+  composeReply,
+  metaFrom,
+  parseCoworkerTurn,
+  relayPrompt,
+  resolvedAxesFrom,
+  splitHostNotice,
+  splitNotes,
+  structuredFrom,
+  suspendKind,
+  suspendQuestions,
+  toolResultText,
+} from "../src/shared/coworker.js";
 
 // Shaped like the live ask_aep_agent reply seen on 2026-12-04, with made-up content.
 const LIVE_LIKE_RESPONSE =
@@ -26,6 +38,74 @@ test("splitNotes leaves an answer without a heading alone", () => {
 test("splitNotes does not treat a long multi-paragraph preamble as notes", () => {
   const text = "First paragraph.\n\nSecond paragraph.\n# Heading";
   assert.deepEqual(splitNotes(text).notes, []);
+});
+
+// Shapes seen live on 2026-12-05, with made-up wording.
+const NOTICE = "Paused, waiting for the user. The prompt below is theirs to answer: do not answer for them.";
+
+test("splitNotes: seams without a heading, and no seam means no notes", () => {
+  const glued = "Let me check what is live. I'll look at the services.Those needed loading. Running them now.Checked them. Here is the picture:\n\n- one\n- two";
+  const r = splitNotes(glued);
+  assert.deepEqual(r.notes, ["Let me check what is live. I'll look at the services.", "Those needed loading. Running them now."]);
+  assert.ok(r.answer.startsWith("Checked them. Here is the picture:"));
+  // An intro sentence before a heading is part of the answer, not a note.
+  assert.deepEqual(splitNotes("Here is what I can help with:\n\n# Journeys\n- a"), { notes: [], answer: "Here is what I can help with:\n\n# Journeys\n- a" });
+});
+
+test("the line for the calling agent is split off a suspended turn's response, unchanged", () => {
+  const response = `${NOTICE}\n\nI'll look first.Found one environment. Let me ask you.`;
+  assert.deepEqual(splitHostNotice(response), { notice: NOTICE, rest: "I'll look first.Found one environment. Let me ask you." });
+  assert.deepEqual(splitNotes(response), { notice: NOTICE, notes: ["I'll look first."], answer: "Found one environment. Let me ask you." });
+  assert.deepEqual(splitHostNotice("Paused nothing here"), { rest: "Paused nothing here" }, "no blank line, no notice");
+});
+
+const QUESTION_SUSPEND = {
+  kind: "user_question",
+  episode_id: "7000000000000000001",
+  turn_id: "7000000000000000002",
+  title: "Question",
+  tool_call_id: "tooluse_x",
+  context: "You have one environment, which I will use.",
+  questions: [
+    { id: "1", question: "Which page should it be modelled on?", header: "Reference page", options: null, multi_select: false, required: true, group: null },
+    { id: "2", question: "Where should it live?", header: "Destination", options: null, multi_select: false, required: false, group: null },
+    { id: "3", question: "Which channels?", header: "Channels", options: ["email", { label: "SMS / push", description: "" }, { label: "web", description: "Site personalization" }], multi_select: true, required: true, group: null },
+  ],
+};
+
+test("a user_question's questions come from suspend.questions, not from the response", () => {
+  const qs = suspendQuestions(QUESTION_SUSPEND);
+  assert.deepEqual(qs.map((q) => [q.header, q.required, q.multiSelect, q.options]), [
+    ["Reference page", true, false, undefined],
+    ["Destination", false, false, undefined],
+    ["Channels", true, true, [{ label: "email" }, { label: "SMS / push" }, { label: "web", description: "Site personalization" }]],
+  ]);
+  const prompt = relayPrompt({ response: `${NOTICE}\n\nI'll scan first.Let me ask a couple of things.`, suspend: QUESTION_SUSPEND });
+  assert.equal(
+    prompt,
+    "You have one environment, which I will use.\n\n1. **Reference page:** Which page should it be modelled on?\n2. **Destination:** Where should it live? (optional)\n3. **Channels:** Which channels?\n   Options (pick one or more): email; SMS / push; web (Site personalization)",
+  );
+  assert.ok(!prompt.includes("Paused") && !prompt.includes("scan first"), "no host line, no working notes");
+  assert.deepEqual(suspendQuestions(null), []);
+  assert.deepEqual(suspendQuestions({ questions: [{ question: "  " }, "x"] }), []);
+});
+
+test("a plan approval shows the plan once; other kinds show the response after the host line", () => {
+  const plan = "# Plan\n\n1. Clone the reference page.";
+  const withPlan = relayPrompt({ response: `${NOTICE}\n\nReview the plan below and approve it, or describe the changes you want.\n\n${plan}`, suspend: { kind: "plan_approval", plan_content: plan } });
+  assert.equal(withPlan, `Review the plan below and approve it, or describe the changes you want.\n\n${plan}`);
+  const planOnlyInSuspend = relayPrompt({ response: `${NOTICE}\n\nApprove this plan?`, suspend: { kind: "plan_approval", plan_content: plan } });
+  assert.equal(planOnlyInSuspend, `Approve this plan?\n\n${plan}`);
+  assert.equal(relayPrompt({ response: "Sign in here: https://example.com/x", suspend: { kind: "needs_auth" } }), "Sign in here: https://example.com/x");
+  assert.equal(relayPrompt({ response: null, suspend: null }), "");
+});
+
+test("a form reply is the text sent to Coworker: one answer as is, several as labeled lines", () => {
+  const qs = suspendQuestions(QUESTION_SUSPEND);
+  assert.equal(composeReply(qs, ["The home page", "", "email, web"]), "Reference page: The home page\nChannels: email, web");
+  assert.equal(composeReply(qs.slice(0, 1), ["  The home page "]), "The home page");
+  assert.equal(composeReply([{ question: "Why?", multiSelect: false, required: true }, { question: "When?", multiSelect: false, required: true }], ["a", "b"]), "Question 1: a\nQuestion 2: b");
+  assert.equal(composeReply(qs, []), "");
 });
 
 test("parseCoworkerTurn reads the published output schema", () => {

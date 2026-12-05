@@ -177,6 +177,8 @@ export type RunEventBody =
       orgId?: string;
       continuing: boolean;
       turn: CoworkerTurn;
+      /** The line Coworker addresses to the calling agent at the top of a suspended turn. */
+      notice?: string;
       /** Coworker's own working notes that precede its answer in `response`, split out. */
       notes: string[];
       answer: string;

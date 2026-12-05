@@ -3,6 +3,7 @@ import { SUSPEND_KIND_LABEL } from "../../shared/coworker";
 import { coworkerCalls, coworkerTurns, execStartTs, type CallView, type RunView } from "../../shared/reduce";
 import { fmtSecs, useMask } from "../hooks";
 import { ActorTag, byLabel, Card, cx, Disclosure, Empty, JsonView, Markdown, Spinner } from "./common";
+import { HostNotice, SuspendQuestions, SuspendRaw } from "./Suspend";
 
 const shortId = (id?: string | null) => (id ? (id.length > 10 ? `…${id.slice(-6)}` : id) : "");
 
@@ -103,10 +104,13 @@ export function CoworkerCard({ c, view, now, compact = false, turnNo }: { c: Cal
               ))}
             </ol>
           )}
+          <HostNotice notice={t.notice} />
           {suspend && (
             <div className="suspend">
               <b>{SUSPEND_KIND_LABEL[String(suspend.kind ?? "unknown")] ?? SUSPEND_KIND_LABEL.unknown}</b>
               <span className="muted small"> (suspend.kind {String(suspend.kind ?? "?")}): Claude relays this to a person and may not answer it.</span>
+              <SuspendQuestions turn={t.turn} />
+              <SuspendRaw suspend={suspend} />
             </div>
           )}
           <div className={cx("cw-answer", !expanded && "clamped")}>

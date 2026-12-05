@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MockCoworkerBrain, MOCK_TOOLS } from "../src/server/coworker/mock.js";
+import { askResult, MockCoworkerBrain, MOCK_HOST_NOTICE, MOCK_TOOLS } from "../src/server/coworker/mock.js";
+import { relayPrompt, suspendQuestions } from "../src/shared/coworker.js";
 
 test("the mock exposes the live server's tool names and annotations", () => {
   assert.deepEqual(
@@ -70,6 +71,39 @@ test("every Coworker suspend kind can be produced and resumed", () => {
     assert.equal(next.turn.status, "completed", ask);
     assert.match(next.turn.response ?? "", after, ask);
   }
+});
+
+test("suspended turns have the live shapes: a line for the caller, questions or a plan in suspend", () => {
+  const b = new MockCoworkerBrain();
+  const q = b.reply({ message: "Please draft the campaign brief" }).turn;
+  assert.ok(q.response?.startsWith(`${MOCK_HOST_NOTICE}\n\n`));
+  assert.deepEqual(suspendQuestions(q.suspend).map((x) => x.header), ["Audience", "Channels"]);
+  assert.ok(!/Which audience/.test(q.response ?? ""), "like live, the response holds no questions");
+  assert.equal(q.suspend?.episode_id, q.episode_id);
+  assert.equal(q.suspend?.turn_id, q.turn_id);
+  assert.match(relayPrompt(q), /1\. \*\*Audience:\*\* Which audience/);
+  const p = b.reply({ message: "Create an audience of lapsed runners" }).turn;
+  assert.match(String(p.suspend?.plan_content), /^# Plan: create the audience/);
+  assert.ok(relayPrompt(p).startsWith("Review the plan below"));
+  assert.equal(b.reply({ message: "help" }).turn.turn_id, null, "turn_id is null unless suspended");
+});
+
+test("a decline is never read as consent, even when it says approve", () => {
+  for (const no of ["No, I don't approve this", "Do not create it", "no", "Please cancel, not now"]) {
+    const b = new MockCoworkerBrain();
+    const plan = b.reply({ message: "Create an audience of lapsed runners" });
+    assert.match(b.reply({ message: no, episode_id: plan.turn.episode_id }).turn.response ?? "", /did not create anything/, no);
+  }
+  const b = new MockCoworkerBrain();
+  const plan = b.reply({ message: "Create an audience of lapsed runners" });
+  assert.match(b.reply({ message: "Yes, go ahead", episode_id: plan.turn.episode_id }).turn.response ?? "", /Audience created/);
+});
+
+test("the text block the model sees holds only status, response, episode_id and turn_id", () => {
+  const res = askResult(new MockCoworkerBrain().reply({ message: "Please draft the campaign brief" }));
+  assert.deepEqual(Object.keys(JSON.parse(res.content[0]!.text)).sort(), ["episode_id", "response", "status", "turn_id"]);
+  assert.ok(res.structuredContent.suspend, "suspend stays in structuredContent");
+  assert.equal(res._meta["mock/coworker"], true);
 });
 
 test("a brief request that only names 'audience' and 'channels' in general still gets Coworker's questions", () => {

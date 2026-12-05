@@ -64,6 +64,15 @@ test("replay a recorded run: story, Coworker, trace checks, report", async ({ pa
   await expect(page.locator(".report")).toContainText("Run report: Set up the lapsed trail runners audience");
 });
 
+test("a recorded brief: Coworker's questions from its structured reply, and the line meant for the calling agent", async ({ page }) => {
+  await page.goto("/#/runs/replay-campaign-brief/coworker");
+  const card = page.locator(".cw-card").first();
+  await expect(card.locator(".host-notice")).toContainText("To the calling agent:");
+  await expect(card.locator(".suspend-qs li")).toHaveCount(2);
+  await expect(card.locator(".suspend-qs")).toContainText("Which audience should the brief target?");
+  await expect(page.getByText("This is your reply to Coworker, sent word for word.")).toBeVisible();
+});
+
 test("masking: ids, emails, the ticket ref and REDACT_TERMS never show, not even before the terms arrive", async ({ page }) => {
   mkdirSync(RUNS_DIR, { recursive: true });
   const t0 = Date.now();

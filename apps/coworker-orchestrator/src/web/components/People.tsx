@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { splitNotes, SUSPEND_KIND_LABEL } from "../../shared/coworker";
+import { isRecord, splitNotes, suspendQuestions, SUSPEND_KIND_LABEL } from "../../shared/coworker";
+import type { CoworkerTurn } from "../../shared/events";
 import { pendingHumans, pendingPermissions, type HumanView, type PermissionView, type RunView } from "../../shared/reduce";
 import { api } from "../api";
 import { useMask } from "../hooks";
-import { ActorTag, JsonView, Markdown } from "./common";
+import { ActorTag, Disclosure, JsonView, Markdown } from "./common";
+import { HostNotice, QuestionForm } from "./Suspend";
 
 /** Everything waiting on a person, pinned above the tabs while the run waits. */
 export function PeoplePanel({ runId, view, readOnly = false }: { runId: string; view: RunView; readOnly?: boolean }) {
@@ -14,7 +16,7 @@ export function PeoplePanel({ runId, view, readOnly = false }: { runId: string; 
         <Approval key={p.request.requestId} runId={runId} p={p} />
       ))}
       {pendingHumans(view).map((h) => (
-        <Question key={h.request.requestId} runId={runId} h={h} />
+        <Question key={h.request.requestId} runId={runId} h={h} turn={h.request.callId ? view.calls[h.request.callId]?.coworker?.turn : undefined} />
       ))}
     </div>
   );
@@ -59,13 +61,18 @@ function Approval({ runId, p }: { runId: string; p: PermissionView }) {
   );
 }
 
-function Question({ runId, h }: { runId: string; h: HumanView }) {
+function Question({ runId, h, turn }: { runId: string; h: HumanView; turn?: CoworkerTurn }) {
   const [answer, setAnswer] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const mask = useMask();
   const r = h.request;
   const relay = r.kind === "coworker_relay";
   const { notes, answer: prompt } = relay ? splitNotes(r.question) : { notes: [], answer: r.question };
+  // Live, a user_question's questions arrive only in suspend.questions: answer them in a form.
+  const questions = relay ? suspendQuestions(turn?.suspend) : [];
+  const qContext = questions.length && isRecord(turn?.suspend) && typeof turn.suspend.context === "string" ? turn.suspend.context : "";
+  const full = relay && turn?.response ? splitNotes(turn.response) : undefined;
   const send = async (text: string) => {
     if (!text.trim()) return;
     setBusy(true);
@@ -93,13 +100,28 @@ function Question({ runId, h }: { runId: string; h: HumanView }) {
           </>
         )}
       </div>
-      {notes.length > 0 && <div className="notes muted small">{notes.join(" ")}</div>}
-      <div className="ask-quote">
-        <Markdown text={prompt} />
-      </div>
-      {r.context && <div className="muted small">Why: {r.context}</div>}
+      {notes.length > 0 && <div className="notes muted small">{mask.text(notes.join(" "))}</div>}
+      {questions.length === 0 && (
+        <div className="ask-quote">
+          <Markdown text={prompt} />
+        </div>
+      )}
+      {r.context && <div className="muted small">Why: {mask.text(r.context)}</div>}
+      {full && (
+        <Disclosure label="Coworker's full message, as it arrived" className="small">
+          <HostNotice notice={full.notice} />
+          {full.notes.length > 0 && <div className="notes muted small">{mask.text(full.notes.join(" "))}</div>}
+          <Markdown text={full.answer} />
+        </Disclosure>
+      )}
       {r.coworkerKind === "needs_auth" && <div className="warn small">Open the sign-in link above yourself, then reply "done".</div>}
       {error && <div className="error">{error}</div>}
+      {qContext && (
+        <div className="ask-quote">
+          <Markdown text={qContext} />
+        </div>
+      )}
+      {questions.length > 0 && <QuestionForm questions={questions} busy={busy} onSend={(t) => void send(t)} />}
       {quick.length > 0 && (
         <div className="quick">
           {quick.map((o) => (
@@ -109,18 +131,30 @@ function Question({ runId, h }: { runId: string; h: HumanView }) {
           ))}
         </div>
       )}
-      <form
-        className="ask-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void send(answer);
-        }}
-      >
-        <textarea value={answer} onChange={(e) => setAnswer(e.target.value)} rows={2} placeholder={relay ? "Your reply goes to Coworker exactly as written" : "Your answer"} autoFocus />
-        <button className="btn primary" disabled={busy || !answer.trim()}>
-          Send
-        </button>
-      </form>
+      {questions.length > 0 ? (
+        <Disclosure label="Or reply in your own words" className="small">
+          <FreeReply relay={relay} busy={busy} value={answer} onChange={setAnswer} onSend={(t) => void send(t)} />
+        </Disclosure>
+      ) : (
+        <FreeReply relay={relay} busy={busy} value={answer} onChange={setAnswer} onSend={(t) => void send(t)} autoFocus />
+      )}
     </div>
+  );
+}
+
+function FreeReply({ relay, busy, value, onChange, onSend, autoFocus }: { relay: boolean; busy: boolean; value: string; onChange: (v: string) => void; onSend: (t: string) => void; autoFocus?: boolean }) {
+  return (
+    <form
+      className="ask-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSend(value);
+      }}
+    >
+      <textarea value={value} onChange={(e) => onChange(e.target.value)} rows={2} placeholder={relay ? "Your reply goes to Coworker exactly as written" : "Your answer"} autoFocus={autoFocus} />
+      <button className="btn primary" disabled={busy || !value.trim()}>
+        Send
+      </button>
+    </form>
   );
 }

@@ -16,6 +16,16 @@ test("masks IMS user ids, episode ids, AEM hosts, Workfront hosts and emails", (
   assert.equal(redactText("mail someone@example.com now"), "mail <email> now");
 });
 
+test("masks org ids in URL paths and the signatures of signed URLs", () => {
+  const url = "https://store.example.net/blobs/0123456789ABCDEF01234567_AdobeOrg/abc?se=2026-12-05T06%3A45%3A31Z&sp=r&sig=AbC%2Bdef%3D&rsct=text/markdown";
+  assert.equal(
+    redactText(url),
+    "https://store.example.net/blobs/<org-id>_AdobeOrg/abc?se=2026-12-05T06%3A45%3A31Z&sp=r&sig=<signature>&rsct=text/markdown",
+  );
+  assert.equal(redactText("x 0123456789ABCDEF01234567%40AdobeOrg"), "x <org-id>%40AdobeOrg");
+  assert.equal(redactText("[plan](https://a.example/f?X-Amz-Signature=abc123)"), "[plan](https://a.example/f?X-Amz-Signature=<signature>)");
+});
+
 test("leaves short numbers, the mock org id and plain text alone", () => {
   assert.equal(redactText("48,200 profiles in 2026"), "48,200 profiles in 2026");
   assert.equal(redactText("00000000000000000000DEMO@AdobeOrg"), "00000000000000000000DEMO@AdobeOrg");

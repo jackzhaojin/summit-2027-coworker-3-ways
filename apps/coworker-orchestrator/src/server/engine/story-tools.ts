@@ -123,10 +123,13 @@ export function storyHandlers(ctx: RunContext) {
       }
       if (relay && episode) {
         ctx.relayReplies.set(episode, res.answer);
+        // The model never sees suspend.questions (they are not in the tool's text), so say what was asked.
+        const asked = suspended!.prompt.trim();
+        const shown = asked ? `Coworker asked the person:\n${asked.length > 2500 ? `${asked.slice(0, 2500)} [...]` : asked}\n\n` : "";
         if (suspended!.kind === "needs_auth") {
-          return ok(`The person replied: "${res.answer}". If they finished signing in, call ask_aep_agent again with episode_id ${episode} and their reply as message.`);
+          return ok(`${shown}The person replied: "${res.answer}". If they finished signing in, call ask_aep_agent again with episode_id ${episode} and their reply as message.`);
         }
-        return ok(`The person replied: "${res.answer}". Send exactly that text as the message to ask_aep_agent with episode_id ${episode}.`);
+        return ok(`${shown}The person replied: "${res.answer}". Send exactly that text as the message to ask_aep_agent with episode_id ${episode}.`);
       }
       return ok(`The person answered: "${res.answer}"`);
     },

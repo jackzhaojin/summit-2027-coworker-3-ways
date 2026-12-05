@@ -6,8 +6,11 @@
 const RULES: Array<[RegExp, string]> = [
   // IMS user ids: <24 hex>@<hex>.e
   [/\b[0-9A-F]{24}@[0-9a-f]{16,}\.e\b/g, "<user-id>"],
-  // IMS org ids (also inside AEP_<org>@AdobeOrg sub-org ids)
-  [/[0-9A-F]{24}@AdobeOrg/g, "<org-id>@AdobeOrg"],
+  // IMS org ids (also inside AEP_<org>@AdobeOrg sub-org ids, and in URL paths as <org>_AdobeOrg
+  // or <org>%40AdobeOrg, as in the signed links Coworker returns for files it writes)
+  [/[0-9A-F]{24}(@|_|%40)AdobeOrg/g, "<org-id>$1AdobeOrg"],
+  // The signature of a signed URL (Azure SAS and the like): it grants access until it expires
+  [/([?&](?:sig|signature|X-Amz-Signature)=)[^&\s"'<>)\]]+/gi, "$1<signature>"],
   // Coworker episode / turn ids: long decimal ids
   [/\b\d{16,21}\b/g, "<episode-id>"],
   // AEM Cloud Service hosts

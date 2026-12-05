@@ -4,7 +4,7 @@
  */
 import type { HookCallback, SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import type { Usage } from "../../shared/events.js";
-import { isRecord, metaFrom, parseCoworkerTurn, resolvedAxesFrom, splitNotes, structuredFrom, suspendKind, toolResultText } from "../../shared/coworker.js";
+import { isRecord, metaFrom, parseCoworkerTurn, relayPrompt, resolvedAxesFrom, splitNotes, structuredFrom, suspendKind, toolResultText } from "../../shared/coworker.js";
 import { COWORKER_AXES, episodeKey, type RunContext } from "./context.js";
 import type { CallRegistry } from "./permissions.js";
 
@@ -140,7 +140,7 @@ export class MessageMapper {
         continue;
       }
       const sent = ctx.sentInputs.get(callId) ?? call.input;
-      const { notes, answer } = splitNotes(turn.response);
+      const { notice, notes, answer } = splitNotes(turn.response);
       ctx.emit({
         type: "coworker.turn",
         callId,
@@ -148,6 +148,7 @@ export class MessageMapper {
         orgId: typeof sent.org_id === "string" ? sent.org_id : undefined,
         continuing: episodeKey(sent.episode_id) !== undefined,
         turn,
+        notice,
         notes,
         answer,
         resolvedAxes: resolvedAxesFrom(meta),
@@ -159,7 +160,8 @@ export class MessageMapper {
       if (ep) {
         if (turn.status === "input_required") {
           const axes = Object.fromEntries(COWORKER_AXES.filter((k) => sent[k] !== undefined).map((k) => [k, sent[k]]));
-          ctx.suspended.set(ep, { kind: suspendKind(turn) ?? "unknown", prompt: turn.response ?? "", callId, axes });
+          // What the person sees: Coworker's questions or plan, in its own words (relayPrompt).
+          ctx.suspended.set(ep, { kind: suspendKind(turn) ?? "unknown", prompt: relayPrompt(turn), callId, axes });
           ctx.relayReplies.delete(ep);
         } else ctx.suspended.delete(ep);
       }
