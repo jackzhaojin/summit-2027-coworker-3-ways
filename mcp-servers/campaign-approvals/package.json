@@ -1,0 +1,32 @@
+{
+  "name": "campaign-approvals-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Remote MCP server for Trail Season campaign approval status (made-up demo data), on Cloudflare Workers.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "wrangler dev --port 8788",
+    "stdio": "tsx src/stdio.ts",
+    "test": "tsx test/integration.ts",
+    "test:deployed": "tsx test/integration.ts --deployed",
+    "test:agent": "tsx test/agent.ts",
+    "typecheck": "tsc --noEmit",
+    "deploy": "npm run typecheck && npm test && wrangler deploy"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.171.0"
+  }
+}

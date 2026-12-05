@@ -1,0 +1,13 @@
+{
+  // The campaign approvals MCP server on Cloudflare Workers. `npm run deploy` checks and deploys it.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "campaign-approvals-mcp",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  // The one public address. Wrangler creates its DNS record and certificate on the first deploy.
+  "routes": [{ "pattern": "mcp.jackzhaojin.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  // Logs keep the one line per MCP request that src/worker.ts writes (no IP addresses).
+  "observability": { "enabled": true, "logs": { "enabled": true, "head_sampling_rate": 1 } }
+}

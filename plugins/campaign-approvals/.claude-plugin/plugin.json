@@ -1,0 +1,13 @@
+{
+  "name": "campaign-approvals",
+  "description": "Fetch the latest campaign approval status from the Trail Season campaign approvals system over MCP: a skill that says when and how, and the MCP server it calls. Made-up demo data.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Jack Jin",
+    "url": "https://github.com/jackzhaojin"
+  },
+  "homepage": "https://github.com/jackzhaojin/summit-2027-coworker-3-ways/tree/main/plugins/campaign-approvals",
+  "repository": "https://github.com/jackzhaojin/summit-2027-coworker-3-ways",
+  "license": "Apache-2.0",
+  "keywords": ["campaigns", "approvals", "content-supply-chain", "mcp", "coworker"]
+}

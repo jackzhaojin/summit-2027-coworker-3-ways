@@ -1,0 +1,307 @@
+{
+  "brand": "Trail Season",
+  "note": "Made-up demo data for the Adobe Summit 2027 session \"3 Ways to Use Coworker\". Trail Season, its people and its campaigns are fictional. Edit this file to change what the server returns: npm test checks it, and npm run deploy publishes it.",
+  "updatedAt": "2026-12-04T15:05:00-05:00",
+  "campaigns": [
+    {
+      "id": "TS-101",
+      "name": "Holiday Gift Guide 2026",
+      "status": "live",
+      "objective": "Drive holiday gift sales with a curated guide for runners, hikers and campers.",
+      "audience": "All subscribers",
+      "channels": ["email", "web", "social"],
+      "markets": ["US", "CA"],
+      "launchDate": "2026-11-20",
+      "endDate": "2026-12-24",
+      "owner": { "name": "Maya Ortiz", "role": "Campaign manager" },
+      "budgetUsd": 65000,
+      "approvals": [
+        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-11-10T14:20:00-05:00", "comment": "Gift tiles and the hero carousel are approved." },
+        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "approved", "decidedAt": "2026-11-11T10:05:00-05:00", "comment": "On voice. Snow-season palette is right." },
+        { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "approved", "decidedAt": "2026-11-12T16:45:00-05:00", "comment": "Price-match terms reviewed and approved." },
+        { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "approved", "decidedAt": "2026-11-14T09:30:00-05:00", "comment": "Go." }
+      ],
+      "assets": [
+        { "name": "Hero carousel, 3 frames", "type": "image", "status": "approved" },
+        { "name": "Gift guide email", "type": "email", "status": "approved" },
+        { "name": "Gift guide landing page", "type": "landing_page", "status": "approved" },
+        { "name": "Social cutdowns, 6 sizes", "type": "image", "status": "approved" }
+      ],
+      "blockers": [],
+      "history": [
+        { "at": "2026-11-07T11:00:00-05:00", "event": "Submitted for review", "by": "Maya Ortiz" },
+        { "at": "2026-11-14T09:30:00-05:00", "event": "Approved for launch", "by": "Elena Rossi" },
+        { "at": "2026-11-20T06:00:00-05:00", "event": "Went live", "by": "Maya Ortiz" }
+      ],
+      "updatedAt": "2026-11-20T06:00:00-05:00"
+    },
+    {
+      "id": "TS-102",
+      "name": "Winter Layering Sale",
+      "status": "approved",
+      "objective": "Clear winter layering stock before January with a two-week sale.",
+      "audience": "Cold-weather shoppers (bought outerwear in the last 12 months)",
+      "channels": ["email", "web"],
+      "markets": ["US"],
+      "launchDate": "2026-12-12",
+      "endDate": "2026-12-31",
+      "owner": { "name": "Aisha Bello", "role": "Lifecycle marketing manager" },
+      "budgetUsd": 18000,
+      "approvals": [
+        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-11-24T13:15:00-05:00", "comment": "Layering diagram reads well on mobile." },
+        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "approved", "decidedAt": "2026-11-25T09:40:00-05:00", "comment": "Approved." },
+        { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "approved", "decidedAt": "2026-12-01T11:00:00-05:00", "comment": "Sale end date and exclusions are stated. Approved." },
+        { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "approved", "decidedAt": "2026-12-02T16:40:00-05:00", "comment": "Approved. Launch on the 12th." }
+      ],
+      "assets": [
+        { "name": "Sale hero, 1920 x 720", "type": "image", "status": "approved" },
+        { "name": "Sale announcement email", "type": "email", "status": "approved" },
+        { "name": "Sale landing page", "type": "landing_page", "status": "approved" }
+      ],
+      "blockers": [],
+      "history": [
+        { "at": "2026-11-21T10:00:00-05:00", "event": "Submitted for review", "by": "Aisha Bello" },
+        { "at": "2026-12-02T16:40:00-05:00", "event": "Approved for launch", "by": "Elena Rossi" }
+      ],
+      "updatedAt": "2026-12-02T16:40:00-05:00"
+    },
+    {
+      "id": "TS-103",
+      "name": "Spring Trail Re-engagement",
+      "status": "in_review",
+      "objective": "Win back trail runners who have not bought in 90 days, ahead of the spring season.",
+      "audience": "Lapsed trail runners (90 days)",
+      "channels": ["email", "web"],
+      "markets": ["US"],
+      "launchDate": "2027-03-02",
+      "endDate": "2027-04-13",
+      "owner": { "name": "Maya Ortiz", "role": "Campaign manager" },
+      "budgetUsd": 42000,
+      "approvals": [
+        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-11-26T15:10:00-05:00", "comment": "Hero and email layouts are approved." },
+        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "approved", "decidedAt": "2026-12-01T10:30:00-05:00", "comment": "On voice. Logo clear space is fixed in v3." },
+        { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "pending", "comment": "Holding the \"waterproof for life\" claim on the landing page until the product team sends the waterproofing test report (LGL-4417)." },
+        { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "not_started" }
+      ],
+      "assets": [
+        { "name": "Spring hero, 1920 x 720", "type": "image", "status": "approved" },
+        { "name": "Win-back email, 2 versions", "type": "email", "status": "approved" },
+        { "name": "Spring landing page copy", "type": "copy", "status": "in_review" }
+      ],
+      "blockers": [
+        { "summary": "Legal needs the waterproofing test report before it can approve the \"waterproof for life\" claim.", "owner": "Product team", "since": "2026-12-03", "ref": "LGL-4417" }
+      ],
+      "history": [
+        { "at": "2026-11-19T09:00:00-05:00", "event": "Submitted for review", "by": "Maya Ortiz" },
+        { "at": "2026-11-28T12:00:00-05:00", "event": "Brand asked for more logo clear space; fixed in v3", "by": "Priya Natarajan" },
+        { "at": "2026-12-01T10:30:00-05:00", "event": "Brand approved", "by": "Priya Natarajan" },
+        { "at": "2026-12-03T14:00:00-05:00", "event": "Legal asked for the waterproofing test report", "by": "Sam Whitfield" }
+      ],
+      "updatedAt": "2026-12-04T11:20:00-05:00"
+    },
+    {
+      "id": "TS-104",
+      "name": "Spring Collection Launch",
+      "status": "changes_requested",
+      "objective": "Launch the 2027 spring apparel and footwear collection.",
+      "audience": "Prospects and active customers",
+      "channels": ["web", "social"],
+      "markets": ["US", "CA"],
+      "launchDate": "2027-02-16",
+      "endDate": "2027-03-31",
+      "owner": { "name": "Maya Ortiz", "role": "Campaign manager" },
+      "budgetUsd": 120000,
+      "approvals": [
+        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-11-18T11:30:00-05:00", "comment": "Approved." },
+        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "changes_requested", "decidedAt": "2026-11-28T15:20:00-05:00", "comment": "The hero shot uses last season's colorway. Swap to the 2027 palette and keep the logo clear space at 20 px." },
+        { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "not_started" },
+        { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "not_started" }
+      ],
+      "assets": [
+        { "name": "Collection hero, 1920 x 720", "type": "image", "status": "changes_requested" },
+        { "name": "Product grid, 12 tiles", "type": "image", "status": "approved" },
+        { "name": "Social carousel, 5 frames", "type": "image", "status": "in_review" }
+      ],
+      "blockers": [],
+      "history": [
+        { "at": "2026-11-14T10:00:00-05:00", "event": "Submitted for review", "by": "Maya Ortiz" },
+        { "at": "2026-11-28T15:20:00-05:00", "event": "Brand requested changes", "by": "Priya Natarajan" }
+      ],
+      "updatedAt": "2026-11-28T15:20:00-05:00"
+    },
+    {
+      "id": "TS-105",
+      "name": "Ultralight Pack Launch",
+      "status": "approved",
+      "objective": "Introduce the 22-liter ultralight pack to fastpackers and day hikers.",
+      "audience": "Hikers who bought a pack in the last 2 years",
+      "channels": ["email", "web"],
+      "markets": ["US", "CA"],
+      "launchDate": "2027-01-20",
+      "endDate": "2027-02-28",
+      "owner": { "name": "Aisha Bello", "role": "Lifecycle marketing manager" },
+      "budgetUsd": 36000,
+      "approvals": [
+        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-11-17T09:50:00-05:00", "comment": "Approved." },
+        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "approved", "decidedAt": "2026-11-19T14:00:00-05:00", "comment": "Approved." },
+        { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "approved", "decidedAt": "2026-11-24T10:20:00-05:00", "comment": "Weight claim matches the spec sheet. Approved." },
+        { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "approved", "decidedAt": "2026-11-30T17:05:00-05:00", "comment": "Approved, pending the French Canadian email." }
+      ],
+      "assets": [
+        { "name": "Pack hero, 1920 x 720", "type": "image", "status": "approved" },
+        { "name": "Launch email (en-US)", "type": "email", "status": "approved" },
+        { "name": "Launch email (fr-CA)", "type": "email", "status": "missing" },
+        { "name": "Pack landing page", "type": "landing_page", "status": "approved" }
+      ],
+      "blockers": [
+        { "summary": "The French Canadian launch email has not been delivered by localization.", "owner": "Chris Tan, Localization lead", "since": "2026-12-01" }
+      ],
+      "history": [
+        { "at": "2026-11-12T13:00:00-05:00", "event": "Submitted for review", "by": "Aisha Bello" },
+        { "at": "2026-11-30T17:05:00-05:00", "event": "Approved for launch, pending the fr-CA email", "by": "Elena Rossi" }
+      ],
+      "updatedAt": "2026-12-01T09:15:00-05:00"
+    },
+    {
+      "id": "TS-106",
+      "name": "Trail Shoe Fit Finder",
+      "status": "draft",
+      "objective": "Cut shoe returns with a fit quiz on product pages.",
+      "audience": "Visitors to trail shoe product pages",
+      "channels": ["web"],
+      "markets": ["US"],
+      "launchDate": "2027-04-06",
+      "owner": { "name": "Aisha Bello", "role": "Lifecycle marketing manager" },
+      "budgetUsd": 15000,
+      "approvals": [
+        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "not_started" },
+        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "not_started" },
+        { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "not_started" },
+        { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "not_started" }
+      ],
+      "assets": [
+        { "name": "Fit quiz flow, 6 steps", "type": "copy", "status": "draft" }
+      ],
+      "blockers": [],
+      "history": [
+        { "at": "2026-11-21T16:00:00-05:00", "event": "Draft created", "by": "Aisha Bello" }
+      ],
+      "updatedAt": "2026-11-21T16:00:00-05:00"
+    },
+    {
+      "id": "TS-107",
+      "name": "Earth Day Trail Cleanup",
+      "status": "in_review",
+      "objective": "Co-host Earth Day trail cleanups with the Open Trails Alliance (a made-up nonprofit) and grow the community list.",
+      "audience": "Community members and local run clubs",
+      "channels": ["social", "email", "web"],
+      "markets": ["US"],
+      "launchDate": "2027-04-22",
+      "endDate": "2027-04-26",
+      "owner": { "name": "Jordan Lee", "role": "Partnerships manager" },
+      "budgetUsd": 22000,
+      "approvals": [
+        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-11-29T11:00:00-05:00", "comment": "Approved." },
+        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "approved", "decidedAt": "2026-12-02T09:20:00-05:00", "comment": "Co-branded lockup approved." },
+        { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "pending", "comment": "The co-branding agreement with the Open Trails Alliance is not signed yet." },
+        { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "not_started" }
+      ],
+      "assets": [
+        { "name": "Cleanup day poster", "type": "image", "status": "approved" },
+        { "name": "Volunteer sign-up email", "type": "email", "status": "approved" },
+        { "name": "Event landing page", "type": "landing_page", "status": "in_review" }
+      ],
+      "blockers": [
+        { "summary": "Co-branding agreement not signed by the Open Trails Alliance.", "owner": "Jordan Lee, Partnerships manager", "since": "2026-12-02" }
+      ],
+      "history": [
+        { "at": "2026-11-25T10:00:00-05:00", "event": "Submitted for review", "by": "Jordan Lee" },
+        { "at": "2026-12-02T09:20:00-05:00", "event": "Brand approved the co-branded lockup", "by": "Priya Natarajan" }
+      ],
+      "updatedAt": "2026-12-03T08:45:00-05:00"
+    },
+    {
+      "id": "TS-108",
+      "name": "Members Early Access: Spring",
+      "status": "approved",
+      "objective": "Give loyalty members first access to the spring collection.",
+      "audience": "Loyalty members (Summit and Ridge tiers)",
+      "channels": ["email", "app"],
+      "markets": ["US", "CA"],
+      "launchDate": "2027-02-09",
+      "endDate": "2027-02-15",
+      "owner": { "name": "Aisha Bello", "role": "Lifecycle marketing manager" },
+      "budgetUsd": 12000,
+      "approvals": [
+        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-11-20T10:10:00-05:00", "comment": "Approved." },
+        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "approved", "decidedAt": "2026-11-21T15:00:00-05:00", "comment": "Approved." },
+        { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "approved", "decidedAt": "2026-11-24T09:00:00-05:00", "comment": "Member terms reviewed. Approved." },
+        { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "approved", "decidedAt": "2026-11-25T11:45:00-05:00", "comment": "Approved." }
+      ],
+      "assets": [
+        { "name": "Early access email", "type": "email", "status": "approved" },
+        { "name": "App push message", "type": "copy", "status": "approved" },
+        { "name": "Members banner", "type": "image", "status": "approved" }
+      ],
+      "blockers": [],
+      "history": [
+        { "at": "2026-11-18T09:30:00-05:00", "event": "Submitted for review", "by": "Aisha Bello" },
+        { "at": "2026-11-25T11:45:00-05:00", "event": "Approved for launch", "by": "Elena Rossi" }
+      ],
+      "updatedAt": "2026-11-25T11:45:00-05:00"
+    },
+    {
+      "id": "TS-109",
+      "name": "Summer Camp Essentials",
+      "status": "draft",
+      "objective": "Sell camp kitchen and sleep system bundles for early summer trips.",
+      "audience": "Campers and families",
+      "channels": ["web", "social", "email"],
+      "markets": ["US", "CA"],
+      "launchDate": "2027-05-18",
+      "owner": { "name": "Maya Ortiz", "role": "Campaign manager" },
+      "budgetUsd": 54000,
+      "approvals": [
+        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "not_started" },
+        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "not_started" },
+        { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "not_started" },
+        { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "not_started" }
+      ],
+      "assets": [],
+      "blockers": [],
+      "history": [
+        { "at": "2026-11-14T12:00:00-05:00", "event": "Draft created", "by": "Maya Ortiz" }
+      ],
+      "updatedAt": "2026-11-14T12:00:00-05:00"
+    },
+    {
+      "id": "TS-110",
+      "name": "Spring Trail Re-engagement (Canada)",
+      "status": "changes_requested",
+      "objective": "The spring win-back campaign for lapsed trail runners in Canada.",
+      "audience": "Lapsed trail runners in Canada (90 days)",
+      "channels": ["email"],
+      "markets": ["CA"],
+      "launchDate": "2027-03-09",
+      "endDate": "2027-04-20",
+      "owner": { "name": "Maya Ortiz", "role": "Campaign manager" },
+      "budgetUsd": 9000,
+      "approvals": [
+        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-11-27T10:00:00-05:00", "comment": "Approved." },
+        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "approved", "decidedAt": "2026-12-01T10:45:00-05:00", "comment": "Approved." },
+        { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "changes_requested", "decidedAt": "2026-12-04T15:05:00-05:00", "comment": "Quebec subscribers need a French version. The English-only email cannot go to them." },
+        { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "not_started" }
+      ],
+      "assets": [
+        { "name": "Win-back email (en-CA)", "type": "email", "status": "approved" },
+        { "name": "Win-back email (fr-CA)", "type": "email", "status": "missing" }
+      ],
+      "blockers": [],
+      "history": [
+        { "at": "2026-11-24T09:00:00-05:00", "event": "Submitted for review", "by": "Maya Ortiz" },
+        { "at": "2026-12-04T15:05:00-05:00", "event": "Legal requested changes", "by": "Sam Whitfield" }
+      ],
+      "updatedAt": "2026-12-04T15:05:00-05:00"
+    }
+  ]
+}
