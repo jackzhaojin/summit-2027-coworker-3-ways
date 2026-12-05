@@ -20,9 +20,42 @@ const TOOL = (name: string) => `mcp__plugin_campaign-approvals_campaign-approval
 const LIST = TOOL("list_campaign_approvals");
 const GET = TOOL("get_campaign_approval");
 
-const QUESTION =
-  "Which Trail Season campaigns are approved and ready to launch? The Ultralight Pack Launch shows as approved: " +
-  "is it actually ready, and if not, what is missing and who owns it? Check the campaign approvals system rather than guessing.";
+// The question, and the facts a right answer must hold, come from data/campaigns.json, so an edit to
+// the data does not break this test. Besides the ready campaigns, it asks about one campaign that is
+// approved but not ready, if there is one (the case an agent most often gets wrong), else one in review.
+interface Raw {
+  id: string;
+  name: string;
+  status: string;
+  approvals: { decision: string; approver: { name: string } }[];
+  assets: { name: string; status: string }[];
+  blockers: { owner: string }[];
+}
+const campaigns = raw.campaigns as unknown as Raw[];
+const isReady = (c: Raw) =>
+  c.status === "approved" && c.approvals.every((a) => a.decision === "approved") && c.blockers.length === 0 && c.assets.every((a) => a.status === "approved");
+const READY = campaigns.filter(isReady);
+const APPROVED_NOT_READY = campaigns.find((c) => c.status === "approved" && !isReady(c));
+const IN_REVIEW = APPROVED_NOT_READY ? undefined : campaigns.find((c) => c.status === "in_review");
+
+const QUESTION = [
+  "Which Trail Season campaigns are approved and ready to launch?",
+  APPROVED_NOT_READY && `The ${APPROVED_NOT_READY.name} shows as approved: is it actually ready, and if not, what is missing and who owns it?`,
+  IN_REVIEW && `What is the ${IN_REVIEW.name} waiting on, and who has it?`,
+  "Check the campaign approvals system rather than guessing.",
+]
+  .filter(Boolean)
+  .join(" ");
+
+/** Facts that exist only in the data file, so an answer that holds them came from the server. Each
+ *  fact lists the ways an answer may say it. */
+const FACTS: string[][] = [
+  ...READY.map((c) => [c.id, c.name]),
+  ...(APPROVED_NOT_READY
+    ? [[APPROVED_NOT_READY.blockers[0]?.owner.split(",")[0]!.trim() ?? APPROVED_NOT_READY.assets.find((a) => a.status !== "approved")!.name]]
+    : []),
+  ...(IN_REVIEW ? [[IN_REVIEW.approvals.find((a) => a.decision === "pending")!.approver.name]] : []),
+];
 
 function readToken(): string {
   const file = resolve(PKG, process.env.TOKEN_ENV_FILE ?? ".env");
@@ -80,11 +113,10 @@ async function main() {
   if (server?.status !== "connected") failures.push(`the plugin's MCP server is not connected: ${JSON.stringify(init?.mcp_servers)}`);
   for (const t of [LIST, GET]) if (!init?.tools?.includes(t)) failures.push(`tool ${t} is not offered to the agent`);
   if (!calls.some((c) => c.name === LIST)) failures.push("the agent never called list_campaign_approvals");
-  if (!calls.some((c) => c.name === GET)) failures.push("the agent never called get_campaign_approval");
-  // Facts that exist only in data/campaigns.json, so a right answer means the agent fetched them.
-  const owner = raw.campaigns.find((c) => c.id === "TS-105")!.blockers[0]!.owner.split(",")[0]!;
-  for (const fact of ["TS-108", owner]) if (!answer.includes(fact)) failures.push(`the answer does not mention ${fact}`);
+  if ((APPROVED_NOT_READY || IN_REVIEW) && !calls.some((c) => c.name === GET)) failures.push("the agent never called get_campaign_approval");
+  for (const ways of FACTS) if (!ways.some((w) => answer.includes(w))) failures.push(`the answer does not mention ${ways.join(" or ")}`);
 
+  console.log(`Question: ${QUESTION}`);
   console.log(`Agent: ${resultInfo}, ${((Date.now() - started) / 1000).toFixed(1)} s`);
   console.log(`MCP server: ${server?.name} ${server?.status}`);
   for (const c of calls) console.log(`  called ${c.name.replace("mcp__plugin_campaign-approvals_campaign-approvals__", "")} ${JSON.stringify(c.input)}`);
