@@ -266,6 +266,6 @@ Gitignored local state: `.env`, `.adobe-auth/`, `.claude-config/`, `.runs/`, `.d
   Secrets are compared in constant time.
 - Neither the Claude token nor the Adobe bearer is ever put in an event. Every event is scrubbed of known secret values before it is written.
 - Nothing is recorded after a run's `run.finished`, so a late timer or a cancelled call cannot rewrite how a run ended.
-- Run logs keep real Adobe ids and stay local. The dashboard masks them by default.
+- Run logs keep real Adobe ids and stay local. The dashboard masks them by default. Masking covers what is shown on screen: links such as "Open in Coworker" keep their real address so they still open, and the browser shows that address on hover.
 - Fixtures are mock runs only.
 - The OAuth callback page escapes what the browser sends it.
