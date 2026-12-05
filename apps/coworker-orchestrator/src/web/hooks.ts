@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { RunEvent, RunSummary } from "../shared/events";
-import { redactText, redactValue } from "../shared/redact";
-import { api, subscribeFeed, subscribeRun, type Health } from "./api";
+import { redactClip, redactText, redactValue } from "../shared/redact";
+import { api, ApiError, subscribeFeed, subscribeRun, type Health } from "./api";
 
 // ---------------------------------------------------------------- routing (hash based)
 
@@ -59,27 +59,36 @@ export function usePrefs(): [Prefs, (p: Partial<Prefs>) => void] {
 export interface Mask {
   on: boolean;
   text: (s: string | null | undefined) => string;
+  /** Mask the whole text, then cut it: never the other way round. */
+  clip: (s: string | null | undefined, max: number) => string;
   value: <T>(v: T) => T;
 }
 
-export const MaskContext = createContext<Mask>({ on: false, text: (s) => s ?? "", value: (v) => v });
+export const MaskContext = createContext<Mask>({ on: false, text: (s) => s ?? "", clip: (s, max) => redactClip(s ?? "", max, [], false), value: (v) => v });
 export const useMask = () => useContext(MaskContext);
 
 export function makeMask(on: boolean, terms: string[]): Mask {
   return {
     on,
     text: (s) => (s == null ? "" : on ? redactText(s, terms) : s),
+    clip: (s, max) => redactClip(s ?? "", max, terms, on),
     value: (v) => (on ? redactValue(v, terms) : v),
   };
 }
 
 // ---------------------------------------------------------------- server state
 
-export function useHealth(refreshMs = 15_000): Health | undefined {
-  const [h, setH] = useState<Health>();
+export type HealthState = { health?: Health; status: "loading" | "ok" | "needs-token" | "error" };
+
+export function useHealth(refreshMs = 15_000): HealthState {
+  const [state, setState] = useState<HealthState>({ status: "loading" });
   useEffect(() => {
     let live = true;
-    const load = () => api.health().then((x) => live && setH(x)).catch(() => undefined);
+    const load = () =>
+      api
+        .health()
+        .then((health) => live && setState({ health, status: "ok" }))
+        .catch((e: unknown) => live && setState((s) => ({ health: s.health, status: e instanceof ApiError && e.status === 401 ? "needs-token" : "error" })));
     load();
     const t = setInterval(load, refreshMs);
     return () => {
@@ -87,7 +96,7 @@ export function useHealth(refreshMs = 15_000): Health | undefined {
       clearInterval(t);
     };
   }, [refreshMs]);
-  return h;
+  return state;
 }
 
 export function useRuns(): RunSummary[] {
@@ -111,17 +120,17 @@ export function useRuns(): RunSummary[] {
 }
 
 /** All events of one run: loaded once, then streamed live until the run ends. */
-export function useRunEvents(runId: string): { events: RunEvent[]; loaded: boolean; error?: string; fixture: boolean } {
-  const [state, setState] = useState<{ events: RunEvent[]; loaded: boolean; error?: string; fixture: boolean }>({ events: [], loaded: false, fixture: false });
+export function useRunEvents(runId: string): { events: RunEvent[]; loaded: boolean; error?: string; fixture: boolean; external: boolean } {
+  const [state, setState] = useState<{ events: RunEvent[]; loaded: boolean; error?: string; fixture: boolean; external: boolean }>({ events: [], loaded: false, fixture: false, external: false });
   useEffect(() => {
     let live = true;
     let off: (() => void) | undefined;
-    setState({ events: [], loaded: false, fixture: false });
+    setState({ events: [], loaded: false, fixture: false, external: false });
     api
       .run(runId)
       .then((r) => {
         if (!live) return;
-        setState({ events: r.events, loaded: true, fixture: r.fixture });
+        setState({ events: r.events, loaded: true, fixture: r.fixture, external: !!r.external });
         const done = r.events.some((e) => e.type === "run.finished");
         if (done) return;
         const last = r.events.length ? r.events[r.events.length - 1]!.seq : -1;
@@ -134,7 +143,7 @@ export function useRunEvents(runId: string): { events: RunEvent[]; loaded: boole
           () => undefined,
         );
       })
-      .catch((e: Error) => live && setState({ events: [], loaded: true, error: e.message, fixture: false }));
+      .catch((e: Error) => live && setState({ events: [], loaded: true, error: e.message, fixture: false, external: false }));
     return () => {
       live = false;
       off?.();

@@ -132,6 +132,22 @@ export class MockCoworkerBrain {
           : done(glue("The user did not approve the plan.") + "# Plan not run\n\nUnderstood. I did not create anything. Tell me what to change and I will draft a new plan.");
       }
       if (p.topic === "brief") return done(briefAnswer(input.message));
+      if (p.kind === "entity_mutation") {
+        return has(msg, "approve", "yes", "go ahead", "ok", "proceed")
+          ? done(glue("Change approved by the user.", "Applying it now.") + "# Audience renamed\n\n*Loyalty members, gold tier* is now **Gold loyalty members**. Its definition, size and destinations did not change.")
+          : done(glue("The user did not approve the change.") + "# Nothing changed\n\nThe audience keeps its current name.");
+      }
+      if (p.kind === "permission") {
+        return has(msg, "allow", "yes", "approve", "go ahead")
+          ? done(glue("Permission granted by the user.") + "# Export prepared\n\nAn export of 203,400 newsletter subscriber profiles is ready for the destination you named. It expires in 7 days.")
+          : done(glue("The user did not grant permission.") + "# No export\n\nI did not export any profiles. Customer data stays in the platform.");
+      }
+      if (p.kind === "needs_auth") {
+        return done(
+          glue("The connector sign-in finished.", "Reading the pipeline report now.") +
+            "# Pipeline, last quarter (from the CRM connector)\n\n| Stage | Opportunities | Value |\n|---|---|---|\n| Qualified | 42 | $1.9M |\n| Proposal | 17 | $0.8M |\n| Closed won | 9 | $0.4M |\n\nWin rate: 21%. Average deal: $44,000.",
+        );
+      }
       return done(glue("Thanks, continuing with your answer.") + "# Noted\n\nI used your answer and finished the request.");
     }
 
@@ -142,7 +158,8 @@ export class MockCoworkerBrain {
     }
 
     if (has(msg, "brief") && word(msg, "draft", "write", "prepare", "create", "brief")) {
-      const specific = has(msg, "audience", "segment", "lapsed", "loyal", "subscriber") && has(msg, "email", "channel", "social", "web", "paid");
+      // Only a named audience and a named channel count; "target audience" and "channels" do not.
+      const specific = has(msg, "lapsed", "loyal", "subscriber", "abandon", "gold tier") && has(msg, "email", "social", "web ", "paid");
       if (!specific) {
         return suspend(
           "user_question",
@@ -158,6 +175,37 @@ export class MockCoworkerBrain {
         );
       }
       return done(briefAnswer(input.message));
+    }
+
+    // A change to an existing object asks for an entity_mutation approval.
+    if (word(msg, "rename", "update", "edit", "change") && word(msg, "audience", "segment")) {
+      return suspend(
+        "entity_mutation",
+        "rename-audience",
+        glue("I found the audience.") + "# Change to approve\n\nRename the audience *Loyalty members, gold tier* to **Gold loyalty members** in the **prod** sandbox. Nothing else changes.\n\n**Approve this change?**",
+        { entity: { type: "audience", name: "Loyalty members, gold tier", sandbox: "prod" }, change: { field: "name", to: "Gold loyalty members" } },
+      );
+    }
+
+    // Exporting profiles needs the user's permission.
+    if (word(msg, "export", "download") && has(msg, "profile", "subscriber", "customer list", "customers")) {
+      return suspend(
+        "permission",
+        "export-profiles",
+        glue("Exporting profiles leaves the platform.") + "# Permission needed\n\nExporting **203,400 newsletter subscriber profiles** sends personal data outside Adobe. **Do you allow this export?**",
+        { pending_calls: [{ id: "mock-call-export", tool: "export_profiles" }], parent_tool_call_id: "mock-parent-1" },
+      );
+    }
+
+    // Data from an outside system needs a connector sign-in by the user.
+    if (has(msg, "salesforce", "connector", "crm", "hubspot")) {
+      return suspend(
+        "needs_auth",
+        "crm-connector",
+        glue("That data lives in your CRM connector.") +
+          "# Sign-in needed\n\nTo read it, sign in to the CRM connector here: https://example.com/mock-connector-sign-in (made-up link; it expires in 10 minutes). Tell me when you are done.",
+        { connector: "crm", tool_call_id: "mock-auth-1" },
+      );
     }
 
     // Writes go through a plan the user must approve, like the live agent's plan_approval.

@@ -78,3 +78,40 @@ test("a full Coworker turn, a relay and the outcome reduce to the right summary 
   assert.match(md, /\(semantic, from coworker\) Four audiences exist/);
   assert.match(md, /## Outcome: done/);
 });
+
+test("when a run ends, open questions, approvals and calls close, and a late status cannot reopen it", () => {
+  const v = reduceRun(
+    "run-test-0001",
+    events([
+      ...base, // a call waiting for approval
+      { type: "human.request", requestId: "h1", question: "?", kind: "question" },
+      { type: "tool.call", callId: "c2", fq: "mcp__coworker__core_list_orgs", server: "coworker", tool: "core_list_orgs", category: "coworker", input: {} },
+      { type: "run.finished", status: "interrupted", ok: false, durationMs: 9 },
+      { type: "run.status", status: "running" },
+    ]),
+  );
+  assert.equal(v.status, "interrupted");
+  assert.equal(pendingHumans(v).length, 0);
+  assert.equal(pendingPermissions(v).length, 0);
+  assert.equal(runningCalls(v).length, 0);
+  assert.equal(summarize(v).waitingOnHuman, false);
+  assert.equal(phaseOf(v).label, "Interrupted");
+});
+
+test("a re-plan keeps what already happened to a step", () => {
+  const v = reduceRun(
+    "run-test-0001",
+    events([
+      ...base.slice(0, 4),
+      { type: "step.update", stepId: "s1", status: "done", result: "Got the audiences" },
+      { type: "plan.set", goal: "Re-planned", steps: [{ id: "s1", title: "Ask Coworker (renamed)", owner: "coworker" }, { id: "s3", title: "New", owner: "claude" }] },
+    ]),
+  );
+  const s1 = v.steps.find((s) => s.id === "s1")!;
+  assert.equal(s1.title, "Ask Coworker (renamed)");
+  assert.equal(s1.status, "done");
+  assert.equal(s1.result, "Got the audiences");
+  assert.equal(s1.doing, "Asking");
+  assert.ok(s1.startedTs && s1.endedTs);
+  assert.equal(v.steps.find((s) => s.id === "s3")!.status, "pending");
+});

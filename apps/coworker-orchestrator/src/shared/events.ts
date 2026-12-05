@@ -200,7 +200,8 @@ export type RunEventBody =
       callId?: string;
       tool: string;
       decision: "allow" | "deny";
-      by: "policy" | "human" | "timeout" | "relay-rule";
+      /** policy = the run's tool policy; human = a person; script = --approve/--deny in the CLI. */
+      by: "policy" | "human" | "script" | "timeout" | "relay-rule";
       note?: string;
     }
   | {
@@ -216,7 +217,7 @@ export type RunEventBody =
       episodeId?: string;
       options?: string[];
     }
-  | { type: "human.response"; requestId: string; answer: string; by: "dashboard" | "cli" | "timeout" | "stopped" }
+  | { type: "human.response"; requestId: string; answer: string; by: "dashboard" | "cli" | "script" | "timeout" | "stopped" }
   | { type: "usage.turn"; model?: string; usage: Usage }
   | {
       type: "outcome";
@@ -269,6 +270,8 @@ export interface RunSummary {
   outcome?: "done" | "partial" | "blocked";
   /** A recorded run shipped in fixtures/, read-only, for replay. */
   fixture?: boolean;
+  /** Being written by another process (the CLI); followed read-only. */
+  external?: boolean;
   waitingOnHuman: boolean;
 }
 

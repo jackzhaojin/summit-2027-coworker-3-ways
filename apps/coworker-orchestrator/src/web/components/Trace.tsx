@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { checkRun } from "../../shared/check";
 import type { RunEvent } from "../../shared/events";
 import { coworkerCalls, elapsedMs, type CallView, type RunView } from "../../shared/reduce";
 import { fmtDuration, fmtSecs, fmtTokens, useMask } from "../hooks";
@@ -9,6 +10,7 @@ export function TraceView({ view, events, now }: { view: RunView; events: RunEve
   return (
     <div className="trace">
       <Metrics view={view} now={now} />
+      <Checks events={events} />
       <Card title="Timeline" right={<span className="muted small">every tool call, model turn and wait on a person; click a bar for details</span>}>
         <Waterfall view={view} events={events} now={now} selected={selected} onSelect={setSelected} />
         {selected && view.calls[selected] && <CallDetail c={view.calls[selected]!} onClose={() => setSelected(undefined)} />}
@@ -45,6 +47,48 @@ export function TraceView({ view, events, now }: { view: RunView; events: RunEve
       </div>
       <EventLog events={events} view={view} />
     </div>
+  );
+}
+
+// ---------------------------------------------------------------- rule checks
+
+/** The run's rules, checked from the trace alone (src/shared/check.ts). */
+function Checks({ events }: { events: RunEvent[] }) {
+  const mask = useMask();
+  const r = useMemo(() => checkRun(events), [events]);
+  const applicable = r.rules.filter((x) => !x.notApplicable);
+  const passed = applicable.filter((x) => !x.findings.some((f) => f.level === "error")).length;
+  return (
+    <Card
+      title={
+        <>
+          Rule checks <span className={cx("pill", r.errors ? "st-failed" : r.warnings ? "st-stopped" : "st-completed")}>{r.errors ? `${r.errors} broken` : `${passed}/${applicable.length} hold`}</span>
+        </>
+      }
+      right={<span className="muted small">checked from the event log alone; the same checks run in npm run check:runs</span>}
+    >
+      <ul className="checks">
+        {r.rules.map((rule) => {
+          const err = rule.findings.some((f) => f.level === "error");
+          const warn = !err && rule.findings.length > 0;
+          return (
+            <li key={rule.id} className={cx(err ? "bad" : warn ? "warn" : rule.notApplicable ? "na" : "ok")}>
+              <span className="check-mark">{err ? "✗" : warn ? "!" : rule.notApplicable ? "·" : "✓"}</span>
+              <span>
+                {rule.title}
+                {rule.notApplicable && <span className="muted small"> (not exercised in this run)</span>}
+                {rule.findings.map((f, i) => (
+                  <span key={i} className="check-finding small">
+                    {f.seq !== undefined ? `#${f.seq} ` : ""}
+                    {mask.text(f.message)}
+                  </span>
+                ))}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
   );
 }
 
@@ -312,7 +356,7 @@ const GROUPS: Record<string, (e: RunEvent) => boolean> = {
   run: (e) => e.type.startsWith("run.") || e.type === "sdk.init" || e.type === "policy.tools" || e.type === "log",
 };
 
-function summary(e: RunEvent): string {
+function summary(e: RunEvent, clip: (s: string, max: number) => string, text: (s: string) => string): string {
   switch (e.type) {
     case "run.started":
       return e.request.goal;
@@ -324,7 +368,7 @@ function summary(e: RunEvent): string {
       return `${e.server}: ${e.tools.map((t) => `${t.name}=${t.decision}`).join(", ")}`;
     case "agent.text":
     case "agent.thinking":
-      return e.text.replace(/\s+/g, " ").slice(0, 160);
+      return clip(e.text, 160);
     case "plan.set":
       return `${e.steps.length} steps: ${e.steps.map((s) => s.title).join(" / ")}`;
     case "step.update":
@@ -332,19 +376,19 @@ function summary(e: RunEvent): string {
     case "memory.add":
       return `${e.kind}: ${e.fact}`;
     case "tool.call":
-      return `${e.fq} ${JSON.stringify(e.input ?? {}).slice(0, 120)}`;
+      return `${e.fq} ${clip(JSON.stringify(e.input ?? {}), 120)}`;
     case "tool.progress":
       return `${e.callId.slice(-8)} ${e.elapsedSec}s`;
     case "tool.result":
       return `${e.callId.slice(-8)} ${e.ok ? "ok" : "error"}${e.denied ? " (denied)" : ""} ${e.durationMs !== undefined ? fmtSecs(e.durationMs) : ""} ${e.textChars} chars`;
     case "coworker.turn":
-      return `${e.turn.status} episode ${e.turn.episode_id ?? "?"}: ${e.answer.replace(/\s+/g, " ").slice(0, 120)}`;
+      return `${e.turn.status} episode ${text(e.turn.episode_id ?? "?")}: ${clip(e.answer, 120)}`;
     case "permission.request":
       return `${e.tool}: ${e.reason}`;
     case "permission.decision":
       return `${e.tool} ${e.decision} by ${e.by}${e.note ? `: ${e.note}` : ""}`;
     case "human.request":
-      return `${e.kind}${e.coworkerKind ? ` (${e.coworkerKind})` : ""}: ${e.question.replace(/\s+/g, " ").slice(0, 120)}`;
+      return `${e.kind}${e.coworkerKind ? ` (${e.coworkerKind})` : ""}: ${clip(e.question, 120)}`;
     case "human.response":
       return `${e.by}: ${e.answer}`;
     case "usage.turn":
@@ -380,7 +424,7 @@ function EventLog({ events, view }: { events: RunEvent[]; view: RunView }) {
               <span className="ev-seq">{e.seq}</span>
               <span className="ev-t">+{((Date.parse(e.ts) - t0) / 1000).toFixed(1)}s</span>
               <span className={cx("ev-type", e.type.split(".")[0])}>{e.type}</span>
-              <span className="ev-sum">{mask.text(summary(e))}</span>
+              <span className="ev-sum">{mask.text(summary(e, mask.clip, mask.text))}</span>
             </button>
             {open === e.seq && <JsonView value={e} maxHeight={420} />}
           </div>

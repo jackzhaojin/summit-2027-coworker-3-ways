@@ -282,9 +282,12 @@ async function openBrowser(url: string, mode: BrowserMode): Promise<void> {
   }
 }
 
+/** Text from the callback URL is attacker-controllable: escape it before it goes into HTML. */
+export const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
 const DONE_PAGE = (title: string, msg: string) =>
-  `<!doctype html><meta charset="utf-8"><title>${title}</title><body style="font:16px system-ui;margin:3em">` +
-  `<h2>${title}</h2><p>${msg}</p><p>You can close this tab and return to the terminal.</p></body>`;
+  `<!doctype html><meta charset="utf-8"><title>${escapeHtml(title)}</title><body style="font:16px system-ui;margin:3em">` +
+  `<h2>${escapeHtml(title)}</h2><p>${escapeHtml(msg)}</p><p>You can close this tab and return to the terminal.</p></body>`;
 
 export function waitForCallback(expectedState: string, timeoutMs: number): Promise<{ code: string }> {
   return new Promise((resolve, reject) => {

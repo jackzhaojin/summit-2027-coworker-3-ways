@@ -1,0 +1,172 @@
+import { spawn } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * The dashboard end to end, in a real browser, against a real server.
+ * Recorded runs (fixtures/replays) need nothing; live tests start real agent runs against
+ * the mock Coworker and skip when no Claude token is configured.
+ */
+const RUNS_DIR = resolve(".playwright-cli/e2e-runs");
+const FAKE_ORG = "0123456789ABCDEF01234567@AdobeOrg"; // made up, real format
+
+async function hasClaudeToken(page: Page): Promise<boolean> {
+  const h = await (await page.request.get("/api/health")).json();
+  return !!h.claudeToken?.set;
+}
+
+async function freshPrefs(page: Page, prefs: Record<string, unknown> = {}) {
+  await page.addInitScript((p) => localStorage.setItem("agent-coworker-prefs", JSON.stringify({ presenter: false, theme: "light", mask: true, ...p })), prefs);
+}
+
+test.beforeEach(async ({ page }) => {
+  await freshPrefs(page);
+});
+
+test("home: work items, setup, recorded runs", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /owns the goal/ })).toBeVisible();
+  for (const ref of ["MKT-101", "MKT-102", "MKT-103", "MKT-104", "MKT-105"]) await expect(page.getByText(ref, { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Mock Coworker", { exact: true })).toBeVisible();
+  await expect(page.getByText("(recorded)").first()).toBeVisible();
+  // Picking a work item fills the form.
+  await page.getByText("MKT-104", { exact: true }).click();
+  await expect(page.getByPlaceholder("What should the agent achieve?")).toHaveValue(/last season's campaign results/);
+});
+
+test("replay a recorded run: story, Coworker, trace checks, report", async ({ page }) => {
+  await page.goto("/#/runs/replay-create-audience");
+  await expect(page.getByRole("heading", { name: "Set up the lapsed trail runners audience for the spring campaign" })).toBeVisible();
+  await expect(page.getByText("MOCK COWORKER").first()).toBeVisible();
+  await page.getByRole("button", { name: "Replay" }).click();
+  await expect(page.getByText("REPLAY", { exact: true })).toBeVisible();
+  await expect(page.getByText("MOCK COWORKER").first()).toBeVisible();
+  await page.getByLabel("Replay speed").selectOption("16");
+  await expect(page.getByText("Outcome").first()).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator(".now.finished")).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Exit replay" }).click();
+
+  await page.getByRole("link", { name: /^Coworker/ }).click();
+  await expect(page.getByText("Conversation 1")).toBeVisible();
+  await expect(page.getByText("This is your reply to Coworker, sent word for word.")).toBeVisible();
+  await expect(page.getByText("Coworker wants you to approve a plan").first()).toBeVisible();
+
+  await page.getByRole("link", { name: /^Trace/ }).click();
+  await expect(page.getByText("Rule checks")).toBeVisible();
+  await expect(page.locator(".checks li.bad")).toHaveCount(0);
+  await expect(page.getByText(/\d+\/\d+ hold/)).toBeVisible();
+  await expect(page.locator(".wf-bar.coworker").first()).toBeVisible();
+
+  await page.getByRole("link", { name: "Report" }).click();
+  await expect(page.locator(".report")).toContainText("Run report: Set up the lapsed trail runners audience");
+});
+
+test("masking hides org ids and requester names until it is turned off", async ({ page }) => {
+  mkdirSync(RUNS_DIR, { recursive: true });
+  const t0 = Date.now();
+  const ev = (i: number, body: Record<string, unknown>) => JSON.stringify({ ...body, v: 1, runId: "run-e2e-mask-0001", seq: i, ts: new Date(t0 + i * 1000).toISOString() });
+  writeFileSync(
+    resolve(RUNS_DIR, "run-e2e-mask-0001.jsonl"),
+    [
+      ev(0, { type: "run.started", request: { goal: "Masking test", trigger: { kind: "manual", requester: "someone@example.com" }, coworker: "live", coworkerActions: "off" }, app: { name: "t", version: "0" }, environment: {} }),
+      ev(1, { type: "agent.text", text: `Working in ${FAKE_ORG} now.` }),
+      ev(2, { type: "run.finished", status: "completed", ok: true, durationMs: 2000 }),
+    ].join("\n") + "\n",
+  );
+  // The server picks up new log files on its next scan (every 1.5 s).
+  await expect.poll(async () => (await page.request.get("/api/runs/run-e2e-mask-0001")).status(), { timeout: 15_000 }).toBe(200);
+  await page.goto("/#/runs/run-e2e-mask-0001");
+  await expect(page.getByText("Masking test").first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator("body")).toContainText("<org-id>@AdobeOrg");
+  await expect(page.locator("body")).not.toContainText(FAKE_ORG);
+  await expect(page.locator("body")).not.toContainText("someone@example.com");
+  await page.keyboard.press("m");
+  await expect(page.locator("body")).toContainText(FAKE_ORG);
+});
+
+test("presenter mode and theme follow the keyboard", async ({ page }) => {
+  await page.goto("/#/runs/replay-campaign-brief");
+  await expect(page.locator(".now")).toBeVisible();
+  await page.keyboard.press("p");
+  await expect(page.locator("body")).toHaveClass(/presenter/);
+  await expect(page.locator(".back")).toBeHidden();
+  await page.keyboard.press("t");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("body")).not.toHaveClass(/presenter/);
+});
+
+test("narrow screens: no sideways scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const url of ["/", "/#/runs/replay-create-audience", "/#/runs/replay-create-audience/trace"]) {
+    await page.goto(url);
+    await page.waitForTimeout(500);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, url).toBeLessThanOrEqual(1);
+  }
+});
+
+test("a live mock run: approval, Coworker's plan relayed to a person, outcome, checks", async ({ page }) => {
+  await page.goto("/");
+  test.skip(!(await hasClaudeToken(page)), "needs a Claude token");
+  await page.getByText("MKT-105", { exact: true }).click();
+  await page.locator("select").first().selectOption("ask");
+  await page.getByRole("button", { name: "Start the run" }).click();
+  await expect(page).toHaveURL(/#\/runs\/run-/);
+  // 1. Approve the first Coworker turn.
+  await expect(page.getByRole("button", { name: "Approve this call" })).toBeVisible({ timeout: 120_000 });
+  await expect(page).toHaveTitle(/Needs you/);
+  await page.getByRole("button", { name: "Approve this call" }).click();
+  // 2. Coworker asks to approve its plan: the person answers through the relay card.
+  await expect(page.getByText("Coworker wants you to approve a plan").first()).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByText("relayed by Claude, word for word")).toBeVisible();
+  await page.locator(".quick").getByRole("button", { name: "approve" }).click();
+  // 3. The run finishes with an outcome.
+  await expect(page.locator(".now.finished")).toBeVisible({ timeout: 180_000 });
+  await expect(page.getByText("Outcome").first()).toBeVisible();
+  await page.getByRole("link", { name: /^Coworker/ }).click();
+  await expect(page.getByText("This is your reply to Coworker, sent word for word.")).toBeVisible();
+  await page.getByRole("link", { name: /^Trace/ }).click();
+  await expect(page.locator(".checks li.bad")).toHaveCount(0);
+});
+
+test("stop a live mock run", async ({ page }) => {
+  await page.goto("/");
+  test.skip(!(await hasClaudeToken(page)), "needs a Claude token");
+  await page.getByText("MKT-104", { exact: true }).click();
+  await page.getByRole("button", { name: "Start the run" }).click();
+  await expect(page.getByRole("button", { name: "Stop" })).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(4000);
+  await page.getByRole("button", { name: "Stop" }).click();
+  await expect(page.locator(".pill.st-stopped").first()).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("button", { name: "Approve this call" })).toHaveCount(0);
+  await expect(page.locator(".spinner")).toHaveCount(0);
+});
+
+test("a run started in the terminal shows up live, read-only", async ({ page }) => {
+  await page.goto("/");
+  test.skip(!(await hasClaudeToken(page)), "needs a Claude token");
+  // Runs from earlier e2e runs stay in the folder, so find this test's run by its id, not its title.
+  const runIds = async () => ((await (await page.request.get("/api/runs")).json()) as Array<{ runId: string }>).map((r) => r.runId);
+  const before = new Set(await runIds());
+  const cli = spawn("npx", ["tsx", "src/server/cli.ts", "--sample", "brand-assets", "--coworker", "mock", "--quiet"], {
+    env: { ...process.env, ORCH_RUNS_DIR: RUNS_DIR, MOCK_LATENCY: "0.5" },
+    stdio: "ignore",
+  });
+  try {
+    let runId = "";
+    await expect.poll(async () => (runId = (await runIds()).find((id) => !before.has(id)) ?? ""), { timeout: 60_000 }).not.toBe("");
+    // The home page lists it without a reload.
+    const row = page.locator(`a.runrow[href="#/runs/${runId}"]`);
+    await expect(row).toBeVisible({ timeout: 30_000 });
+    await expect(row).toContainText("Find approved hero imagery for the spring landing page");
+    await row.click();
+    await expect(page.getByText("running in the terminal")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("button", { name: "Stop" })).toHaveCount(0);
+    await expect(page.locator(".now.finished")).toBeVisible({ timeout: 180_000 });
+    await expect(page.getByText("running in the terminal")).toHaveCount(0);
+  } finally {
+    cli.kill();
+  }
+});

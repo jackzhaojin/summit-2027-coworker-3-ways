@@ -30,6 +30,7 @@ Open http://127.0.0.1:4280.
 - **No tokens at all:** open one of the recorded runs and press **Replay**. They are mock runs that ship in `fixtures/replays/`.
 - **To start runs:** put your own Claude subscription token in `.env` (`setup` creates the file). Run `claude setup-token` and paste the token after `CLAUDE_CODE_OAUTH_TOKEN=` in an editor. API keys are refused on purpose.
 - **Live Coworker (optional):** run `npm run adobe:login` and sign in with your own Adobe ID. If you belong to more than one Adobe org, set `COWORKER_ORG_ID` in `.env`.
+- **Tokens from another checkout:** set `ORCH_TOKEN_ENV_FILE` and `ORCH_ADOBE_AUTH_DIR` in the shell to use another checkout's token file and Adobe sign-in without copying them. All overrides are listed at the top of `src/server/config.ts`.
 
 `npm run dev` serves the dashboard with hot reload on port 4281 and the API on 4280.
 
@@ -63,10 +64,17 @@ Decided before the run starts, shown on the Trace and Coworker tabs:
 | `get_suspend_resolution` | always denied: Coworker says only its own UI widget may call it |
 | anything with a write verb or `destructiveHint` (AEM `write-api`, `delete-api`) | always denied |
 
-Defaults: mock runs allow `ask_aep_agent`. Live runs started from the dashboard or the CLI have it off until you choose. Live webhook runs use **ask**, so a person approves each Coworker turn. `ask_aep_agent` always goes through `canUseTool`, even when allowed, so two rules hold for every call:
+Defaults: mock runs allow `ask_aep_agent`. Live runs started from the dashboard or the CLI have it off until you choose. Live webhook runs use **ask**, so a person approves each Coworker turn. `ask_aep_agent` always goes through `canUseTool`, even when allowed, so two rules hold for every call (`src/server/engine/permissions.ts`):
 
-- **The relay rule.** When Coworker answers `status: "input_required"` (a question, a plan approval, a change in Adobe, a permission, a connector sign-in), its turn is waiting for the end user. Coworker's own tool description says the caller must not answer for them. The agent must call `ask_human`, and the dashboard shows Coworker's prompt word for word. The next call on that `episode_id` is refused until a person replied. Then it carries the person's reply exactly as written, and the app replaces the agent's wording if it differs. That reply is the person's consent, so it needs no second approval.
-- **The org pin.** In live mode, `COWORKER_ORG_ID` is added to every `ask_aep_agent` call that lacks an `org_id`. The Coworker token has no org claim.
+- **The relay rule.** When Coworker answers `status: "input_required"` (a question, a plan approval, a change in Adobe, a permission, a connector sign-in), its turn is waiting for the end user. Coworker's own tool description says the caller must not answer for them.
+  - The agent must call `ask_human`, and the dashboard shows Coworker's prompt word for word.
+  - Until a person has replied, any call on that `episode_id` is refused.
+  - The next call then carries the person's reply exactly as written: the app replaces the agent's wording if it differs, and keeps the org, sandbox, sub-org and data view of the suspended turn.
+  - That reply is the person's consent, so it needs no second approval.
+  - Only one reply can be on its way at a time.
+  - The episode stays suspended until Coworker actually answers. A relayed call that fails can only be retried with the same words, and a second call in the same turn is refused.
+  - Episode ids are compared as strings, whatever type the agent writes.
+- **The org pin.** In live mode with `COWORKER_ORG_ID` set, every Coworker call that takes an `org_id` runs in that org, whatever `org_id` the agent wrote. The Coworker token has no org claim. This covers `ask_aep_agent` and the read-only lookups: lookups go through `canUseTool` for this, without asking anyone, and a changed `org_id` is recorded in the trace.
 
 ## The dashboard
 
@@ -138,53 +146,83 @@ npm run agent -- --sample create-audience --actions ask --approve --answer appro
 ```
 
 - `--coworker mock|live` and `--actions off|ask|allow` (or `--allow ask_aep_agent`) choose the mode and the policy.
-- `--answer "..."` (repeatable) and `--approve` script the person, for tests and recordings.
+- `--answer "..."` (repeatable) and `--approve` or `--deny` script the person, for tests and recordings. Scripted answers are recorded as answered "by script", never "by you".
 - Questions and approvals are asked in the terminal when it is interactive.
+- A run started here shows up in a running dashboard within a couple of seconds and is followed live, read-only (no Stop, no answer forms: answer in the terminal). A run log whose process died without finishing is shown as interrupted after five quiet minutes, in memory only; only the process that runs a run writes its file.
+
+## Tests and checks
+
+```bash
+npm test
+```
+
+```bash
+npm run check:runs
+```
+
+```bash
+npm run test:e2e
+```
+
+- **`npm test`:** unit and integration tests (`node:test`, no network, no tokens). They cover:
+  - the permission guard: policy, approvals, the relay rule, the org pin;
+  - mapping SDK messages to events, with recorded message shapes;
+  - the story tools;
+  - the run store and run manager: people in the loop, timeouts, Stop, following another process's log;
+  - the HTTP API: guards, remote access, SSE, webhooks, static files;
+  - the rule checker, the shipped fixtures, config and the child-env allowlist, the prompt, the mock and id masking.
+- **`npm run check:runs`:** checks every run log in `.runs/` and `fixtures/replays/` against the run rules in `src/shared/check.ts`. The rules: events in order; every call answered; no call that the policy denies; approvals given; Coworker's questions relayed and answered word for word; no widget-only tool; steps closed; an outcome; evidence for learnings; no secrets. The same checks are shown on the Trace tab of every run.
+- **`npm run test:e2e`:** the dashboard in a real browser (Playwright, Chromium), against its own server on port 4390 and its own run folder. Recorded runs need nothing. Three tests start real agent runs against the mock Coworker and skip without a Claude token: approvals and a relay answered in the UI, Stop, and a terminal run followed live. Output goes to `.playwright-cli/`.
 
 `npm run fixture -- <run-id> <name>` turns a finished **mock** run into a public replay fixture. It masks ids, applies `REDACT_TERMS`, refuses live runs, and refuses to write if it finds anything that looks like an org id, a token or a local path. Read the file before committing it.
 
 ## What was tested
 
-Tested on macOS on 2026-12-04 and 2026-12-05 (US Eastern), Agent SDK 0.3.337 (Claude Code 2.1.337), claude-sonnet-5-5. Details and numbers are in [ai-docs/2026-12-04-coworker-orchestrator/test-results.md](../../ai-docs/2026-12-04-coworker-orchestrator/test-results.md).
+Tested on macOS on 2026-12-04 and 2026-12-05 (US Eastern), Agent SDK 0.3.337 (Claude Code 2.1.337), claude-sonnet-5-5 unless noted. Details and numbers are in [ai-docs/2026-12-04-coworker-orchestrator/test-results.md](../../ai-docs/2026-12-04-coworker-orchestrator/test-results.md).
 
-- 31 unit tests (`npm test`) and both typechecks (`npm run typecheck`) pass.
-- Mock runs from the CLI, with a real Claude token:
-  - readiness note;
-  - brief with a Coworker question relayed to a scripted person;
-  - audience creation with per-call approval and a relayed plan approval;
-  - `ask_aep_agent` off.
-- Dashboard in a browser:
-  - a mock run with two approvals and a relayed plan approval answered in the UI;
-  - webhook start, Stop while waiting on a person;
-  - replay, presenter mode, dark theme, mask;
-  - request guards (415 for non-JSON, 403 for a foreign Origin, 409 for a second run).
-- Live, read-only, against Adobe's Coworker server: `core_list_sandboxes`, `core_list_dataviews` and `core_list_workfront_instances` in the pinned org, through the SDK with the legacy handshake.
+- `npm test`: 124 tests pass. `npm run typecheck` (server, dashboard and browser tests) and `npm run build` pass.
+- `npm run test:e2e`: 8 of 8 pass, twice in a row.
+- `npm run check:runs`: 36 run logs, 0 errors.
+- Agent runs with a real Claude token, against the mock:
+  - every sample work item under each `ask_aep_agent` policy;
+  - all five Coworker suspend kinds relayed to a person word for word, including a person declining a plan and refusing an export;
+  - nobody answering, a denied approval, the turn limit;
+  - Opus and Haiku as well as Sonnet.
+- In the dashboard: a run with approvals and a relayed plan approval answered in the UI, webhook start, Stop, replay, presenter mode, dark theme, masking, phone width.
+- Live, read-only, against Adobe's servers, through the SDK with the legacy handshake:
+  - `core_list_sandboxes`, `core_list_dataviews` and `core_list_workfront_instances` in the pinned org;
+  - Adobe's AEM MCP server (`AEM_MCP=on`): reads only, the write tools never offered to the model;
+  - `ask` mode with the `ask_aep_agent` call denied, so no Coworker conversation was created.
 
 Not tested:
 
 - **A live `ask_aep_agent` call from this app.** Each one creates a Coworker conversation in the account, so it waits for someone to approve a run. The POC made one such call on 2026-12-04.
 - **`artifacts` and `suspend` payloads, and `status: "input_required"`, from the live server.** They were never observed. The app reads them per the tool's published output schema and shows them generically; the mock's suspend payloads are invented.
-- **The AEM server inside this app** (`AEM_MCP=on`).
 - **Windows and Linux.**
 - **Real Jira, Workfront or Notion webhooks.**
+- **`npm run dev` and `npm run adobe:login` from this app.** The live runs used the POC's sign-in through `ORCH_TOKEN_ENV_FILE` and `ORCH_ADOBE_AUTH_DIR`.
 
 Adobe's Coworker docs say Coworker cannot be connected to custom agentic harnesses outside the supported AI platforms. Results from this app are observations, not a supported path.
 
 ## Layout
 
 ```
-src/shared/     events.ts (the run event schema), reduce.ts (state from events), coworker.ts
-                (reading Coworker replies), redact.ts, report.ts
+src/shared/     events.ts (the run event schema), reduce.ts (state from events), check.ts (run rules),
+                coworker.ts (reading Coworker replies), redact.ts, report.ts
 src/server/
-  main.ts       Hono server: API, SSE, webhook, the built dashboard
+  main.ts       starts the server: run manager, routes, listening
   cli.ts        terminal runner
-  engine/       run-engine.ts (the query), story-tools.ts, policy.ts, prompt.ts, context.ts, readonly.ts
+  app.ts        the routes (createApp): API, SSE, webhooks, the built dashboard; used by main.ts and the HTTP tests
+  check-runs.ts run logs against the run rules
+  engine/       run-engine.ts (the query), permissions.ts (policy, relay rule, org pin), message-map.ts
+                (SDK messages to events), story-tools.ts, policy.ts, prompt.ts, context.ts, readonly.ts
   coworker/     connect.ts (mock or live), mock.ts, oauth.ts, mcp-http.ts, servers.ts (copied from the POC)
   runs/         run-store.ts (JSONL logs), run-manager.ts (one active run, people in the loop)
   triggers.ts   samples, form and webhook into a RunRequest
 src/web/        React dashboard (Vite)
 fixtures/       requests/ (sample work items), webhooks/, replays/ (recorded mock runs)
-test/           node:test unit tests
+test/           node:test unit and integration tests
+e2e/            Playwright browser tests
 ```
 
 Gitignored local state: `.env`, `.adobe-auth/`, `.claude-config/`, `.runs/`, `.browser-profile/`, `dist/`.
@@ -192,7 +230,16 @@ Gitignored local state: `.env`, `.adobe-auth/`, `.claude-config/`, `.runs/`, `.b
 ## Security notes
 
 - The server listens on 127.0.0.1 unless `HOST` says otherwise.
-- POSTs must be JSON and, when a browser sends an Origin, come from the dashboard's own origin, so other web pages cannot start runs or answer questions.
+- The API answers only loopback host names (on the API and dev ports) plus `ALLOWED_HOSTS`. That stops DNS rebinding: a web page whose own domain points at 127.0.0.1 can neither read runs nor drive them.
+- POSTs must be `application/json` (the media type is parsed, not substring-matched). A browser Origin must be one of the allowed hosts, so other web pages cannot start runs or answer questions.
+- From any host but loopback:
+  - the dashboard API needs `DASHBOARD_TOKEN`; the dashboard asks for it once and keeps it in an HttpOnly, SameSite=Strict cookie;
+  - webhooks need `WEBHOOK_SECRET`;
+  - without them those calls are refused, so nothing is open by default.
+  
+  Secrets are compared in constant time.
 - Neither the Claude token nor the Adobe bearer is ever put in an event. Every event is scrubbed of known secret values before it is written.
+- Nothing is recorded after a run's `run.finished`, so a late timer or a cancelled call cannot rewrite how a run ended.
 - Run logs keep real Adobe ids and stay local. The dashboard masks them by default.
 - Fixtures are mock runs only.
+- The OAuth callback page escapes what the browser sends it.

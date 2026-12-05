@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { api } from "./api";
 import { Home } from "./components/Home";
 import { RunPage } from "./components/RunPage";
 import { go, makeMask, MaskContext, useHealth, usePrefs, useRoute } from "./hooks";
@@ -6,8 +7,15 @@ import { go, makeMask, MaskContext, useHealth, usePrefs, useRoute } from "./hook
 export function App() {
   const route = useRoute();
   const [prefs, setPrefs] = usePrefs();
-  const health = useHealth();
+  const { health, status } = useHealth();
   const mask = useMemo(() => makeMask(prefs.mask, health?.redactTerms ?? []), [prefs.mask, health?.redactTerms]);
+  // With masking on, wait for the extra terms to mask before showing any run data.
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setWaited(true), 3000);
+    return () => clearTimeout(t);
+  }, []);
+  const ready = !prefs.mask || !!health || waited || status === "error";
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -50,8 +58,44 @@ export function App() {
             </button>
           </div>
         </header>
-        <main className="main">{route.page === "run" ? <RunPage key={route.runId} runId={route.runId} tab={route.tab} health={health} /> : <Home health={health} />}</main>
+        <main className="main">
+          {status === "needs-token" ? (
+            <TokenGate />
+          ) : !ready ? (
+            <div className="page-loading">Loading...</div>
+          ) : route.page === "run" ? (
+            <RunPage key={route.runId} runId={route.runId} tab={route.tab} health={health} />
+          ) : (
+            <Home health={health} />
+          )}
+        </main>
       </div>
     </MaskContext.Provider>
+  );
+}
+
+/** Remote access: the server asks for DASHBOARD_TOKEN once and keeps it in an HttpOnly cookie. */
+function TokenGate() {
+  const [token, setToken] = useState("");
+  const [error, setError] = useState<string>();
+  return (
+    <form
+      className="card token-gate"
+      onSubmit={(e) => {
+        e.preventDefault();
+        api
+          .session(token)
+          .then(() => window.location.reload())
+          .catch((err: Error) => setError(err.message));
+      }}
+    >
+      <h3>Dashboard token</h3>
+      <p className="muted small">This dashboard is opened from another host. Enter the DASHBOARD_TOKEN set on the server.</p>
+      <input type="password" value={token} onChange={(e) => setToken(e.target.value)} autoFocus aria-label="Dashboard token" />
+      {error && <div className="error">{error}</div>}
+      <button className="btn primary" disabled={!token}>
+        Continue
+      </button>
+    </form>
   );
 }

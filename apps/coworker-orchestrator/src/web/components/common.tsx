@@ -44,13 +44,29 @@ export function StatusPill({ status, fixture }: { status: RunStatus; fixture?: b
 }
 
 export function ModeBadge({ mode, replay }: { mode?: "mock" | "live"; replay?: boolean }) {
-  if (replay) return <span className="mode-badge replay" title="Replaying a recorded run: nothing is called">REPLAY</span>;
-  if (!mode) return null;
   return (
-    <span className={`mode-badge ${mode}`} title={mode === "mock" ? "Coworker answers are made up by the local mock" : "Adobe's live CX Coworker MCP server"}>
-      {mode === "mock" ? "MOCK COWORKER" : "LIVE COWORKER"}
-    </span>
+    <>
+      {replay && (
+        <span className="mode-badge replay" title="Replaying a recorded run: nothing is called">
+          REPLAY
+        </span>
+      )}
+      {mode && (
+        <span className={`mode-badge ${mode}`} title={mode === "mock" ? "Coworker answers are made up by the local mock" : "Adobe's live CX Coworker MCP server"}>
+          {mode === "mock" ? "MOCK COWORKER" : "LIVE COWORKER"}
+        </span>
+      )}
+    </>
   );
+}
+
+/** Who answered or decided, in words. */
+export function byLabel(by: string | undefined): string {
+  if (by === "human" || by === "dashboard" || by === "cli") return "you";
+  if (by === "script") return "a script (CLI)";
+  if (by === "relay-rule") return "the relay rule";
+  if (by === "policy") return "the run's policy";
+  return by ?? "?";
 }
 
 export function Markdown({ text, className }: { text: string; className?: string }) {

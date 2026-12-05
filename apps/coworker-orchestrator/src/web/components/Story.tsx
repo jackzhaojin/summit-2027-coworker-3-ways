@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import type { Actor, EventOf } from "../../shared/events";
 import { coworkerTurns, execStartTs, phaseOf, runningCalls, type CallView, type FeedItem, type RunView, type StepView } from "../../shared/reduce";
 import { fmtDuration, fmtSecs, fmtTime, useMask } from "../hooks";
-import { ACTOR_LABEL, ActorDot, ActorTag, Card, CopyButton, cx, Empty, Markdown, Spinner } from "./common";
+import { ACTOR_LABEL, ActorDot, ActorTag, byLabel, Card, CopyButton, cx, Empty, Markdown, Spinner } from "./common";
 import { CoworkerCard, LookupRow } from "./CoworkerView";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -107,7 +107,7 @@ function NowCard({ view, now }: { view: RunView; now: number }) {
       )}
       {cw && (
         <div className="now-activity">
-          <Spinner /> Coworker is working on: <i>{mask.text(String((cw.input as { message?: string }).message ?? cw.tool).slice(0, 160))}</i>{" "}
+          <Spinner /> Coworker is working on: <i>{mask.clip(String((cw.input as { message?: string }).message ?? cw.tool), 160)}</i>{" "}
           <b>{cw.progressSec ?? Math.max(0, Math.round((now - Date.parse(execStartTs(cw))) / 1000))}s</b>
         </div>
       )}
@@ -291,8 +291,8 @@ function FeedRow({ f, view, now }: { f: FeedItem; view: RunView; now: number }) 
               <span className="muted">
                 {" "}
                 from {r.trigger.kind}
-                {r.trigger.ref ? ` ${r.trigger.ref}` : ""}
-                {r.trigger.requester ? `, ${r.trigger.requester}` : ""}
+                {r.trigger.ref ? ` ${mask.text(r.trigger.ref)}` : ""}
+                {r.trigger.requester ? `, ${mask.text(r.trigger.requester)}` : ""}
               </span>
             )}
             {r?.context && <div className="muted small">{mask.text(r.context)}</div>}
@@ -406,11 +406,24 @@ function FeedRow({ f, view, now }: { f: FeedItem; view: RunView; now: number }) 
                   <ActorTag actor="claude" /> asked you
                 </>
               )}
-              : <i>{mask.text(h.request.question.replace(/\s+/g, " ").slice(0, 220))}</i>
+              : <i>{mask.clip(h.request.question, 220)}</i>
             </div>
             <div>
               <ActorTag actor="human" />{" "}
-              {h.response ? (h.response.answer ? <b>{mask.text(h.response.answer)}</b> : <span className="muted">no answer ({h.response.by})</span>) : <span className="muted">waiting for your answer</span>}
+              {h.response ? (
+                h.response.answer ? (
+                  <>
+                    <b>{mask.text(h.response.answer)}</b>
+                    {h.response.by === "script" && <span className="muted small"> (scripted)</span>}
+                  </>
+                ) : (
+                  <span className="muted">no answer ({h.response.by})</span>
+                )
+              ) : view.finished ? (
+                <span className="muted">no answer (the run ended)</span>
+              ) : (
+                <span className="muted">waiting for your answer</span>
+              )}
             </div>
           </div>
         </div>
@@ -425,7 +438,12 @@ function FeedRow({ f, view, now }: { f: FeedItem; view: RunView; now: number }) 
           <div>
             Approval for <code>{p.request.tool}</code>:{" "}
             {p.decision ? (
-              <b className={p.decision.decision === "allow" ? "ok" : "bad"}>{p.decision.decision === "allow" ? "approved" : "denied"}</b>
+              <>
+                <b className={p.decision.decision === "allow" ? "ok" : "bad"}>{p.decision.decision === "allow" ? "approved" : "denied"}</b>
+                <span className="muted small"> by {byLabel(p.decision.by)}</span>
+              </>
+            ) : view.finished ? (
+              <span className="muted">not decided (the run ended)</span>
             ) : (
               <span className="muted">waiting for you</span>
             )}

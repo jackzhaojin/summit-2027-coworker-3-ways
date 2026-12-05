@@ -17,7 +17,7 @@ const TABS = [
 ] as const;
 
 export function RunPage({ runId, tab }: { runId: string; tab: string; health?: Health }) {
-  const { events, loaded, error, fixture } = useRunEvents(runId);
+  const { events, loaded, error, fixture, external } = useRunEvents(runId);
   const replay = useReplay(events);
   const shown = replay.active ? events.slice(0, replay.cursor) : events;
   const view = useMemo(() => reduceRun(runId, shown), [runId, shown]);
@@ -65,12 +65,13 @@ export function RunPage({ runId, tab }: { runId: string; tab: string; health?: H
             {req && (
               <span className="chip">
                 {req.trigger.kind === "webhook" ? "Webhook" : req.trigger.kind === "sample" ? "Ticket" : req.trigger.kind === "cli" ? "CLI" : "Manual"}
-                {req.trigger.ref ? ` ${req.trigger.ref}` : ""}
-                {req.trigger.requester ? ` · ${req.trigger.requester}` : ""}
+                {req.trigger.ref ? ` ${mask.text(req.trigger.ref)}` : ""}
+                {req.trigger.requester ? ` · ${mask.text(req.trigger.requester)}` : ""}
               </span>
             )}
             <ModeBadge mode={req?.coworker} replay={replay.active} />
             {fixture && <span className="chip">recorded</span>}
+            {external && running && <span className="chip" title="Started from the terminal; followed read-only here">running in the terminal</span>}
           </div>
           <h1 className="run-goal">{mask.text(view.goal ?? runId)}</h1>
           <div className="run-status">
@@ -84,7 +85,7 @@ export function RunPage({ runId, tab }: { runId: string; tab: string; health?: H
           </div>
         </div>
         <div className="run-actions">
-          {running && (
+          {running && !external && (
             <button className="btn danger small" onClick={() => void api.stop(runId)}>
               Stop
             </button>
@@ -98,7 +99,7 @@ export function RunPage({ runId, tab }: { runId: string; tab: string; health?: H
       </div>
 
       {replay.active && <ReplayBar replay={replay} total={events.length} />}
-      {waiting && <PeoplePanel runId={runId} view={view} />}
+      {waiting && <PeoplePanel runId={runId} view={view} readOnly={external} />}
 
       <nav className="tabs">
         {TABS.map(([key, label]) => (

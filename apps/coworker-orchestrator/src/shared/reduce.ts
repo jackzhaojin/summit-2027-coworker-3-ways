@@ -141,8 +141,11 @@ export function applyEvent(v: RunView, e: RunEvent): RunView {
       v.feed.push({ kind: "started", ...at });
       break;
     case "run.status":
-      v.status = e.status;
-      v.statusDetail = e.detail;
+      // A late status (a timer, a cancelled call) never reopens a finished run.
+      if (!v.finished) {
+        v.status = e.status;
+        v.statusDetail = e.detail;
+      }
       break;
     case "sdk.init":
       v.init = e;
@@ -159,8 +162,12 @@ export function applyEvent(v: RunView, e: RunEvent): RunView {
       break;
     case "plan.set": {
       v.planGoal = e.goal || v.planGoal;
+      // A re-plan keeps what already happened to steps with the same id.
       const prev = new Map(v.steps.map((s) => [s.id, s]));
-      v.steps = e.steps.map((s) => ({ ...s, status: prev.get(s.id)?.status ?? "pending", callIds: prev.get(s.id)?.callIds ?? [] }));
+      v.steps = e.steps.map((s) => {
+        const p = prev.get(s.id);
+        return p ? { ...p, ...s, status: p.status, callIds: p.callIds } : { ...s, status: "pending" as const, callIds: [] };
+      });
       v.feed.push({ kind: "plan", ...at });
       break;
     }
@@ -281,11 +288,15 @@ export function isTerminal(status: RunStatus): boolean {
   return TERMINAL_STATUSES.includes(status);
 }
 
+/** Questions still waiting for a person. None once the run has ended. */
 export function pendingHumans(v: RunView): HumanView[] {
+  if (v.finished) return [];
   return Object.values(v.humans).filter((h) => !h.response);
 }
 
+/** Approvals still waiting for a person. None once the run has ended. */
 export function pendingPermissions(v: RunView): PermissionView[] {
+  if (v.finished) return [];
   return Object.values(v.permissions).filter((p) => !p.decision);
 }
 
@@ -300,6 +311,7 @@ export function coworkerTurns(v: RunView): CallView[] {
 
 /** Calls that are executing now (not finished, not waiting for an approval, not denied). */
 export function runningCalls(v: RunView): CallView[] {
+  if (v.finished) return [];
   return v.callOrder
     .map((id) => v.calls[id]!)
     .filter((c) => !c.result && !(c.permission?.requestId && !c.permission.decision) && c.permission?.decision !== "deny");

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { SUSPEND_KIND_LABEL } from "../../shared/coworker";
 import { coworkerCalls, coworkerTurns, execStartTs, type CallView, type RunView } from "../../shared/reduce";
 import { fmtSecs, useMask } from "../hooks";
-import { ActorTag, Card, cx, Disclosure, Empty, JsonView, Markdown, Spinner } from "./common";
+import { ActorTag, byLabel, Card, cx, Disclosure, Empty, JsonView, Markdown, Spinner } from "./common";
 
 const shortId = (id?: string | null) => (id ? (id.length > 10 ? `…${id.slice(-6)}` : id) : "");
 
@@ -23,8 +23,9 @@ function Axes({ c }: { c: CallView }) {
   );
 }
 
-function callState(c: CallView, now: number): { label: string; tone: string; working: boolean } {
+function callState(c: CallView, now: number, ended: boolean): { label: string; tone: string; working: boolean } {
   if (c.permission?.decision === "deny" || c.result?.denied) return { label: "not sent", tone: "deny", working: false };
+  if (!c.result && ended) return { label: "no reply (the run ended)", tone: "deny", working: false };
   if (!c.result) {
     if (c.permission?.requestId && !c.permission.decision) return { label: "waiting for your approval", tone: "wait", working: false };
     const secs = c.progressSec ?? Math.max(0, Math.round((now - Date.parse(execStartTs(c))) / 1000));
@@ -40,7 +41,7 @@ export function CoworkerCard({ c, view, now, compact = false, turnNo }: { c: Cal
   const mask = useMask();
   const [expanded, setExpanded] = useState(!compact);
   const t = c.coworker;
-  const state = callState(c, now);
+  const state = callState(c, now, !!view.finished);
   const input = c.input as { message?: string; episode_id?: string };
   const sentMessage = t?.message ?? input.message ?? "";
   const rewritten = t && input.message !== undefined && t.message !== input.message;
@@ -83,7 +84,7 @@ export function CoworkerCard({ c, view, now, compact = false, turnNo }: { c: Cal
         )}
         {c.permission?.decision && c.permission.by !== "policy" && (
           <div className="muted small">
-            {c.permission.decision === "allow" ? "Approved" : "Denied"} by {c.permission.by === "human" ? "you" : c.permission.by}
+            {c.permission.decision === "allow" ? "Approved" : "Denied"} by {byLabel(c.permission.by)}
             {c.permission.note ? `: ${mask.text(c.permission.note)}` : ""}
           </div>
         )}
@@ -123,7 +124,7 @@ export function CoworkerCard({ c, view, now, compact = false, turnNo }: { c: Cal
           )}
         </div>
       )}
-      {!t && c.result && !c.result.denied && <pre className="json small">{mask.text(c.result.text.slice(0, 1500))}</pre>}
+      {!t && c.result && !c.result.denied && <pre className="json small">{mask.text(c.result.text).slice(0, 1500)}</pre>}
       {(c.result?.denied || c.permission?.decision === "deny") && (
         <div className="muted small">Not sent to Coworker{c.permission?.note ? `: ${mask.text(c.permission.note)}` : "."}</div>
       )}
@@ -165,7 +166,7 @@ export function LookupRow({ c, view }: { c: CallView; view: RunView }) {
   const s = c.result?.structured as Record<string, unknown> | undefined;
   const arr = s && typeof s === "object" ? Object.entries(s).find(([, v]) => Array.isArray(v)) : undefined;
   const label = arr ? arr[0].replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase() : "";
-  const summary = !c.result ? "working..." : !c.result.ok ? "error" : arr ? `${(arr[1] as unknown[]).length} ${label}` : "ok";
+  const summary = !c.result ? (view.finished ? "no reply (the run ended)" : "working...") : !c.result.ok ? "error" : arr ? `${(arr[1] as unknown[]).length} ${label}` : "ok";
   const notice = s && typeof s.notice === "string" ? s.notice : undefined;
   const mask = useMask();
   return (
@@ -179,6 +180,7 @@ export function LookupRow({ c, view }: { c: CallView; view: RunView }) {
             <span className="lookup-sum">{summary}</span>
             {c.result?.durationMs !== undefined && <span className="muted small">{fmtSecs(c.result.durationMs)}</span>}
             {notice && <span className="lookup-notice small">{mask.text(notice)}</span>}
+            {view.request?.coworker === "mock" && <span className="mode-badge mock small">MOCK</span>}
           </span>
         }
       >

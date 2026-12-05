@@ -220,7 +220,7 @@ function RunList({ runs }: { runs: RunSummary[] }) {
             </div>
             <div className="runrow-goal">{mask.text(r.goal)}</div>
             <div className="muted small">
-              {r.trigger.ref ?? r.trigger.source ?? r.trigger.kind} · {r.coworkerCalls} Coworker calls
+              {mask.text(r.trigger.ref ?? r.trigger.source ?? r.trigger.kind)} · {r.coworkerCalls} Coworker calls
               {r.durationMs !== undefined && ` · ${fmtDuration(r.durationMs)}`}
               {r.outcome && ` · outcome: ${r.outcome}`}
             </div>

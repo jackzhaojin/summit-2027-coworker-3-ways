@@ -778,6 +778,11 @@ body.presenter .run-goal {
   gap: 4px;
   border-bottom: 1px solid var(--border);
   margin: 6px 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
 }
 .tab {
   padding: 8px 14px;
@@ -1824,6 +1829,13 @@ body.presenter .deliverable {
   .main {
     padding: 14px;
   }
+  .tab {
+    padding: 8px 9px;
+    white-space: nowrap;
+  }
+  .run-head {
+    flex-direction: column;
+  }
   .cw-view .cw-intro {
     flex-direction: column;
     align-items: flex-start;
@@ -1848,4 +1860,60 @@ body.presenter .deliverable {
 }
 .lookup-notice {
   color: var(--warn);
+}
+.people.read-only .ask-form,
+.people.read-only .ask-actions,
+.people.read-only .quick {
+  display: none;
+}
+.checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
+  gap: 6px 18px;
+}
+.checks li {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 6px;
+  font-size: 0.9em;
+  align-items: baseline;
+}
+.check-mark {
+  font-weight: 800;
+  text-align: center;
+}
+.checks li.ok .check-mark {
+  color: var(--ok);
+}
+.checks li.bad .check-mark,
+.checks li.bad {
+  color: var(--danger);
+}
+.checks li.warn .check-mark {
+  color: var(--warn);
+}
+.checks li.na {
+  color: var(--muted);
+}
+.check-finding {
+  display: block;
+  color: var(--muted);
+}
+.token-gate {
+  max-width: 420px;
+  margin: 60px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.token-gate input {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--text);
 }

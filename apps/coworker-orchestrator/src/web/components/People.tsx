@@ -6,9 +6,10 @@ import { useMask } from "../hooks";
 import { ActorTag, JsonView, Markdown } from "./common";
 
 /** Everything waiting on a person, pinned above the tabs while the run waits. */
-export function PeoplePanel({ runId, view }: { runId: string; view: RunView }) {
+export function PeoplePanel({ runId, view, readOnly = false }: { runId: string; view: RunView; readOnly?: boolean }) {
   return (
-    <div className="people">
+    <div className={`people${readOnly ? " read-only" : ""}`}>
+      {readOnly && <div className="muted small">This run was started in the terminal: answer there. Shown here read-only.</div>}
       {pendingPermissions(view).map((p) => (
         <Approval key={p.request.requestId} runId={runId} p={p} />
       ))}

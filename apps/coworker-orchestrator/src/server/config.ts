@@ -52,8 +52,12 @@ export interface AppConfig {
   orgId?: string;
   aem: boolean;
   webhookSecret?: string;
+  /** Needed for API calls from any host but loopback (DASHBOARD_TOKEN). */
+  dashboardToken?: string;
   port: number;
   host: string;
+  /** Extra Host values (host:port) the API answers, beyond loopback. ALLOWED_HOSTS, comma-separated. */
+  allowedHosts: string[];
   /** Extra strings the dashboard masks (org names and the like), comma-separated in REDACT_TERMS. */
   redactTerms: string[];
   /** Mock Coworker latency multiplier (1 = 2.5 to 6 seconds per ask_aep_agent turn). */
@@ -87,8 +91,13 @@ export function loadConfig(): AppConfig {
     orgId: get("COWORKER_ORG_ID") || undefined,
     aem: /^(on|true|1|yes)$/i.test(get("AEM_MCP")),
     webhookSecret: get("WEBHOOK_SECRET") || undefined,
+    dashboardToken: get("DASHBOARD_TOKEN") || undefined,
     port: Number(get("PORT") || 4280),
     host: get("HOST") || "127.0.0.1",
+    allowedHosts: get("ALLOWED_HOSTS")
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
     redactTerms: get("REDACT_TERMS")
       .split(",")
       .map((s) => s.trim())

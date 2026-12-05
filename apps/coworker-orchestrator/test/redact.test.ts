@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { redactText, redactValue } from "../src/shared/redact.js";
+import { redactClip, redactText, redactValue } from "../src/shared/redact.js";
 
 // All ids below are made up in the real formats.
 test("masks IMS org ids, also inside AEP sub-org ids", () => {
@@ -24,4 +24,18 @@ test("leaves short numbers, the mock org id and plain text alone", () => {
 test("masks extra terms and walks nested values", () => {
   assert.equal(redactText("Example Org Name trial", ["Example Org Name"]), "<redacted> trial");
   assert.deepEqual(redactValue({ a: ["x someone@example.com"], b: 3 }), { a: ["x <email>"], b: 3 });
+});
+
+test("masking happens before cutting, so a cut can never show part of an id", () => {
+  const id = "0123456789ABCDEF01234567@AdobeOrg";
+  const json = JSON.stringify({ message: "x".repeat(40), org_id: id });
+  const cut = json.indexOf(id) + 12; // a cut in the middle of the id
+  const naive = redactText(json.slice(0, cut)); // the wrong order
+  assert.ok(naive.includes("0123456789AB"), "cutting first leaks the start of the id");
+  const right = redactClip(json, cut);
+  assert.ok(!right.includes("0123456789AB"));
+  assert.ok(right.startsWith('{"message"'));
+  assert.equal(redactClip("short", 10), "short");
+  assert.equal(redactClip("a  b\n c", 10), "a b c");
+  assert.equal(redactClip(id, 100, [], false), id, "off means raw");
 });

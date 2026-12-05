@@ -1,6 +1,6 @@
 # Prompt log 0: from "AI's coworker" to a working agent and dashboard
 
-Date: 2026-12-04, about 23:20 US Eastern, to 2026-12-05, about 00:30
+Date: 2026-12-04, about 23:20 US Eastern, to 2026-12-05, about 01:00
 Session: one Claude Code session, on `main`.
 
 How the work went, in order. Jack's words are quoted where they set direction. Account details are left out.
@@ -92,9 +92,22 @@ With the org pinned through `COWORKER_ORG_ID` and the POC's Adobe sign-in, a liv
 
 ## 9. Review and handover
 
-An independent review of the new code ran in parallel with the docs. Its findings and fixes are in `status-and-next.md`. Docs updated:
+An independent review of the new code ran in parallel with the docs. Its findings and their fixes are in `test-results.md`, under "Findings and fixes". Docs updated:
 
 - the app README;
 - `apps/README.md`, the pattern 2 README, the root README;
 - the "Start here" line in `CLAUDE.md`;
 - this folder.
+
+## 10. Testing round
+
+While the first round was being built, Jack added: "we should do as much testing as we can, and focus on thoroughness of coverage. And we have Cloud [Claude] Agent SDK, so we have our tokens covered. So don't worry about token cost as much."
+
+- **The review's findings came first.** One high (the relay rule could be bypassed when a relayed call failed), four medium (a run's end closed nothing, the org pin only filled a missing org, server start wrote into a running CLI log, the API was open to the network once `HOST` was opened) and three low. All were fixed, each with a test. The guard moved into `engine/permissions.ts`, the SDK message handling into `engine/message-map.ts` and the routes into `server/app.ts`, so each can be tested without the SDK or a port.
+- **Unit and integration tests went from 31 to 124,** across 18 files: the guard, SDK message mapping with recorded shapes, the story tools, the run store and manager, the HTTP API, config, the prompt, the mock, masking and the shipped fixtures.
+- **A rule checker** (`src/shared/check.ts`) now checks any run from its events alone. It runs in the tests, over every log with `npm run check:runs`, and on the Trace tab. Its first pass flagged the scripted approvals, which led to labeling them "by script".
+- **Browser tests** (Playwright, 8) cover home, replay, masking, keyboard controls, phone width, a live mock run with an approval and a relay answered in the UI, Stop, and a terminal run followed live. They found the dashboard 23 px too wide on a phone, and later a test that picked a leftover run; both fixed.
+- **A matrix of 18 mock cases** ran with a real token, four at a time: every sample in each policy, all five Coworker suspend kinds, a person declining, nobody answering, the turn limit, and Opus and Haiku. All logs pass the checker. One case found a third mock gap (a performance question drafted a brief instead), fixed with a test.
+- **Four live read-only runs:** a readiness check, Adobe's AEM MCP server inside the app (`AEM_MCP=on`, reads only), and `ask` mode with the scripted person denying, so no Coworker conversation was created. The terminal output of one showed the start of an org id, because lines were cut before masking. Masking now always comes first, the CLI masks by default, and a second live run showed 0 full or partial ids.
+- **The fixtures were recorded again** after the mock fix, so a scripted approval reads "by script" and the brief fixture shows Coworker asking a question that is relayed word for word.
+- Details and numbers are in `test-results.md`; the decisions in `decisions.md`, under "Testing round".

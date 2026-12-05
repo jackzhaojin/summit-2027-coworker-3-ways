@@ -21,9 +21,18 @@ export interface Sample {
   trigger: RunRequest["trigger"];
 }
 
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
 async function json<T>(res: Response): Promise<T> {
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((body as { error?: string }).error ?? `HTTP ${res.status}`);
+  if (!res.ok) throw new ApiError((body as { error?: string }).error ?? `HTTP ${res.status}`, res.status);
   return body as T;
 }
 
@@ -34,12 +43,13 @@ export const api = {
   health: () => fetch("/api/health").then((r) => json<Health>(r)),
   samples: () => fetch("/api/samples").then((r) => json<Sample[]>(r)),
   runs: () => fetch("/api/runs").then((r) => json<RunSummary[]>(r)),
-  run: (id: string) => fetch(`/api/runs/${id}`).then((r) => json<{ events: RunEvent[]; summary: RunSummary; fixture: boolean }>(r)),
+  run: (id: string) => fetch(`/api/runs/${id}`).then((r) => json<{ events: RunEvent[]; summary: RunSummary; fixture: boolean; external?: boolean }>(r)),
   start: (req: Partial<RunRequest> & { goal: string }) => post("/api/runs", req).then((r) => json<{ runId: string }>(r)),
   stop: (id: string) => post(`/api/runs/${id}/stop`, {}).then((r) => json<{ ok: boolean }>(r)),
   answer: (id: string, requestId: string, answer: string) => post(`/api/runs/${id}/answers/${requestId}`, { answer }).then((r) => json<{ ok: boolean }>(r)),
   decide: (id: string, requestId: string, decision: "allow" | "deny", note?: string) =>
     post(`/api/runs/${id}/decisions/${requestId}`, { decision, note }).then((r) => json<{ ok: boolean }>(r)),
+  session: (token: string) => post("/api/session", { token }).then((r) => json<{ ok: boolean }>(r)),
   reportUrl: (id: string, redact: boolean) => `/api/runs/${id}/report.md${redact ? "" : "?redact=0"}`,
   exportUrl: (id: string, redact: boolean) => `/api/runs/${id}/export.jsonl${redact ? "" : "?redact=0"}`,
 };

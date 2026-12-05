@@ -29,6 +29,15 @@ export function redactText(text: string, extraTerms: string[] = []): string {
   return out;
 }
 
+/**
+ * Mask, then cut to `max` characters. Always in this order: cutting first can split an id so
+ * the mask pattern no longer matches it, and a partial id would then be shown.
+ */
+export function redactClip(text: string, max: number, extraTerms: string[] = [], on = true): string {
+  const t = (on ? redactText(text, extraTerms) : text).replace(/\s+/g, " ");
+  return t.length > max ? `${t.slice(0, max)}...` : t;
+}
+
 /** Deep-redact any JSON value. */
 export function redactValue<T>(value: T, extraTerms: string[] = []): T {
   if (typeof value === "string") return redactText(value, extraTerms) as T;
