@@ -6,6 +6,8 @@
   "compatibility_date": "2026-12-01",
   // The one public address. Wrangler creates its DNS record and certificate on the first deploy.
   "routes": [{ "pattern": "campaign-mcp.jackzhaojin.com", "custom_domain": true }],
+  // The same hostname, for the Worker's Host and Origin checks on /mcp. Keep the two in step.
+  "vars": { "MCP_HOSTNAME": "campaign-mcp.jackzhaojin.com" },
   "workers_dev": false,
   "preview_urls": false,
   // Logs keep the one line per MCP request that src/worker.ts writes (no IP addresses).

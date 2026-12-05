@@ -8,7 +8,7 @@ import { CampaignDetail, CampaignSummary, Channel, DATA, Day, Market, Status, de
 export const SERVER_INFO = {
   name: "campaign-approvals",
   title: "Trail Season campaign approvals",
-  version: "0.2.0",
+  version: "0.3.0",
   websiteUrl: "https://github.com/jackzhaojin/summit-2027-coworker-3-ways/tree/main/mcp-servers/campaign-approvals",
 };
 

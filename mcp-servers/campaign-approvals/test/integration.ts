@@ -5,14 +5,17 @@
 //
 // Clients used: raw HTTP (the transport rules), the TypeScript SDK's 1.x client (the 2025-era
 // protocol, the one Coworker spoke live: 2025-11-25), its 2.x client (by default the same 2025-era
-// handshake, and pinned to the 2026-07-28 protocol), the official MCP Inspector CLI, and stdio.
+// handshake, and pinned to the 2026-07-28 protocol), the official MCP Inspector CLI, the official
+// MCP conformance suite, and stdio.
 //
 // Every expected value is computed from data/campaigns.json, and no check names a campaign, so a
 // person or an agent can approve a stage or add a campaign and the tests still pass when the server
 // serves the edit right. The expected values restate the tools' documented rules here, apart from
 // src/data.ts, so the server is not graded against its own code.
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client as ClientV2, StreamableHTTPClientTransport as HttpV2 } from "@modelcontextprotocol/client";
@@ -25,6 +28,7 @@ const PKG = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DEPLOYED = process.argv.includes("--deployed");
 const DEPLOYED_BASE = process.env.CAMPAIGN_MCP_BASE ?? "https://campaign-mcp.jackzhaojin.com";
 const INSPECTOR = "@modelcontextprotocol/inspector@2.18.0";
+const CONFORMANCE = "@modelcontextprotocol/conformance@0.1.16";
 const WIN = process.platform === "win32";
 
 // ---------------------------------------------------------------------------------------------
@@ -381,6 +385,12 @@ async function httpChecks(base: string) {
     same([r.status, json.result?.protocolVersion, json.result?.serverInfo?.name], [200, "2025-11-25", "campaign-approvals"], "status, protocol, server");
     expect(String(json.result?.instructions).includes("read-only"), "instructions missing");
   });
+  await check("http: a browser page from another origin gets 403, a localhost page does not", async () => {
+    const init = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "integration-test", version: "1" } } });
+    const foreign = await fetch(mcp, { method: "POST", headers: { ...headers, origin: "https://evil.example" }, body: init });
+    const local = await fetch(mcp, { method: "POST", headers: { ...headers, origin: "http://localhost:6274" }, body: init });
+    same([foreign.status, local.status], [403, 200], "status for https://evil.example, then for http://localhost:6274");
+  });
   await check("http: a body that is not JSON is refused", async () => {
     const r = await fetch(mcp, { method: "POST", headers, body: "{not json" });
     expect(r.status >= 400 && r.status < 500, `status ${r.status}`);
@@ -413,6 +423,69 @@ async function inspectorChecks(mcp: string) {
     const sc = out.structuredContent;
     same([sc?.id, sc?.readyToLaunch, canon(sc?.blockers)], [TRICKY.id, ready(TRICKY), canon(TRICKY.blockers)], "id, ready, blockers");
     return `${TRICKY.id}: ready ${ready(TRICKY)}, ${TRICKY.blockers.length} open blocker(s)`;
+  });
+}
+
+/** Conformance scenarios that call the suite's own fixtures (tools such as test_simple_text, and
+ *  resources, prompts, logging, completion, sampling, elicitation), which this two-tool server does
+ *  not have. */
+const NEEDS_FIXTURES = [
+  "logging-set-level",
+  "completion-complete",
+  "tools-call-simple-text",
+  "tools-call-image",
+  "tools-call-audio",
+  "tools-call-embedded-resource",
+  "tools-call-mixed-content",
+  "tools-call-with-logging",
+  "tools-call-error",
+  "tools-call-with-progress",
+  "tools-call-sampling",
+  "tools-call-elicitation",
+  "elicitation-sep1034-defaults",
+  "elicitation-sep1330-enums",
+  "resources-list",
+  "resources-read-text",
+  "resources-read-binary",
+  "resources-templates-read",
+  "resources-subscribe",
+  "resources-unsubscribe",
+  "prompts-list",
+  "prompts-get-simple",
+  "prompts-get-with-args",
+  "prompts-get-embedded-resource",
+  "prompts-get-with-image",
+];
+/** Scenarios that cannot run against this server as it is deployed and run here:
+ *  - server-sse-multiple-streams needs a session id, and the server is stateless by design, so the
+ *    suite only warns and runs no check (it still counts as a failure);
+ *  - dns-rebinding-protection needs a localhost URL, so it cannot run against the deployed server,
+ *    and under `wrangler dev` the Worker is handed the route's hostname in Host. The Origin rule it
+ *    covers is checked in the http checks above. */
+const CANNOT_RUN_HERE = ["server-sse-multiple-streams", "dns-rebinding-protection"];
+
+async function conformanceChecks(mcp: string) {
+  await check(`conformance suite (${CONFORMANCE}): every scenario that applies passes`, async () => {
+    const expected = [...NEEDS_FIXTURES, ...CANNOT_RUN_HERE];
+    const dir = mkdtempSync(join(tmpdir(), "mcp-conformance-"));
+    try {
+      // The suite exits 0 only when exactly the listed scenarios fail: a new failure fails this
+      // check, and so does a listed scenario that starts to pass.
+      const baseline = join(dir, "expected-failures.yml");
+      writeFileSync(baseline, `server:\n${expected.map((s) => `  - ${s}\n`).join("")}`);
+      const r = spawnSync(WIN ? "npx.cmd" : "npx", ["-y", CONFORMANCE, "server", "--url", mcp, "--expected-failures", baseline], {
+        cwd: dir,
+        encoding: "utf8",
+        shell: WIN,
+        timeout: 300_000,
+      });
+      const out = `${r.stdout ?? ""}\n${r.stderr ?? ""}`.replace(/\x1b\[[0-9;]*m/g, "");
+      expect(r.status === 0, `exit ${r.status}:\n${out.split("=== SUMMARY ===")[1] ?? out.slice(-2000)}`);
+      const passed = [...out.matchAll(/\u2713 ([\w-]+): ([1-9]\d*) passed/g)].map((m) => m[1]);
+      return `passed ${passed.join(", ")}; ${expected.length} expected failures (fixtures this server does not have, no sessions, or localhost only)`;
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 }
 
@@ -493,6 +566,7 @@ async function main() {
     await modern.close();
 
     await inspectorChecks(mcp);
+    await conformanceChecks(mcp);
 
     if (!DEPLOYED) {
       const stdio = new ClientV2({ name: "integration-test-stdio", version: "1.0.0" });
