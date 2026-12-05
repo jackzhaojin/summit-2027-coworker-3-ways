@@ -159,6 +159,29 @@ All with the POC's Adobe sign-in and the org pinned through `COWORKER_ORG_ID`. N
   This matches the POC's `ask_aep_agent` overview of the same org on 2026-12-04.
 - No token or bearer in the run log (checked with grep, and since then by the checker's no-secrets rule).
 
+## Dashboard and server checks, by hand (first round)
+
+Checked in the browser and with curl during the first round. Most rows are now also covered by the browser and HTTP tests. The Trace tab's event-log filters, the Coworker tab's raw JSON, and a clean server log and browser console were checked only by hand.
+
+| Check | Result |
+|---|---|
+| Home: samples, start form, setup status, runs list, live runs listed as they change | works |
+| Live run: Now card, actors, plan, feed, memory, outcome | works; three bugs found and fixed (see prompt log section 6) |
+| Approval card for `ask_aep_agent` in ask mode | works; the browser tab title shows "(!) Needs you" |
+| Relay card for a Coworker `plan_approval`, quick reply "approve" | works; the reply was sent word for word |
+| Coworker tab: conversations, resolved axes, notes, answer, learned, raw JSON | works |
+| Trace tab: metrics, time split, timeline, policy, session, event log with filters | works |
+| Report tab and `.md` and `.jsonl` downloads | report renders; downloads not clicked |
+| Replay of a recorded fixture at 2x, with presenter mode | works |
+| Dark theme, masking toggle | works |
+| `POST /api/runs` with `text/plain` | 415 |
+| `POST /api/runs` with a foreign Origin | 403 |
+| `POST /api/webhooks/tracker` with the sample payload | 202, run started |
+| Second run while one is active | 409 |
+| Webhook payload without a title | 400 |
+| Stop while waiting on a person | run `stopped`; nothing left pending |
+| Server log and browser console during all of the above | no errors |
+
 ## Findings and fixes
 
 ### Independent code review

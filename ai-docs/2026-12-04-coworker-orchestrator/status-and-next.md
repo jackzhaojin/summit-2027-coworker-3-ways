@@ -1,6 +1,6 @@
 # Status and what is next
 
-Date: 2026-12-05, about 01:00 US Eastern. Update this file, or start a new dated folder, at the end of each working session.
+Date: 2026-12-05, about 01:05 US Eastern. Update this file, or start a new dated folder, at the end of each working session.
 
 ## Done and verified
 
@@ -31,7 +31,7 @@ Date: 2026-12-05, about 01:00 US Eastern. Update this file, or start a new dated
 
 ## Waiting on a person
 
-- **Jack:** name a run for a live `ask_aep_agent` test from the app, and the org. It creates a Coworker conversation in the account. This would show whether live replies carry `artifacts` or `suspend`, and record a live run (local only, never a fixture). Suggested: `--sample org-readiness --coworker live --actions ask`, approving the call in the dashboard.
+- **Jack:** name a run for a live `ask_aep_agent` test from the app, and the org. It creates a Coworker conversation in the account. This would show whether live replies carry `artifacts` or `suspend`, and record a live run (local only, never a fixture). Suggested: in the dashboard, pick the readiness check (MKT-101), choose Live, set `ask_aep_agent` to "Ask me before each Coworker turn", and approve the call on its card. A run started in a terminal (`npm run agent -- --sample org-readiness --coworker live --actions ask`) asks for the approval in that terminal instead; the dashboard only follows it. Either way, pin the org with `COWORKER_ORG_ID` and have an Adobe sign-in available.
 - **Jack:** confirm the reading of "don't worry about access for now". It was taken as "don't depend on product access", and the read-only rule was kept. If it meant to drop the rule, the defaults in `triggers.ts` change.
 - **Jack and Gary:** pick the storyline and use case. The sample work items and the mock's fictional brand are placeholders.
 - From the first session, still open:
