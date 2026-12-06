@@ -39,8 +39,8 @@ film on a phone, with the sound off, on a projector. The film's README lists the
 **Waiting on Jack.**
 
 - Listen, and say what to change.
-- Whether to make the video public, and whether to add his usual employer line to its description (left
-  out because the film names no presenter).
+- Whether to add his usual employer line to the video's description (left out because the film names no
+  presenter). The video stays unlisted: Jack, 2026-12-06, "Keep it unlisted".
 - Coworker's light chat against the dark screens: the film cuts between them five times (one brightness
   swing a second at most). Still the open question from v0.2.0.
 - A sharper capture of Coworker's chat would read better when zoomed (the ones used are 1272 px wide). It
