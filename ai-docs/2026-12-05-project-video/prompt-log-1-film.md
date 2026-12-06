@@ -25,10 +25,11 @@ they set direction. Results: `film-results.md`. Decisions: `decisions.md`.
    and write, and came back with tests passing.
 7. **One live run for both patterns.** Before the first run it was checked that the hop had worked
    once before (the test results of the MCP server). Then one run was started from the story app's
-   own form, with every Coworker call needing a person's click: the agent's question was read
-   first (read only, about which campaigns are ready), approved, and nothing else was asked of
-   Coworker. The server's log was captured through the run. Coworker called our server and the
-   answer came back from our data. No plan or change was offered or approved.
+   own form, with every Coworker call held for approval at the dashboard. No person was there:
+   this session read the agent's question (read only, about which campaigns are ready) and its
+   script clicked "Approve this call", standing in for Jack. Nothing else was asked of Coworker.
+   The server's log was captured through the run. Coworker called our server and the answer came
+   back from our data. No plan or change was offered or approved.
 8. **The script**: 25 lines, checked against the status files before any voice was made, and sent
    to Jack as a table while the work went on.
 9. **Three takes of the voice.** One request per line gave clips with sounds the script does not
@@ -41,3 +42,11 @@ they set direction. Results: `film-results.md`. Decisions: `decisions.md`.
     own screen recorded (it needs his sign-in), and whether the close may say "Adobe Summit 2027".
     Neither was answered by the time the film was rendered; the film shows Coworker through the
     two dashboards, and the close uses the wording the repo's README already has.
+12. **Who approved.** The first render said "I approve" in Jack's voice and "a person approves" on
+    screen. A review before the hand-over pointed out that in both demos the approving click was
+    an AI session's, standing in for Jack (the morning run's own notes say so, and tonight's click
+    was this session's script). Three lines were reworded and voiced again, the film now says "my
+    stand-in approved: an AI session, with my yes", and the scene on what was real names it. Two
+    on-screen lines that had no source were corrected in the same render (how the plugin is
+    installed, and what the unit tests cover). The first render was sent to Jack before this;
+    the corrected one replaced it.

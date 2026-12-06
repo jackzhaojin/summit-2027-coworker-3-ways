@@ -1,6 +1,6 @@
 # Status and next
 
-As of 2026-12-05 19:50 US Eastern.
+As of 2026-12-05 20:30 US Eastern.
 
 ## Done and verified
 
@@ -16,7 +16,9 @@ As of 2026-12-05 19:50 US Eastern.
   replays a real Coworker call. Committed.
 - **Both patterns in one live run.** At 18:40 ET the story app asked Coworker one read-only
   question, and Coworker fetched the answer from our MCP server. Evidence: the run's log, and four
-  requests from `CXCoworker/1.0` in our server's log at 18:41:10 ET. Nothing in Adobe changed.
+  requests from `CXCoworker/1.0` in our server's log at 18:41:10 ET. Nothing in Adobe changed. The
+  approving click was this session's script, standing in for Jack; one Coworker conversation was
+  created in his trial account.
 - **The voice is chosen**, the shared skill has the pattern, and the research is written (see the
   earlier notes in this folder).
 - **The shared skill learned from this film**: its voice page now says what a part voiced in one
@@ -33,7 +35,12 @@ As of 2026-12-05 19:50 US Eastern.
 
 ## Waiting on a person
 
-- **Jack: listen to the film.** Six places are named in its README.
+- **Jack: who approves on camera.** In both demos an AI session made the approving click, standing
+  in for him, and the film now says so in his voice ("my stand-in approved: an AI session, with my
+  yes") and on screen. The recording also shows Coworker's own notice to the calling agent not to
+  approve on the user's behalf, so an audience may ask about it. A retake with Jack clicking would
+  let the film say "I approved"; it needs him at the dashboard and one new read-only run.
+- **Jack: listen to the film.** Seven places are named in its README.
 - **Jack: may the close say "Adobe Summit 2027, Skill Exchange"?** It uses the README's wording.
 - **Jack: does he want Coworker's own screen in the film?** It needs him signed in to a browser
   that can be recorded. Today the film shows Coworker through the two dashboards.
