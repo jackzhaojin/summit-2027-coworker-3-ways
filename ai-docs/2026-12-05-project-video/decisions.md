@@ -76,8 +76,28 @@ Each decision, why, and who made it. Dates are 2026-12-05, US Eastern.
 - **Coworker's own screen is not in the film.** It needs Jack signed in to a browser that can be
   recorded. Asked in the open; no answer yet, so the film shows Coworker through the story app and
   through our server's log.
-- **The close says "Adobe Summit 2027, Skill Exchange"**, the wording the README already has. Asked
-  in the open; no answer yet.
+- **The film names nobody.** After watching the first cut Jack said: "let's remove Gary and my name
+  ... let's just leave our names out. So we don't run into conflicts now." Both presenters will
+  send it to their own colleagues. The closing line and the end card lost the two names, and two
+  on-screen notes that said "standing in for Jack" now say "standing in for me". He said it is
+  about this film, not a rule for the film skill. Jack decided.
+- **The close says the title and "Adobe Summit 2027".** Jack, in the same message: stay with the
+  title and "Adobe Summit 2027" (dictated; read as that). Jack decided.
+- **Every draft says it is one.** Jack: "make sure to version today's video. Like this is like the
+  daily V0.1, and today's date should be added. Super earliest draft possible, work in progress of
+  our initial work, so that we can improve on it. This by no means is anything final." And for the
+  intro: "Whatever the fifth take of the day, or whatever the take of the day is, the version, the
+  date" (he corrected a dictated "0.11" to "v0.1"). The intro now reads "Hey! This is v0.1, take 7
+  of the day, December 5, 2026. An early draft, work in progress.", the end card carries the same,
+  and the files are named `coworker-3-ways-v0.1-2026-12-05`. The take is the count of finished
+  renders that day, which was seven. Jack decided; the wording on screen is Claude's.
+- **A YouTube copy will be unlisted, and is not uploaded yet.** Jack: "The YouTube video will be
+  unlisted, so yeah, make sure to version it correctly on the YouTube as well." That names who can
+  see it, not that this file should go up now, so the title, description, chapters and tags were
+  written with the version in them and kept in the film's README, and he was asked.
+- **The stand-in wording stays for now.** Asked whether to retake the second demo with him
+  clicking, Jack answered about the names and called the film "really good"; no retake was asked
+  for.
 - **Numbers on screen are the ones in the status files**, each with its source in the film's
   config, and "more than forty" instead of a count that the next run would make stale.
 - **The conformance claim is narrowed on screen**: the 3 scenarios that apply pass, and the other 27

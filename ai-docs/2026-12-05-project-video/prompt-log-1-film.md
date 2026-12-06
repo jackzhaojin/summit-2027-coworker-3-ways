@@ -50,3 +50,15 @@ they set direction. Results: `film-results.md`. Decisions: `decisions.md`.
     on-screen lines that had no source were corrected in the same render (how the plugin is
     installed, and what the unit tests cover). The first render was sent to Jack before this;
     the corrected one replaced it.
+13. **Jack watched it.** "Yeah, the video is really good." Then: "let's remove Gary and my name. Just
+    kind of say, stay with [the title], Adobe Summit 2027 ... let's just leave our names out. So we
+    don't run into conflicts now." The closing line was voiced again without the names, the end
+    card and two on-screen notes were changed, and the film was rendered and tested once more.
+    The GitHub address on the end card and the server's hostname in the call board footage both
+    contain his handle; they were left in, and he was asked whether they should go too.
+14. **Version it.** Jack: "make sure to version today's video ... the daily V0.1, and today's date
+    should be added ... This by no means is anything final. The YouTube video will be unlisted".
+    Then: "Maybe even in the intro slide ... the take of the day ... the version, the date", and
+    "v0.1 rather". The intro and the end card got the version, the date and the take, the files
+    were renamed with the version, and the upload text was written. Take 7 was rendered and
+    passed the gate again. Nothing was uploaded.

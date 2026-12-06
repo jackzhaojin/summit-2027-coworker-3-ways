@@ -75,8 +75,9 @@ quiet close from 160 s that falls away at 178 s.
 
 ## The test gate and the deeper pass
 
-On the delivered file (214.000 s, 1920x1080, 30 fps, H.264 and AAC, about 32 MB). Five renders
-were finished. The first was set aside for a music join the gate refused, the second for the
+On the delivered file, v0.1 of 2026-12-05, take 7 of the day (214.000 s, 1920x1080, 30 fps, H.264
+and AAC, about 32 MB). Seven renders were finished: the five below, a sixth without the
+presenters' names, and the seventh with the version on its intro and end card. The first was set aside for a music join the gate refused, the second for the
 voice's uneven level and a stray sound after two lines. The third was sent to Jack and then
 replaced, because it said "I approve" where an AI session had made the click; the fourth fixed
 that and two on-screen lines with no source; the fifth trimmed a breath and one crop.
@@ -85,9 +86,9 @@ that and two on-screen lines with no source; the fifth trimmed a breath and one 
 |---|---|
 | `hyperframes check` | No error and no warning in lint, runtime, layout, contrast, craft or audio |
 | The skill's gate (`test.py`) | All 33 checks pass |
-| Captions | 78 captions are the script word for word (517 words); each is on screen 1.3 s or more |
+| Captions | 77 captions are the script word for word (512 words); each is on screen 1.3 s or more |
 | Transcript of the render | Reads as the script (match 0.96); each difference is a spelling of the same sounds ("twelve" heard as "12") or is absent from a transcript of the voice alone, and each is accepted by name |
-| Numbers in the film's own type | Each of the 23 different numbers has a source |
+| Numbers in the film's own type | Each one has a source, the version, the date and the take among them |
 | Loudness | -14.6 LUFS, true peak under -1 dBTP, no clipped sample |
 | Voice over music | 18 dB at the least, in every line; the 25 lines are within 0.3 dB of each other |
 | Music joins | 2, each on a beat and a phrase boundary, largest step 0.45 and 0.35 times the second before |

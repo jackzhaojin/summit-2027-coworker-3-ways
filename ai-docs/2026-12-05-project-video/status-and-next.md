@@ -1,11 +1,13 @@
 # Status and next
 
-As of 2026-12-05 20:30 US Eastern.
+As of 2026-12-05 21:30 US Eastern.
 
 ## Done and verified
 
-- **The film exists: "3 Ways to Use Coworker", 214 s (3:34), in Jack's cloned voice.** It is on
-  Jack's machine and his own drive, not in git and not published. Evidence: the skill's test gate
+- **The film exists: "3 Ways to Use Coworker", v0.1 of 2026-12-05 (take 7 of the day), 214 s
+  (3:34), in Jack's cloned voice.** It names no person, and its intro and end card say it is an
+  early draft of work in progress. It is on Jack's machine and his own drive, not in git and not
+  published. Evidence: the skill's test gate
   passes all its checks on the delivered file (frames, captions against the script and a
   transcript, every on-screen number against its source, type sizes, loudness, the voice over the
   music, the music's joins, cuts on the beat, the progress bar against the clock), and
@@ -39,15 +41,21 @@ As of 2026-12-05 20:30 US Eastern.
   in for him, and the film now says so in his voice ("my stand-in approved: an AI session, with my
   yes") and on screen. The recording also shows Coworker's own notice to the calling agent not to
   approve on the user's behalf, so an audience may ask about it. A retake with Jack clicking would
-  let the film say "I approved"; it needs him at the dashboard and one new read-only run.
-- **Jack: listen to the film.** Seven places are named in its README.
-- **Jack: may the close say "Adobe Summit 2027, Skill Exchange"?** It uses the README's wording.
+  let the film say "I approved"; it needs him at the dashboard and one new read-only run. He has
+  not asked for one.
+- **Jack: the handle in two places.** He asked for both names to come out, and they are out of the
+  voice, the end card and the on-screen notes. The GitHub address on the end card and the server's
+  hostname in the call board footage still contain his handle. Should those go too?
+- **Jack: listen to the film.** He watched the first cut and called it "really good"; the places
+  to listen are still named in its README.
 - **Jack: does he want Coworker's own screen in the film?** It needs him signed in to a browser
   that can be recorded. Today the film shows Coworker through the two dashboards.
 - **Jack: where should the film's text files live in git?** Its config, script and tools are only
   in the local film folder. The shared skill suggests a small project skill; this session was not
   permitted to create one under `.claude/`.
-- **Jack: an upload.** Not made. It needs his own words and who can see it.
+- **Jack: the upload.** Not made. He said the YouTube video will be unlisted; the title,
+  description, chapters and tags are written with the version in them. It needs his word that
+  this file should go up, and a way to upload as him.
 - **The repo's index pages** were left alone, as this session's brief asked: `apps/README.md` has no
   row for the call board yet, and `CLAUDE.md`'s "Start here" does not point at this folder.
 
