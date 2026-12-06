@@ -9,7 +9,7 @@ It only reads. It never calls the MCP server, Coworker or any Adobe service.
 Node 22. The live source is `wrangler`, installed in the MCP server's folder and signed in to the Cloudflare account that owns the Worker.
 
 ```
-cd mcp-servers/campaign-approvals && npm install     # once, for wrangler
+cd mcp-servers/campaign-approvals && npm install     # once: wrangler, and the server's own rules the tests load
 cd apps/approvals-board && npm install               # once
 npm start                                            # http://127.0.0.1:4290
 ```
