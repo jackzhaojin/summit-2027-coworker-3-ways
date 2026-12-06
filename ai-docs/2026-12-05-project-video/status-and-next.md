@@ -34,6 +34,10 @@ film on a phone, with the sound off, on a projector. The film's README lists the
 - A sharper capture of Coworker's chat would read better when zoomed (the ones used are 1272 px wide). It
   needs him signed in.
 - His handle is in the board's hostname and the GitHub address, as in v0.1.
+- Who typed the 21:34 question in Coworker's chat. The v0.2.0 notes say "a person asked" and not who.
+  The film does not say; if an AI session typed it for Jack, the film should say so, as v0.1 does.
+- Pauses: the median gap between lines is 2.3 s, about twice the other film voiced this way, because
+  the picture holds on the screens. The likeliest thing he will want changed.
 
 ## v0.1, as of 2026-12-05 21:30
 
