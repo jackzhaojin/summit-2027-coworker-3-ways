@@ -18,7 +18,7 @@ Jack builds the external MCP servers, mocks and AI pieces. Demos will likely be 
 
 One campaign runs end to end. A Claude Agent SDK app drives each step and tells the story as it goes: what the agent is trying to do at that moment, and how it is using Coworker to do it. Later pieces add a skills library, plugins with MCP connections (so Coworker can call out), and a plugin marketplace, all from this repo.
 
-## Status: v0.2.0, built (2026-12-05), tag pending
+## Status: v0.2.0 (2026-12-05)
 
 **v0.1:** two of the three patterns work live in a trial org. Pattern 2 (inbound): an outside agent calls Coworker. Pattern 3 (outbound): Coworker calls an MCP server we built. Pattern 1 (out of the box) needs nothing built: it is Coworker as Adobe ships it, set up by configuration. Its setup write-up is still to come.
 

@@ -7,6 +7,7 @@ As of 2026-12-05, late evening, US Eastern. Read `initial-intent.md`, `prompt-lo
 | What | Evidence |
 |---|---|
 | `v0.1.1` tagged and pushed | `git tag -n1 v0.1.1` |
+| `v0.2.0` tagged and pushed on Jack's word ("Yes, tag it") | `git tag -n1 v0.2.0` |
 | One Adobe-inspired dark theme and a shared stage frame, `packages/theme/` (no npm workspace; see `decisions.md`) | both apps load it; their browser tests pass |
 | The digital twin stage for pattern 2 (`#/stage/<run-id>` in the story app): the twin's memory without approval status, Coworker's answer read per campaign, beats held in playback, live following, hidden controls, masking | `test-results.md`, "Browser tests, story app" |
 | A public recording of a twin run (`fixtures/replays/replay-twin-launch-readiness.jsonl`, mock Coworker answering from the data file) | `npm run check:runs`: 0 errors; the stage tests play it |
@@ -18,7 +19,6 @@ As of 2026-12-05, late evening, US Eastern. Read `initial-intent.md`, `prompt-lo
 
 ## Waiting on Jack
 
-- **The `v0.2.0` tag.** Everything above is pushed to `main`; the tag waits for Jack's word, since a pushed tag cannot be corrected.
 - **Captures of Coworker's own UI in the public repo.** Two (the twin's chat, and a chat with its tool list) are in `docs/`, with the sidebar collapsed so no org name shows and only made-up data in the chat. If Jack would rather keep Adobe's UI out of git, they can be removed, but git history keeps them; say so before more are added.
 - **The beats and dropped details.** The mockup Jack approved had "Recall" and "1 skill · 2 tools"; neither is backed by any event, so they were dropped ("Done" was added as the last beat).
 - **The type floor.** 16 px for text with lower-case letters and 14 px for capitals at 1920 x 1080. The call board's old promise was 20 px.
@@ -27,7 +27,7 @@ As of 2026-12-05, late evening, US Eastern. Read `initial-intent.md`, `prompt-lo
 
 ## Next
 
-1. Jack's review of the stage, the board and the console on his own screen, at full screen, and a decision on the tag.
+1. Jack's review of the stage, the board and the console on his own screen, at full screen.
 2. A suspended Coworker turn on the stage (a question for a person) in a test: drawn, never exercised.
 3. Pattern 1's setup write-up, still to come (Jack: "Not now" earlier the same day).
 4. Optional: Safari and Firefox, Windows, a projector check.

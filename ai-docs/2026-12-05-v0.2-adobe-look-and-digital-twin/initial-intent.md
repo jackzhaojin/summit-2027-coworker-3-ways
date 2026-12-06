@@ -77,7 +77,7 @@ Coworker captures wait until the look is agreed.
 | 3 | Pattern 2: a graphical illustration of a digital twin that uses Coworker over MCP. Not a real twin: a made-up firm's memory, drawn, and lit by a real agent run | a full-screen view that plays a recorded run and a live one |
 | 4 | Pattern 2: the same conversation pulled up in Coworker's own UI, where it reads as if a person had typed it | a real screen capture of it |
 | 5 | Pattern 3: real screens of Coworker's UI using our MCP server, checked to work today | captures of the chat, with the server's log of the same calls |
-| 6 | `v0.2.0` | tagged on Jack's word |
+| 6 | `v0.2.0` | tagged on Jack's word (done, 2026-12-05: "Yes, tag it") |
 
 No unified dashboard: each pattern keeps its own screen.
 
