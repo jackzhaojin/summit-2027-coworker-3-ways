@@ -57,7 +57,7 @@ Date: 2026-12-05, about 13:30 US Eastern (after the first talk write-up; live ch
     - the tool says the prompt to relay is always in `response`, but a live question's questions are only in `suspend.questions`;
     - Coworker made a write without a plan when the request did not ask for one, and it sent a different body than the one asked for;
     - the collection create call needs a type field that neither Coworker's schema nor the published create schema shows;
-  - Gary's GitHub username;
+  - ~~Gary's GitHub username~~ (done 2026-12-06: Gary invited as a collaborator, waiting for him to accept);
   - asking Adobe whether a custom client is fine for the demo.
 
 ## Next pieces (suggested order)

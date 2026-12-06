@@ -24,7 +24,7 @@ Date: 2026-12-04, 23:15 US Eastern. Update this file, or start a new dated folde
 
 - **Jack:** click Connect on the claude.ai Coworker plugin and record the error text, the host where it stops and the time. Add it to the connector write-up.
 - **Jack:** review and send the feedback email drafted for Adobe's AEM MCP team (in his Gmail, not sent).
-- **Jack:** send Gary's GitHub username so he can be invited as a collaborator.
+- ~~**Jack:** send Gary's GitHub username so he can be invited as a collaborator.~~ Done 2026-12-06: Gary sent it on Slack, and a Claude session sent the invite from Jack's browser after Jack confirmed with his passkey (write access, waiting for Gary to accept).
 - **Jack or Gary:** ask Adobe whether a custom client calling Coworker over MCP is supported for the Summit demo.
 
 ## Next pieces to build (suggested order)
