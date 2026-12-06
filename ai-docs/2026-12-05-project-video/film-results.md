@@ -107,3 +107,24 @@ Allowances added to the gate, and why:
   1.5 to 1.3 s**: at this voice's pace two captions of one line are said in 1.3 s each.
 
 What the tests cannot say: how it sounds, and how it moves. Nobody has heard or watched it.
+
+## The v0.2 film (238 s), measured 2026-12-05, late evening
+
+| What | Result |
+|---|---|
+| Voice | Jack's instant clone, stability 0.5, similarity 0.75, style 0, speed 1.12, lead-in "All right." (the shared skill's v3.3.2 setting), voiced by part: 7 requests, 3 parts again, 1 line alone; about 4,900 characters |
+| Where the lead-in ran into the first line | 3 of 8 parts on the first request (no pause 25 dB under the speech); 1 part twice more, then that line was voiced alone |
+| Sound the script does not have (`unscripted.py`) | none in 30 clips, between words or after the last |
+| Words (whisper.cpp medium.en on each clip, and medium.en and large-v3 with a prompt full of fillers) | the script's words in every clip but two: "colour" written "color" (captions changed to match) and "next", whose first take two models heard as "a Coworker" (second take used). No filler in both models anywhere |
+| Pace | 591 words in 162 s of speech, 3.6 words a second; the plan's estimate was 2.9, so the film was laid out again on the real clip lengths |
+| Clip levels before leveling | within 6 dB; leveled to the middle line |
+| Mix | -14.6 LUFS, true peak -2.0 dBFS; the voice 18 dB over the ducked music |
+| Music | the v0.1 bed as [0,144], [80,152], [160,182]; both joins loud to quiet |
+| Render | 2 min 20 s for 238 s, twelve 3072 px videos (screenshot capture, the Mac's GPU) |
+| Take 1 (240 s), failed the gate | the music ended 3 s before the film; the still demo 2 opens on was stale; "ticks" heard as "takes" on the voice alone by one model |
+| The gate on take 2 | 33 of 33. Transcript differences accepted only after the voice alone, cut around each word, read as the script on two models: numbers as digits, "twin's", "run's", "lookup", "an" (three models write "an open protocol" on the whole clip) |
+
+Recording notes: Chromium's screencast of the stage at 3840 x 2160 came at about 13 frames a second, which
+is enough for a screen whose states change in single frames (32.77, 49.43, 66.17, 93.13, 119.53 and
+136.60 s into the recording). A render started detached from a shell command was cancelled when the command
+returned (`render_cancelled_parent_exited`); started as a tracked background task it ran to the end.

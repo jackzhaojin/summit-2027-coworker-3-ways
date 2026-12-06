@@ -1,6 +1,41 @@
 # Status and next
 
-As of 2026-12-05 21:30 US Eastern.
+As of 2026-12-06 00:05 US Eastern. The v0.2 film first; v0.1 below it as it stood at 21:30.
+
+## The v0.2 film
+
+**Done and verified.** "3 Ways to Use Coworker", v0.2 of 2026-12-05 (take 2 of the day), 238 s (3:58), in
+Jack's cloned voice: two demos on the v0.2.0 screens. Demo 1 is the twin's stage playing back the live run of
+21:35 ET, with a camera that moves in on what each line is about. Demo 2 is Coworker's own chat (captures)
+and the call board replaying our server's log of 21:34 ET. It names no person and says it is an early draft
+on its intro and end card. On Jack's machine and his drive (`release/`, `README-v0.2.md`, `reports-v0.2/`,
+`source-v0.2/`, `recordings-v0.2/`), not in git, not published. Evidence:
+
+- `hyperframes check`: no error and no warning in lint, runtime, layout, contrast, craft or audio.
+- The skill's gate: all 33 checks pass on the delivered file (frames, captions against the script and a
+  transcript, every on-screen number against its source, type sizes, loudness, the voice over the music,
+  the music's joins, cuts on the beat, the progress bar, the parts' opening stills).
+- The deeper pass: every voice clip found in the mix within 3 ms of its place; no single-frame flash;
+  every caption word lights within 42 ms of its spoken word.
+- The voice: no sound the script does not have in any clip, and every clip has the script's words on two
+  local speech models (one line was reworded and voiced again when one model heard "ticks" as "takes").
+- No new call to Coworker or to the MCP server was made for it.
+- The v0.1 film's files hash the same as before.
+
+**Done, not verified.** How it sounds (the new voice setting over a whole film for the first time); the
+film on a phone, with the sound off, on a projector. The film's README lists the seconds to listen at.
+
+**Waiting on Jack.**
+
+- Listen, and say what to change.
+- The upload: unlisted when he says so; title, description, chapters and tags are in the film's README.
+- Coworker's light chat against the dark screens: the film cuts between them five times (one brightness
+  swing a second at most). Still the open question from v0.2.0.
+- A sharper capture of Coworker's chat would read better when zoomed (the ones used are 1272 px wide). It
+  needs him signed in.
+- His handle is in the board's hostname and the GitHub address, as in v0.1.
+
+## v0.1, as of 2026-12-05 21:30
 
 ## Done and verified
 

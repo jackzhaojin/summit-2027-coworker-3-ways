@@ -122,3 +122,26 @@ Each decision, why, and who made it. Dates are 2026-12-05, US Eastern.
   call.
 - **The call board is a real app in `apps/approvals-board/`**, tested and committed, because the
   talk can use it on stage, not only the film.
+
+## The v0.2 film (late evening)
+
+- **Two demos, on the v0.2.0 screens, about four minutes.** Jack: "it's really 2 demos ... The first demo
+  is really about using Coworker as the MCP server. The second one is about using Coworker's main loop to
+  do more stuff", and "a little longer". He gave no length; the voice and the music bed made it 238 s.
+  The first way (out of the box) is named and set aside on screen. Jack set the shape; Claude the length.
+- **The real screens carry the demos.** Jack: "really focused on the UI ... Showing off the UI, telling
+  the story". The twin's stage and the call board are recorded at twice their size, so the film's camera
+  can move in on what each line is about without going soft; Coworker's own chat is shown as the v0.2.0
+  session's captures. Claude decided how, from Jack's words.
+- **Replays only, and no new call to Coworker.** Both runs were already recorded, read only, at 21:34 and
+  21:35 ET. Nothing new was asked of Coworker or the server. Claude decided.
+- **The film says how the call in demo 1 was allowed.** That run's policy allowed it, the stage says so,
+  and the film adds the run log's own decision ("allow, by policy") and "No person clicked". The v0.1
+  film's lesson. Claude decided.
+- **The shortened gap is said, not hidden.** The board replays the two sessions with its own 3 s limit
+  on gaps; the voice says the real one, "a minute and a half later". Claude decided.
+- **Jack's newer voice setting.** Jack, mid-build: "We have a different setting now. We just pushed 2
+  minutes ago ... in ai builder kit": style 0, stability 0.5, similarity 0.75, with a lead-in that takes
+  the sound a request opens on. The film uses it as pushed. Jack decided.
+- **"Colour" is spelled "color" in the captions.** The sound is the same, and two speech models wrote
+  it that way, so the captions match what the gate's transcript check will hear. Claude decided.

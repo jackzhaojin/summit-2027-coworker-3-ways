@@ -1,0 +1,47 @@
+# Prompt log 2: the v0.2 film
+
+2026-12-05, about 22:40 to midnight, US Eastern. The same session that made the v0.1 film made this one. Jack's words are quoted as he said or typed them; the first ones were relayed by the session that leads the repo.
+
+## 1. The ask
+
+Relayed from Jack, about 22:40 ET, after `v0.2.0` was tagged:
+
+> Ask it to look through all the changes and let's make another video.
+
+> I'm used to make videos really focused on the UI, right? Showing off the UI, telling the story.
+
+> Let's make this one a little longer. I know that the thing says 3.5 minutes, but it's really 2 demos, right? The first demo is really about using Coworker as the MCP server. The second one is about using Coworker's main loop to do more stuff. So let's really focus on that.
+
+He also said the shared film skill had been improved by sessions on another project, so it was pulled and read first (`ai-builder-kit`, then v3.3.1).
+
+Demo 1 became the twin's stage (pattern 2) and demo 2 Coworker's own chat with the call board (pattern 3). The first way, out of the box, is named and set aside in the film ("not in this film").
+
+## 2. Recording, read only
+
+No new call to Coworker or to the MCP server was made. Everything is a replay of what the v0.2.0 session recorded at 21:34 and 21:35 ET:
+
+- The twin's stage, playing back the live run of 21:35, recorded at 3840 x 2160 and stepped beat by beat with the arrow key, so the film's camera can move in on any part without going soft.
+- The call board, replaying the Worker's saved log of the 21:34 chat question, from a second board server on its own port with a saved session folder outside the repo. Its waiting frame is held 6 s at the head of the shot. Holding the replay's event stream instead made the board say "The board server is not reachable", which was not true, so that take was dropped.
+- Coworker's own chat: the v0.2.0 session's captures, with the sidebar collapsed.
+
+## 3. A new voice setting, mid-build
+
+The script had been written and a plan check passed when Jack came back:
+
+> Right, sorry, let's restart this thing. We just pushed at least like the film scripts, or at least the way we're using AI to use the models. We have a different setting now. We just pushed 2 minutes ago.
+
+> in ai builder kit
+
+The push was `project-story-video` v3.3.2: style 0 and stability 0.5 (the setting he chose by ear that evening for the other project's film, because higher style added fillers), and a lead-in ("All right.") said first in every request and cut off, which takes the "ah" a request tends to open on. The film's `voice` block was changed to that and the script was voiced by part: seven requests, then three parts again (two where the lead-in ran into the first line, one for a cleaner take of one line).
+
+## 4. Laying it out, and the model switch
+
+The new voice read about a quarter faster than the plan's estimate, so the film was laid out again at 240 s against the music bed: Coworker's 33.2 s wait under the bed's breakdown and its answer on the drop, Coworker's own chat under the second breakdown and the call board's requests on the second drop.
+
+Halfway through the build Jack switched the session's model: "running low on fable 5.2 usage - please continue on opus 5.5!"
+
+## 5. Not done in this session
+
+- Nobody has heard the film. The places to listen are in the film's README.
+- No upload. Jack has said drafts go up unlisted, and an upload needs his word for the file.
+- No new capture of Coworker's chat: the ones used are 1272 px wide, so text zoomed in on is a little soft. A sharper capture needs Jack signed in.
