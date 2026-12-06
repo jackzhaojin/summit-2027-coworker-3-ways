@@ -41,7 +41,7 @@ The twin asks one question over MCP. This run's policy allowed the call, and the
 
 ## Pattern 3: Coworker calls our server, as it happens
 
-At 9:34 PM a person asked in Coworker's own chat whether Trailhead Check-in Rewards was ready to launch. Coworker loaded our plugin's skill and called our server. Its answer (in review, waiting on the Brand lead, held up by a privacy review) exists only in our made-up data file. Coworker's tool list shows 2 calls to our server; 2 more attempts, marked with an x at 2 ms each, never reached the server.
+At 9:34 PM a Claude session typed a question into Coworker's own chat, through Claude in Chrome in Jack's signed-in browser: was Trailhead Check-in Rewards ready to launch? No person typed it; the session stood in for one, as a marketer would ask. Coworker loaded our plugin's skill and called our server. Its answer (in review, waiting on the Brand lead, held up by a privacy review) exists only in our made-up data file. Coworker's tool list shows 2 calls to our server; 2 more attempts, marked with an x at 2 ms each, never reached the server.
 
 ![Coworker's chat with its tool list open: the skill, list and get calls to the campaign approvals server, and the answer](2026-12-05-the-digital-twin-and-the-call-board/coworker-chat-calls-our-server.jpg)
 
@@ -57,6 +57,6 @@ The call board followed the Worker's log while this happened. It showed Coworker
 | Real Coworker answers recorded on this machine | Read as the data file says, for all 11 campaigns |
 | The call board, in a real browser | Replays, live from a stand-in log, a refused call, masking, hidden controls, and only whole rows in the call list, at two screen sizes |
 | The console pages, in a real browser | Home, story, Coworker, trace and report in both themes and at two sizes: no overlapping, cut-off or too-small text |
-| Live, tonight | Pattern 2: one twin run against Coworker (one conversation). Pattern 3: one question in Coworker's chat. Both read only, and nothing in Adobe changed |
+| Live, tonight | Pattern 2: one twin run against Coworker (one conversation). Pattern 3: one question in Coworker's chat, typed by a Claude session. Both read only, and nothing in Adobe changed |
 
 Not tested: Windows, Safari and Firefox; the stage on a projector.

@@ -42,7 +42,7 @@ Before reporting, the advisor asked for: the live tail stopped and the Chrome ta
 
 ## 7. Live, read only
 
-- **9:34 PM, pattern 3:** one question in Coworker's own chat ("Is the Trailhead Check-in Rewards campaign ready to launch? ... Read only"). Coworker loaded the plugin's skill and called our server; the call board, live on the Worker's log, showed its 5 requests. Coworker's tool list also showed 2 attempts marked failed at 2 ms that never reached our server.
+- **9:34 PM, pattern 3:** one question in Coworker's own chat ("Is the Trailhead Check-in Rewards campaign ready to launch? ... Read only"), typed by this session through Claude in Chrome in Jack's signed-in browser. No person typed it. The first notes said "a person asked"; the film session caught it, and Jack confirmed (2026-12-06, 00:08 ET): "I didn't type anything in coworker chat this evening." Coworker loaded the plugin's skill and called our server; the call board, live on the Worker's log, showed its 5 requests. Coworker's tool list also showed 2 attempts marked failed at 2 ms that never reached our server.
 - **9:35 PM, pattern 2:** the twin's launch-readiness item against live Coworker, the call allowed by the run's policy (so no click stood in for a person). The stage followed it live; Coworker answered in 33.2 s; the reading matched the data file. The same conversation was then opened in Coworker, where it reads like a person's chat.
 
 Captures of Coworker's screens were taken with its sidebar collapsed, so no org name shows; the chats list was not captured because it names sandboxes.

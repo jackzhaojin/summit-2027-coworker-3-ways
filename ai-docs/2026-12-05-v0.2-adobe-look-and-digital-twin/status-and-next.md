@@ -13,7 +13,7 @@ As of 2026-12-05, late evening, US Eastern. Read `initial-intent.md`, `prompt-lo
 | A public recording of a twin run (`fixtures/replays/replay-twin-launch-readiness.jsonl`, mock Coworker answering from the data file) | `npm run check:runs`: 0 errors; the stage tests play it |
 | The call board for pattern 3 rebuilt on the stage frame, with browser tests | 29 checks and 9 browser tests pass |
 | The console (home and run pages) restyled to match, with a layout audit in both themes and on a phone | `test-results.md` |
-| Pattern 3 live: a person's question in Coworker's chat reached our server, seen on the board as it happened | `test-results.md`, "Live"; captures in `docs/2026-12-05-the-digital-twin-and-the-call-board/` |
+| Pattern 3 live: a question in Coworker's chat, typed by this session through Claude in Chrome (not by a person), reached our server, seen on the board as it happened | `test-results.md`, "Live"; captures in `docs/2026-12-05-the-digital-twin-and-the-call-board/` |
 | Pattern 2 live: the twin's run against Coworker, followed on the stage, then the same chat opened in Coworker | same |
 | A write-up for people with five captures | `docs/2026-12-05-the-digital-twin-and-the-call-board.md` |
 
