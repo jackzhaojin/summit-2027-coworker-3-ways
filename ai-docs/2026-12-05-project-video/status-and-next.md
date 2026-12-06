@@ -1,13 +1,14 @@
 # Status and next
 
-As of 2026-12-06 00:05 US Eastern. The v0.2 film first; v0.1 below it as it stood at 21:30.
+As of 2026-12-06 00:20 US Eastern. The v0.2 film first; v0.1 below it as it stood at 21:30.
 
 ## The v0.2 film
 
-**Done and verified.** "3 Ways to Use Coworker", v0.2 of 2026-12-05 (take 2 of the day), 238 s (3:58), in
+**Done and verified.** "3 Ways to Use Coworker", v0.2, take 1 of 2026-12-06, 238 s (3:58), in
 Jack's cloned voice: two demos on the v0.2.0 screens. Demo 1 is the twin's stage playing back the live run of
 21:35 ET, with a camera that moves in on what each line is about. Demo 2 is Coworker's own chat (captures)
-and the call board replaying our server's log of 21:34 ET. It names no person and says it is an early draft
+and the call board replaying our server's log of 21:34 ET; it says on screen that an AI session typed that
+chat question, standing in for Jack. It names no person and says it is an early draft
 on its intro and end card. On Jack's machine and his drive (`release/`, `README-v0.2.md`, `reports-v0.2/`,
 `source-v0.2/`, `recordings-v0.2/`), not in git, not published. Evidence:
 
@@ -21,6 +22,12 @@ on its intro and end card. On Jack's machine and his drive (`release/`, `README-
   local speech models (one line was reworded and voiced again when one model heard "ticks" as "takes").
 - No new call to Coworker or to the MCP server was made for it.
 - The v0.1 film's files hash the same as before.
+- December 5's take 2 (sent to Jack at 00:05) is the same film without the note on who typed the chat
+  question; it is kept beside the release and is not the film.
+
+**Answered by Jack.** Who typed the 21:34 question in Coworker's chat: "I didn't type anything in coworker
+chat this evening." So an AI session typed it. The film says so; the lead session was told that its v0.2.0
+write-up and notes say "a person asked".
 
 **Done, not verified.** How it sounds (the new voice setting over a whole film for the first time); the
 film on a phone, with the sound off, on a projector. The film's README lists the seconds to listen at.
@@ -34,8 +41,6 @@ film on a phone, with the sound off, on a projector. The film's README lists the
 - A sharper capture of Coworker's chat would read better when zoomed (the ones used are 1272 px wide). It
   needs him signed in.
 - His handle is in the board's hostname and the GitHub address, as in v0.1.
-- Who typed the 21:34 question in Coworker's chat. The v0.2.0 notes say "a person asked" and not who.
-  The film does not say; if an AI session typed it for Jack, the film should say so, as v0.1 does.
 - Pauses: the median gap between lines is 2.3 s, about twice the other film voiced this way, because
   the picture holds on the screens. The likeliest thing he will want changed.
 

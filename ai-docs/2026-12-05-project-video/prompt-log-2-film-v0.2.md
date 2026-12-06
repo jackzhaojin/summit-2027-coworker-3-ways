@@ -1,6 +1,6 @@
 # Prompt log 2: the v0.2 film
 
-2026-12-05, about 22:40 to midnight, US Eastern. The same session that made the v0.1 film made this one. Jack's words are quoted as he said or typed them; the first ones were relayed by the session that leads the repo.
+2026-12-05, about 22:40, to 2026-12-06, about 00:20, US Eastern. The same session that made the v0.1 film made this one. Jack's words are quoted as he said or typed them; the first ones were relayed by the session that leads the repo.
 
 ## 1. The ask
 
@@ -40,7 +40,18 @@ The new voice read about a quarter faster than the plan's estimate, so the film 
 
 Halfway through the build Jack switched the session's model: "running low on fable 5.2 usage - please continue on opus 5.5!"
 
-## 5. Not done in this session
+## 5. Who typed the chat question
+
+The film went to Jack at 00:05 ET (December 5's take 2) with one question: who typed the 21:34 question in
+Coworker's chat? The v0.2.0 notes said "a person asked" and not who. Jack:
+
+> I didn't type anything in coworker chat this evening.
+
+So an AI session typed it for him. The film now says so on screen ("Typed by an AI session, standing in for
+me", and "The chat question: typed by an AI session" on the card of what was real), rendered as take 1 of
+December 6. The lead session was told, because its write-up says a person asked.
+
+## 6. Not done in this session
 
 - Nobody has heard the film. The places to listen are in the film's README.
 - No upload. Jack has said drafts go up unlisted, and an upload needs his word for the file.

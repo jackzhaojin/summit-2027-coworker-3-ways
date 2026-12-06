@@ -145,3 +145,7 @@ Each decision, why, and who made it. Dates are 2026-12-05, US Eastern.
   the sound a request opens on. The film uses it as pushed. Jack decided.
 - **"Colour" is spelled "color" in the captions.** The sound is the same, and two speech models wrote
   it that way, so the captions match what the gate's transcript check will hear. Claude decided.
+- **The film says an AI session typed the chat question.** Jack, 2026-12-06: "I didn't type anything in
+  coworker chat this evening." So the 21:34 question in Coworker's chat was typed by an AI session, and the
+  film says "Typed by an AI session, standing in for me" where the question appears and on the card of
+  what was real, as v0.1 says for its stand-in. Jack's fact; Claude's wording.
