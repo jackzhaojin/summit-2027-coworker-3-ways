@@ -36,7 +36,11 @@ Every screen got a layout audit in the browser (`e2e/layout.ts`): no text overla
 - 36 kinds of console text under the floor, from nested relative sizes, and a share-bar label cut in a narrow segment;
 - on a phone, the console's new bar overflowed by 98 px.
 
-## 6. Live, read only
+## 6. The advisor's review, and a last round
+
+Before reporting, the advisor asked for: the live tail stopped and the Chrome tab tidied; the Coworker captures, the `CLAUDE.md` rewording and the dropped mockup details told to Jack up front; the live browser test on the restyled console; every recording stepped beat by beat; `npm run dev` exercised; the write-up checked on GitHub; the playbook moving only for runs about a campaign; and a check of the reading against Coworker's own count. All were done; `npm run dev` turned out never to have started the dashboard (a v0.1 proxy rule), now fixed.
+
+## 7. Live, read only
 
 - **9:34 PM, pattern 3:** one question in Coworker's own chat ("Is the Trailhead Check-in Rewards campaign ready to launch? ... Read only"). Coworker loaded the plugin's skill and called our server; the call board, live on the Worker's log, showed its 5 requests. Coworker's tool list also showed 2 attempts marked failed at 2 ms that never reached our server.
 - **9:35 PM, pattern 2:** the twin's launch-readiness item against live Coworker, the call allowed by the run's policy (so no click stood in for a person). The stage followed it live; Coworker answered in 33.2 s; the reading matched the data file. The same conversation was then opened in Coworker, where it reads like a person's chat.
