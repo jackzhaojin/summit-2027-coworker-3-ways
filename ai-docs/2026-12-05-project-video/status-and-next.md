@@ -26,8 +26,9 @@ on its intro and end card. On Jack's machine and his drive (`release/`, `README-
   question; it is kept beside the release and is not the film.
 
 **Answered by Jack.** Who typed the 21:34 question in Coworker's chat: "I didn't type anything in coworker
-chat this evening." So an AI session typed it. The film says so; the lead session was told that its v0.2.0
-write-up and notes say "a person asked".
+chat this evening." The lead session's transcript confirms it: that session typed the question through
+Claude in Chrome, in Jack's signed-in Chrome, at 21:34:17 ET. The film says so, and the lead corrected its
+v0.2.0 write-up and notes on main (9bf6f15); the v0.2.0 tag keeps the old wording.
 
 **Done, not verified.** How it sounds (the new voice setting over a whole film for the first time); the
 film on a phone, with the sound off, on a projector. The film's README lists the seconds to listen at.
