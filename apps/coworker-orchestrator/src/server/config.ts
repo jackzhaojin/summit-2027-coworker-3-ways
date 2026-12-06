@@ -9,6 +9,8 @@
  *                        e.g. the POC's, so a token pasted once serves both
  *   ORCH_ADOBE_AUTH_DIR  Adobe OAuth cache (default: <app>/.adobe-auth), e.g. the POC's cache
  *   ORCH_RUNS_DIR        run logs (default: <app>/.runs)
+ *   ORCH_CAMPAIGNS_FILE  the campaign data the twin's stage and the mock read
+ *                        (default: the campaign approvals MCP server's data file)
  */
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";

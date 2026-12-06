@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { auditLayout } from "./layout.js";
@@ -267,6 +267,75 @@ test("every real Coworker answer recorded on this machine reads as the data file
     const read = Object.fromEntries(await page.locator(".tw-camp").evaluateAll((els) => els.map((e) => [e.getAttribute("data-id"), e.getAttribute("data-status")])));
     expect(read, runId).toEqual(EXPECTED);
   }
+});
+
+test("every recorded run, stepped beat by beat: each stop has no page error and no layout fault", async ({ page }) => {
+  const runs = (await (await page.request.get("/api/runs")).json()) as Array<{ runId: string; fixture?: boolean }>;
+  const fixtures = runs.filter((r) => r.fixture).map((r) => r.runId);
+  expect(fixtures.length).toBeGreaterThan(3);
+  let stops = 0;
+  const seen = new Set<string>();
+  for (const runId of fixtures) {
+    await openStage(page, runId, "beat=signal");
+    const total = Number(await page.locator(".st-viewport").getAttribute("data-total"));
+    for (let i = 0; i < 40; i++) {
+      const findings = await auditLayout(page, { root: ".st-canvas", floor: 16, capsFloor: 14, ignore: [".st-controls"] });
+      const say = (await page.getByTestId("say").textContent()) ?? "";
+      expect(findings, `${runId}: "${say}"`).toEqual([]);
+      const label = page.locator(".tw-answer .st-label span").first();
+      if (await label.count()) seen.add((await label.textContent()) ?? "");
+      stops++;
+      if (Number(await page.locator(".st-viewport").getAttribute("data-shown")) >= total) break;
+      await page.keyboard.press("ArrowRight");
+      await page.waitForTimeout(150);
+    }
+    expect(Number(await page.locator(".st-viewport").getAttribute("data-shown")), `${runId} reached its end`).toBe(total);
+  }
+  expect(stops).toBeGreaterThan(fixtures.length * 4);
+  // The recordings include a Coworker question for a person: its card was drawn and audited.
+  expect([...seen]).toContain("Coworker asks a person");
+});
+
+test("the reading is checked against Coworker's own count: a mismatch colours nothing", async ({ page }) => {
+  mkdirSync(RUNS_DIR, { recursive: true });
+  const runId = `run-e2e-count-${Date.now()}`;
+  const t0 = Date.now() - 60_000;
+  const ready = DATA.campaigns.filter((c) => truth(c) === "ready");
+  const rest = DATA.campaigns.filter((c) => truth(c) !== "ready");
+  const words: Record<string, string> = { live: "Live", draft: "Draft", review: "In review", changes: "Changes requested", blocked: "Approved, not ready" };
+  // Coworker's heading claims one more ready campaign than its rows show.
+  const answer =
+    `# Approved and ready to launch (${ready.length + 1})\n\n| Campaign | ID |\n|---|---|\n` +
+    ready.map((c) => `| ${c.name} | ${c.id} |`).join("\n") +
+    `\n\n# Everything else\n\n| Campaign | ID | Status |\n|---|---|---|\n` +
+    rest.map((c) => `| ${c.name} | ${c.id} | ${words[truth(c)]} |`).join("\n");
+  const ev = (i: number, body: Record<string, unknown>) => JSON.stringify({ ...body, v: 1, runId, seq: i, ts: new Date(t0 + i * 1000).toISOString() });
+  writeFileSync(
+    join(RUNS_DIR, `${runId}.jsonl`),
+    [
+      ev(0, { type: "run.started", request: { goal: "Count check", trigger: { kind: "manual" }, coworker: "mock", coworkerActions: "allow" }, app: { name: "t", version: "0" }, environment: {} }),
+      ev(1, { type: "tool.call", callId: "c1", fq: "mcp__coworker__ask_aep_agent", server: "coworker", tool: "ask_aep_agent", category: "coworker", input: { message: "Which campaigns are ready?" } }),
+      ev(2, { type: "permission.decision", callId: "c1", tool: "ask_aep_agent", decision: "allow", by: "policy" }),
+      ev(3, { type: "coworker.turn", callId: "c1", message: "Which campaigns are ready?", continuing: false, turn: { status: "completed", response: answer }, notes: [], answer, mock: true }),
+      ev(4, { type: "run.finished", status: "completed", ok: true, durationMs: 4000 }),
+    ].join("\n") + "\n",
+  );
+  await expect.poll(async () => (await page.request.get(`/api/runs/${runId}`)).status(), { timeout: 15_000 }).toBe(200);
+  await openStage(page, runId, "beat=done");
+  const statuses = await page.locator(".tw-camp").evaluateAll((els) => els.map((e) => e.getAttribute("data-status")));
+  expect(statuses).toEqual(statuses.map(() => ""));
+  await expect(page.getByTestId("answer").locator("h3")).toHaveText(`Approved and ready to launch (${ready.length + 1})`);
+});
+
+test("a run that names no campaign leaves the playbook still", async ({ page }) => {
+  const runs = (await (await page.request.get("/api/runs")).json()) as Array<{ runId: string; fixture?: boolean; trigger: { ref?: string } }>;
+  const ids = new Set(DATA.campaigns.map((c) => c.id));
+  const other = runs.find((r) => r.fixture && !(r.trigger.ref && ids.has(r.trigger.ref)));
+  expect(other, "a recorded run that is not about a campaign").toBeTruthy();
+  await openStage(page, other!.runId, "beat=done");
+  await expect(page.locator(".tw-pbname").first()).not.toContainText("·");
+  await expect(page.locator('.tw-step[data-step="gate"]')).toHaveClass(/\btodo\b/);
+  await expect(page.locator(".tw-playbook.active")).toHaveCount(0);
 });
 
 test("masking holds on the stage: the mask gate runs before any run data shows", async ({ page }) => {

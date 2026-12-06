@@ -104,6 +104,17 @@ export function readStatuses(text: string, campaigns: Array<{ id: string; name?:
   return out;
 }
 
+/** The ready count Coworker's own heading gives ("# Approved and ready to launch (2)"), if any. */
+export function readyCountClaimed(text: string): number | undefined {
+  for (const line of plain(text).split(/\r?\n/)) {
+    const h = /^\s*(#{1,6}\s+|\*\*)(.*)$/.exec(line)?.[2];
+    if (!h || !/ready/i.test(h) || /not ready|everything else|waiting|others?\b/i.test(h)) continue;
+    const n = /\((\d+)\)/.exec(h)?.[1];
+    if (n !== undefined) return Number(n);
+  }
+  return undefined;
+}
+
 /** People named in a text, by their full name. */
 export function namedPeople(text: string, people: TwinPerson[]): string[] {
   const t = plain(text);
@@ -227,8 +238,13 @@ export function stageModel(view: RunView, twin: TwinMemory | undefined): StageMo
   const last = calls[calls.length - 1];
   const answered = calls.filter((c) => c.answer !== undefined && !c.suspended);
   const ids = twin?.calendar.map((c) => c.id) ?? [];
-  const statuses: Record<string, ReadStatus> = {};
+  let statuses: Record<string, ReadStatus> = {};
   for (const c of calls) if (c.answer) Object.assign(statuses, readStatuses(c.answer, twin?.calendar ?? []));
+  // A check on the reading: when Coworker's own heading gives a ready count ("Approved and ready
+  // to launch (2)"), the campaigns read as ready must number the same, or nothing is coloured.
+  const claimed = answered.length ? readyCountClaimed(answered[answered.length - 1]!.answer!) : undefined;
+  const readCount = Object.values(statuses).filter((s) => s === "ready").length;
+  if (claimed !== undefined && claimed !== readCount) statuses = {};
   const allRead = ids.length > 0 && ids.every((id) => statuses[id]);
   const readyIds = (twin?.calendar ?? []).filter((c) => statuses[c.id] === "ready").map((c) => c.id);
   const answerText = calls.map((c) => c.answer ?? "").join("\n");

@@ -383,7 +383,10 @@ function Firm({ twin, model, runId, runs, startedTs }: { twin: TwinMemory; model
   const pb = twin.playbooks[0];
   const gate = pb?.needsApprovalStatus ?? -1;
   const focusStatus = focusId ? model.statuses[focusId] : undefined;
-  const gateState: "todo" | "on" | "done" | "blocked" | "unknown" = !model.last
+  // The playbook runs only for a work item that names its campaign (a signal); for any other run
+  // it is drawn as the twin's knowledge and nothing on it moves.
+  const signalled = !!model.focus?.signal;
+  const gateState: "todo" | "on" | "done" | "blocked" | "unknown" = !model.last || !signalled
     ? "todo"
     : !answered
       ? "on"
@@ -423,7 +426,7 @@ function Firm({ twin, model, runId, runs, startedTs }: { twin: TwinMemory; model
         {people.map((p) => (
           <path key={p.name} className={`tw-link${lit.has(p.name) ? " hot" : ""}`} d={`M${CORE.x - CORE.r},${CORE.y} C${CORE.x - 160},${CORE.y} ${460},${p.y - 6} 372,${p.y - 6}`} />
         ))}
-        {pb && <path className={`tw-link${model.last ? " hot" : ""}`} d={`M${CORE.x},${CORE.y + CORE.r} C${CORE.x},${560} 500,${540} 500,${592}`} />}
+        {pb && <path className={`tw-link${model.last && signalled ? " hot" : ""}`} d={`M${CORE.x},${CORE.y + CORE.r} C${CORE.x},${560} 500,${540} 500,${592}`} />}
         {pb && <circle cx={500} cy={596} r={3} className="tw-node-dot" />}
 
         {/* the calendar */}
@@ -507,10 +510,10 @@ function Firm({ twin, model, runId, runs, startedTs }: { twin: TwinMemory; model
           const x0 = 520;
           const dx = 162;
           return (
-            <g key={p.id} className={`tw-playbook${pi === 0 && model.last ? " active" : ""}`}>
+            <g key={p.id} className={`tw-playbook${pi === 0 && model.last && signalled ? " active" : ""}`}>
               <text x={x0 - 6} y={y - 36} className="tw-pbname">
                 {p.name}
-                {pi === 0 && focusId ? ` · ${focusId}` : ""}
+                {pi === 0 && signalled && focusId ? ` · ${focusId}` : ""}
               </text>
               {p.steps.slice(0, 5).map((s, i) => {
                 const st = pi === 0 && i === gate ? gateState : pi === 0 && i === gate + 1 && gateState === "done" ? "next" : "todo";
