@@ -18,15 +18,20 @@ Jack builds the external MCP servers, mocks and AI pieces. Demos will likely be 
 
 One campaign runs end to end. A Claude Agent SDK app drives each step and tells the story as it goes: what the agent is trying to do at that moment, and how it is using Coworker to do it. Later pieces add a skills library, plugins with MCP connections (so Coworker can call out), and a plugin marketplace, all from this repo.
 
-## Status: v0.1 (2026-12-05)
+## Status: v0.1.1 (2026-12-05)
 
-**v0.1:** two of the three patterns work live in a trial org. Pattern 2 (inbound): an outside agent calls Coworker. Pattern 3 (outbound): Coworker calls an MCP server we built. Pattern 1 (out of the box) needs nothing built: it is Coworker as Adobe ships it, set up by configuration. Its setup write-up is still to come. Versions are git tags.
+**v0.1:** two of the three patterns work live in a trial org. Pattern 2 (inbound): an outside agent calls Coworker. Pattern 3 (outbound): Coworker calls an MCP server we built. Pattern 1 (out of the box) needs nothing built: it is Coworker as Adobe ships it, set up by configuration. Its setup write-up is still to come.
+
+**v0.1.1:** adds a call board that shows Coworker's requests reaching our MCP server as they arrive, and the working notes for a first draft of a project film. The film itself is not in git and is not published.
+
+Versions are git tags.
 
 | Piece | State |
 |---|---|
 | [CX Coworker / AEM MCP from the Claude Agent SDK](references/poc/claude/cx-coworker-agent-sdk-poc/) | **Working POC.** The Agent SDK runs on a Claude subscription token, signs in to Adobe's AEM and Coworker MCP servers with its own OAuth client, lists their tools, makes read-only calls, and got an answer from Coworker's `ask_aep_agent`. First proof for pattern 2. |
 | [Story app: coworker-orchestrator](apps/coworker-orchestrator/) | **Working.** A Claude Agent SDK agent owns a work item and uses Coworker as its coworker. A live dashboard shows who holds the work, what the agent is doing, what Coworker returns, what it learned, and a full trace, with replay and presenter mode. Runs end to end against a mock Coworker, and live: Coworker's questions and plans reach a person, and one approved change was attempted in AEM Assets (AEM rejected the call, so nothing changed). |
 | [Campaign approvals MCP server](mcp-servers/campaign-approvals/) and its [plugin](plugins/campaign-approvals/) | **Working, live with Coworker.** A remote MCP server on Cloudflare Workers (official TypeScript SDK v2) serves made-up campaign approval status. This repo is a plugin marketplace: Coworker installs the plugin from GitHub, gets its skill and its MCP server, and fetches the status itself. First proof for pattern 3. |
+| [Call board: approvals-board](apps/approvals-board/) | **Working.** A local page that shows each MCP request reaching the campaign approvals server as it arrives: who sent it, what it asked for, and the campaign data behind the answer. Live from the Worker's log, or a replay of a saved session. |
 | More MCP servers, skills and plugins | Planned. Each has a home below with a README. |
 
 See it without running anything:
