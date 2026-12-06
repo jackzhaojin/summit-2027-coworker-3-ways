@@ -179,6 +179,37 @@ test("live from the tail: LIVE, calls arrive, a Coworker call lights Coworker, a
   expectLocalOnly(seen, b);
 });
 
+test("the call list shows only whole rows, even when long arguments wrap and a font lands late", async ({ page }) => {
+  const temp = tempDir();
+  const longest = campaigns.reduce((a, c) => (c.name.length > a.name.length ? c : a));
+  // Seen live on 2026-12-05: Coworker searched by a campaign's full name and asked for its id.
+  const calls: LogLine[] = [];
+  for (let i = 0; i < 4; i++) {
+    calls.push(line(COWORKER_UA, "initialize"));
+    calls.push(toolCall(COWORKER_UA, "get_campaign_approval", { campaign: longest.id }));
+    // last, so the newest row (on top) carries the long argument
+    calls.push(toolCall(COWORKER_UA, "list_campaign_approvals", { search: `${longest.name} ${longest.name}` }));
+  }
+  const b = await board({ temp, env: { BOARD_TAIL_CMD: fakeTail(temp, calls.map((l) => ({ waitMs: 60, text: tailEvent(l) }))) } });
+  // Open the page only after every call has arrived (as a person joining a running board does):
+  // the list is then filled from the snapshot before the mono font has loaded, and the font,
+  // arriving later, makes the rows taller.
+  await expect.poll(async () => (await (await page.request.get(`${b.url}/api/calls`)).json()).calls.length, { timeout: 15_000 }).toBe(calls.length);
+  await page.goto(b.url);
+  await expect(page.locator("#n-total")).toHaveText(String(calls.length));
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(600);
+  const fit = await page.evaluate(() => {
+    const wrap = document.querySelector(".feed-wrap")!.getBoundingClientRect();
+    return [...document.querySelectorAll("#feed > *")].map((c) => Math.round(c.getBoundingClientRect().bottom - wrap.bottom));
+  });
+  expect(fit.length).toBeGreaterThan(0);
+  for (const over of fit) expect(over, "a row runs past the bottom of the list").toBeLessThanOrEqual(1);
+  // A long argument wraps inside its row and is shown whole (the layout check below fails on any cut).
+  await expect(page.locator(".call .arg").filter({ hasText: "search:" }).first()).toBeVisible();
+  await expectLayoutClean(page, "long arguments");
+});
+
 test("a refused call and filters the board cannot repeat light no rows, and say so", async ({ page }) => {
   const lines = [toolCall(CURL_UA, "list_campaign_approvals", {}, { http: "POST 403" }), toolCall(CURL_UA, "list_campaign_approvals", { owner: "someone" })];
   const b = await replayBoard("refused.jsonl", sessionText(lines), 16);

@@ -606,6 +606,10 @@ function methodText(method) {
 function trimFeed() {
   while (ui.feed.children.length > 1 && ui.feedWrap.scrollHeight > ui.feedWrap.clientHeight + 1) ui.feed.lastElementChild?.remove();
 }
+// A row can grow after it is placed (a font arriving, the notice above it going away), so trim
+// whenever the list or its box changes size, not only when a call arrives.
+new ResizeObserver(() => trimFeed()).observe(ui.feedWrap);
+new ResizeObserver(() => trimFeed()).observe(ui.feed);
 
 /** @param {HTMLElement} b @param {number} n */
 function setCounter(b, n) {
