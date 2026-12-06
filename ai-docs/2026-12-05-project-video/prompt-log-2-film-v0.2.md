@@ -1,6 +1,6 @@
 # Prompt log 2: the v0.2 film
 
-2026-12-05, about 22:40, to 2026-12-06, about 00:20, US Eastern. The same session that made the v0.1 film made this one. Jack's words are quoted as he said or typed them; the first ones were relayed by the session that leads the repo.
+2026-12-05, about 22:40, to 2026-12-06, about 00:35, US Eastern. The same session that made the v0.1 film made this one. Jack's words are quoted as he said or typed them; the first ones were relayed by the session that leads the repo.
 
 ## 1. The ask
 
@@ -51,8 +51,16 @@ So an AI session typed it for him. The film now says so on screen ("Typed by an 
 me", and "The chat question: typed by an AI session" on the card of what was real), rendered as take 1 of
 December 6. The lead session was told, because its write-up says a person asked.
 
-## 6. Not done in this session
+## 6. The upload
+
+After the corrected take, Jack:
+
+> Right, this is YouTube worthy. ... We have a YouTube capability that lets us use a local YouTube token to do this upload. Give that a try. ... With some SEO stuff, of course, dating is important since we're still in beta. 0.2 is a big one. So yeah, let's get this done.
+
+He named no visibility; for these drafts he had said "The YouTube video will be unlisted", so it went up unlisted, through his own upload tool in another private repo (an upload file, a dry run, then the upload), without notifying subscribers. The title carries the version and the date ("v0.2 beta 2026-12-06"); the description has ten chapters, says what was real and what was not, who clicked and who typed, and names no presenter. YouTube reported it unlisted with its thumbnail set. The link is kept out of this public repo because the video is unlisted.
+
+## 7. Not done in this session
 
 - Nobody has heard the film. The places to listen are in the film's README.
-- No upload. Jack has said drafts go up unlisted, and an upload needs his word for the file.
+- Nobody has made the video public; that is Jack's call in YouTube Studio.
 - No new capture of Coworker's chat: the ones used are 1272 px wide, so text zoomed in on is a little soft. A sharper capture needs Jack signed in.

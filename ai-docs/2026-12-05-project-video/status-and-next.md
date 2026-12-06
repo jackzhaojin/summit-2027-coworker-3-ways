@@ -1,6 +1,6 @@
 # Status and next
 
-As of 2026-12-06 00:20 US Eastern. The v0.2 film first; v0.1 below it as it stood at 21:30.
+As of 2026-12-06 00:35 US Eastern. The v0.2 film first; v0.1 below it as it stood at 21:30.
 
 ## The v0.2 film
 
@@ -10,7 +10,10 @@ Jack's cloned voice: two demos on the v0.2.0 screens. Demo 1 is the twin's stage
 and the call board replaying our server's log of 21:34 ET; it says on screen that an AI session typed that
 chat question, standing in for Jack. It names no person and says it is an early draft
 on its intro and end card. On Jack's machine and his drive (`release/`, `README-v0.2.md`, `reports-v0.2/`,
-`source-v0.2/`, `recordings-v0.2/`), not in git, not published. Evidence:
+`source-v0.2/`, `recordings-v0.2/`), not in git. **Uploaded to Jack's YouTube, unlisted, on 2026-12-06 at
+about 00:30 ET**, on his word, without notifying subscribers; YouTube reports it unlisted, with its title,
+chapters, tags and thumbnail. The link is in the film's README on his drive and in his private upload
+record, not here, because the video is unlisted. Evidence:
 
 - `hyperframes check`: no error and no warning in lint, runtime, layout, contrast, craft or audio.
 - The skill's gate: all 33 checks pass on the delivered file (frames, captions against the script and a
@@ -36,7 +39,8 @@ film on a phone, with the sound off, on a projector. The film's README lists the
 **Waiting on Jack.**
 
 - Listen, and say what to change.
-- The upload: unlisted when he says so; title, description, chapters and tags are in the film's README.
+- Whether to make the video public, and whether to add his usual employer line to its description (left
+  out because the film names no presenter).
 - Coworker's light chat against the dark screens: the film cuts between them five times (one brightness
   swing a second at most). Still the open question from v0.2.0.
 - A sharper capture of Coworker's chat would read better when zoomed (the ones used are 1272 px wide). It
