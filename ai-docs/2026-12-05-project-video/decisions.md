@@ -45,3 +45,53 @@ Each decision, why, and who made it. Dates are 2026-12-05, US Eastern.
 - **`CLAUDE.md`'s "Start here" line was left alone.** It points at the product work, another session
   was working in this checkout, and this session's brief was to touch only its own files. Claude
   decided.
+
+## The film
+
+- **Three and a half minutes, four parts with a progress bar.** Jack: "this film should still follow
+  project of why it's a thing, what's important, etc. since this is like 3 projects in one feel free
+  to go up to 5 minutes, but yeah film editing is still much wanted". 214 s was where the story and
+  the music's phrases met; five minutes would have meant padding. Claude decided.
+- **"The other one" is pattern 3, and its new UI is a call board.** Pattern 2 already had a
+  dashboard; pattern 3 had only log lines. Claude's reading of Jack's words ("for the other one,
+  build a nice dashboard, a UI that's showing off ... the agentic process"). Not confirmed by Jack.
+- **Way one gets one clause and no demo.** Nothing was built for it, and the film says "nothing to
+  build". Claude decided.
+- **The first demo is a replay, and the film says so** in the voice ("This is a replay of that real
+  run") and on screen ("REPLAY of a live run, 4x"). The run was the morning's approval run, the one
+  where a person approved Coworker's plan and AEM refused the call. Claude decided.
+- **The refused call is in the film on purpose.** It is the most honest thing the project has: a
+  person said yes, AEM said no, nothing was created, the agent stopped. Claude decided.
+- **One live Coworker conversation for the second demo, read only.** Jack asked for recordings that
+  "demonstrate the capabilities of what we built last night and today". The call was put behind a
+  person's click, its text was read before the click, and no plan or change would have been
+  approved. Claude decided to make one and no more.
+- **Coworker's own screen is not in the film.** It needs Jack signed in to a browser that can be
+  recorded. Asked in the open; no answer yet, so the film shows Coworker through the story app and
+  through our server's log.
+- **The close says "Adobe Summit 2027, Skill Exchange"**, the wording the README already has. Asked
+  in the open; no answer yet.
+- **Numbers on screen are the ones in the status files**, each with its source in the film's
+  config, and "more than forty" instead of a count that the next run would make stale.
+- **The conformance claim is narrowed on screen**: the 3 scenarios that apply pass, and the other 27
+  of the suite's 30 are named as not claimed. Claude decided.
+
+## The voice, in a whole film
+
+- **Each line uses the take with the least sound the script did not ask for.** Three takes were
+  made; see `film-results.md`. Jack chose the settings; mixing takes line by line is Claude's
+  decision and has not been heard by him.
+- **The settings Jack chose were not changed.** The skill's own suggestion for uneven lines was to
+  raise stability. That would have changed the sound he picked by ear, so the takes were made
+  another way instead. Claude decided.
+
+## Where the film's files live
+
+- **The film folder is local and out of git** (recordings, clips, renders). The masters go to
+  Jack's own drive.
+- **The film's text files (its config, the script, the tools that made the recordings and the
+  scenes) are not in git yet.** The shared skill suggests a small project skill for them; this
+  session was not permitted to create one under `.claude/`, and where they should live is Jack's
+  call.
+- **The call board is a real app in `apps/approvals-board/`**, tested and committed, because the
+  talk can use it on stage, not only the film.

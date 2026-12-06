@@ -1,31 +1,53 @@
 # Status and next
 
-As of 2026-12-05 18:30 US Eastern.
+As of 2026-12-05 19:50 US Eastern.
 
 ## Done and verified
 
-- **The voice is chosen.** Jack's instant clone, the plain script, `eleven_multilingual_v2` with
-  stability 0.35, similarity 0.9, style 0.2, speaker boost and speed 1.12. Evidence: six clips, his
-  words on each round, and the measurements in `voice-test-results.md`.
-- **The shared skill has the pattern.** `project-story-video` in Jack's public skills repo gained
-  `references/voice.md` and a voice id from `ELEVENLABS_VOICE_ID`. Evidence: its checks passed, the
-  dry runs on its example film print the same lines as before, and three live calls proved the
-  environment id, a settings candidate and that an id in `film.json` wins.
-- **The research is written** with sources: `elevenlabs-voice-research.md`.
+- **The film exists: "3 Ways to Use Coworker", 214 s (3:34), in Jack's cloned voice.** It is on
+  Jack's machine and his own drive, not in git and not published. Evidence: the skill's test gate
+  passes all its checks on the delivered file (frames, captions against the script and a
+  transcript, every on-screen number against its source, type sizes, loudness, the voice over the
+  music, the music's joins, cuts on the beat, the progress bar against the clock), and
+  `hyperframes check` has no error or warning. Numbers in `film-results.md`.
+- **A call board for pattern 3**, `apps/approvals-board/`: a local page that shows each MCP request
+  reaching our server as it arrives, live from the Worker's log or as a replay. Evidence: its
+  typecheck and 27 integration checks pass, two live requests appeared within a second, and it
+  replays a real Coworker call. Committed.
+- **Both patterns in one live run.** At 18:40 ET the story app asked Coworker one read-only
+  question, and Coworker fetched the answer from our MCP server. Evidence: the run's log, and four
+  requests from `CXCoworker/1.0` in our server's log at 18:41:10 ET. Nothing in Adobe changed.
+- **The voice is chosen**, the shared skill has the pattern, and the research is written (see the
+  earlier notes in this folder).
+- **The shared skill learned from this film**: its voice page now says what a part voiced in one
+  request gives, and how the sound a clone adds between words was measured.
 
 ## Done, not verified
 
-- How the chosen settings sound over a whole film, line by line. Only Jack's ear can say.
-- The laptop's installed copy of the skill is older than the repo's until skills are updated; the
-  film is built with the scripts from the skills repo checkout.
+- **How the film sounds.** Nobody has heard it. The lines come from three takes, picked by
+  measurement; whether they sound like one reading is for Jack's ear. The film's README lists the
+  seconds to listen at.
+- **The film on a phone, and with the sound off.**
+- **The call board with a Coworker call arriving while it runs live.** The film shows a replay of
+  the captured log, and the board's badge says so.
 
 ## Waiting on a person
 
-- Jack: nothing blocks. A recording of Coworker's own screen would need his sign-in.
+- **Jack: listen to the film.** Six places are named in its README.
+- **Jack: may the close say "Adobe Summit 2027, Skill Exchange"?** It uses the README's wording.
+- **Jack: does he want Coworker's own screen in the film?** It needs him signed in to a browser
+  that can be recorded. Today the film shows Coworker through the two dashboards.
+- **Jack: where should the film's text files live in git?** Its config, script and tools are only
+  in the local film folder. The shared skill suggests a small project skill; this session was not
+  permitted to create one under `.claude/`.
+- **Jack: an upload.** Not made. It needs his own words and who can see it.
+- **The repo's index pages** were left alone, as this session's brief asked: `apps/README.md` has no
+  row for the call board yet, and `CLAUDE.md`'s "Start here" does not point at this folder.
 
 ## Next
 
-1. Plan the film with the skill: script in the order why, what, demo, how, checked with `plan.py`.
-2. A dashboard view that shows the agentic process, recorded with Playwright from real runs.
-3. Voice in Jack's clone, a music bed, scenes, render, the test gate and the deeper pass.
-4. Hand over with the seconds Jack should listen at. No upload without his words.
+1. Jack listens; any line he wants said another way is one new clip and one more render.
+2. If he signs in, a take of Coworker's own screen answering from our data, for the second demo.
+3. A shorter cut (90 s) for social posts, from the same clips and scenes.
+4. Put voicing by part, the stitched take and the between-words measure into the shared skill's
+   scripts, so the next film does not need tools of its own.
