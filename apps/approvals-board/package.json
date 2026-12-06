@@ -1,0 +1,21 @@
+{
+  "name": "approvals-board",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local board that shows each MCP request reaching the campaign approvals server as it arrives: who sent it, what it asked for, and the campaign data the answer comes from. Live from the Worker's log, or a replay of a saved session.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --import tsx src/main.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p public/tsconfig.json",
+    "test": "node --import tsx test/integration.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

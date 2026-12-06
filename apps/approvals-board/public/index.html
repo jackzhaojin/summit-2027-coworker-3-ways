@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Campaign approvals MCP server - board</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="masked">
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <h1>Campaign approvals MCP server</h1>
+        <div class="host" id="host">campaign-mcp.jackzhaojin.com</div>
+      </div>
+      <div class="mode">
+        <span class="badge idle" id="badge"><i class="dot"></i><span id="badge-text">LIVE</span></span>
+        <span class="mode-note" id="mode-note">connecting</span>
+      </div>
+      <div class="counters">
+        <div class="counter"><b id="n-total">0</b><span>calls this session</span></div>
+        <div class="counter coworker"><b id="n-coworker">0</b><span>from Coworker</span></div>
+        <div class="counter"><b id="n-tools">0</b><span>tool calls</span></div>
+      </div>
+    </header>
+
+    <section class="panel path" id="path" data-lead="coworker" data-by="coworker" aria-label="The path a request takes">
+      <div class="path-row">
+        <div class="lead-layer lead-coworker">
+          <div class="node" data-node="person"><b>Person asks</b><span>not visible here</span></div>
+          <div class="link" data-link="person"></div>
+          <div class="node" data-node="coworker"><b>Coworker</b><span id="coworker-sub">Adobe CX Enterprise</span></div>
+          <div class="link" data-link="coworker"></div>
+          <div class="node" data-node="plugin"><b>Plugin: skill + MCP</b><span>from this repo</span></div>
+          <div class="link" data-link="plugin"></div>
+        </div>
+        <div class="lead-layer lead-other">
+          <div class="lead-note">A direct MCP client. Coworker is not in this path.</div>
+          <div class="node" data-node="other"><b id="other-label">Client</b><span id="other-sub">user agent</span></div>
+          <div class="link" data-link="other"></div>
+        </div>
+        <div class="node" data-node="server"><b>Our MCP server</b><span>Cloudflare Worker</span></div>
+        <div class="link" data-link="server"></div>
+        <div class="node" data-node="data"><b>Campaign data</b><span id="data-sub">made-up campaigns</span></div>
+      </div>
+      <div class="caption" id="caption">Waiting for MCP requests</div>
+    </section>
+
+    <main class="main">
+      <section class="panel calls" aria-label="Calls">
+        <div class="panel-head">
+          <h2>Calls</h2>
+          <span class="sub" id="calls-sub">newest first</span>
+          <div class="controls">
+            <span class="keys" id="keys"><kbd>m</kbd> mask <kbd>c</kbd> clear</span>
+            <div class="speeds" id="speeds" hidden>
+              <button type="button" data-speed="1">1x</button>
+              <button type="button" data-speed="2">2x</button>
+              <button type="button" data-speed="4">4x</button>
+              <button type="button" data-speed="8">8x</button>
+            </div>
+            <select id="sessions" aria-label="Replay a saved session"><option value="">Replay a session</option></select>
+            <button type="button" id="back-live" hidden>Back to live</button>
+          </div>
+        </div>
+        <div class="feed-wrap">
+          <div class="notice" id="notice" hidden></div>
+          <ol class="feed" id="feed"></ol>
+        </div>
+      </section>
+
+      <section class="panel campaigns" aria-label="Campaigns">
+        <div class="panel-head">
+          <h2>Campaigns</h2>
+          <span class="sub" id="camp-sub">made-up demo data</span>
+          <span class="result" id="result" hidden></span>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div class="board" id="board"></div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
