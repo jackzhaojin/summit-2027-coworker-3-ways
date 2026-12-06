@@ -11,7 +11,7 @@ There were four rounds. The first built the app and tested it by hand. The secon
 | `COWORKER_LIVE_TESTS=1 npm run test:live`: the contract and the whole loop against Adobe's live Coworker | 6 of 6 pass (3 min 14 s) |
 | `E2E_LIVE=1 npx playwright test e2e/live.spec.ts`: the dashboard against live Coworker | 1 of 1 passes (4.6 min), after the two fixes in "Found by the live round" |
 | One live change in AEM Assets, approved through Coworker's plan (fourth round) | the approved plan ran end to end, and AEM rejected Coworker's create call twice; nothing in Adobe changed |
-| Live `ask_aep_agent` calls in the trial org | 42 calls in 24 Coworker conversations; Coworker's 2 create calls were rejected; nothing in Adobe was changed |
+| Live `ask_aep_agent` calls in the trial org | 42 calls in 24 Coworker conversations in this work; Coworker's 2 create calls were rejected; nothing in Adobe was changed. Two read-only calls followed later the same day, one conversation each (the probe at 13:56 ET and a dashboard run at 18:40 ET, recorded in the pattern 3 and project video folders), which makes 44 in 26 |
 | `npm test`: unit and integration tests, no network, no tokens | 141 tests in 18 files pass |
 | `npm run typecheck`: server, dashboard and browser tests (live suite included) | passes |
 | `npm run build` | passes |

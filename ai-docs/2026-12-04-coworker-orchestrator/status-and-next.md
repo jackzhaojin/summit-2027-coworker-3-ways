@@ -8,7 +8,7 @@ Date: 2026-12-05, about 13:30 US Eastern (after the first talk write-up; live ch
 |---|---|
 | A goal-driven Claude Agent SDK agent that owns a work item and uses Coworker as its coworker: plan, steps, learnings, deliverable | `apps/coworker-orchestrator/`; `test-results.md`, both rounds of agent runs |
 | Mock Coworker with the live server's tool names, inputs, annotations and reply shapes, and all five suspend kinds | `src/server/coworker/mock.ts`; live `core_list_*` keys matched; matrix cases M05, M08, M11, M12, M13 |
-| Live `ask_aep_agent`, called directly, by the agent and from the dashboard: 42 calls in 24 conversations in the trial org, all pinned, nothing changed | `test-results.md`, both live sections |
+| Live `ask_aep_agent`, called directly, by the agent and from the dashboard: 44 calls in 26 conversations in the trial org, all pinned, nothing changed. 42 in 24 were this work's own. Two read-only runs followed later on 2026-12-05, one call and one conversation each: the probe at 13:56 ET and a run from the dashboard at 18:40 ET. In both, Coworker fetched its answer from our MCP server, so pattern 2 and pattern 3 chain together | `test-results.md`, both live sections; `../2026-12-05-campaign-approvals-mcp/test-results.md`; `../2026-12-05-project-video/film-results.md` |
 | The approval path, live: Coworker's plan reached the person, the approval went back word for word, Coworker carried out the plan against AEM Assets, and the result came back into the outcome. AEM rejected the create call, so nothing changed. | `test-results.md`, "One live change", LC1; AEM read after every run |
 | Coworker's plan is the only approval: the agent asks for it with the change, never asks the person to approve a change itself, and never tells Coworker a change is approved | live LR1; the MKT-106 browser test, 4 of 4; `replay-assets-collection`; `prompt` tests |
 | Relay cards offer only the app's replies, a plan approval says that a plain "Approve." runs it, and a read-only card offers none | `quickReplies` unit test; the MKT-106 and read-only browser tests; live LR1 |
@@ -68,7 +68,7 @@ Date: 2026-12-05, about 13:30 US Eastern (after the first talk write-up; live ch
    - with a vague goal ("Plan the campaign", M15) the agent picked a campaign itself instead of asking the requester;
    - Haiku left a step open at the end (M18). If smaller models matter, `finish` could refuse while steps are open.
 4. **Real triggers.** A Workfront event subscription or a Jira webhook mapper in `src/server/triggers.ts`, when the story picks one.
-5. **Pattern 3.** A standalone HTTP MCP server in `mcp-servers/` for campaign or brand data, which the same dashboard can show. Find out first how Coworker registers external MCP servers.
+5. **Pattern 3.** Done on 2026-12-05 for campaign data: see `../2026-12-05-campaign-approvals-mcp/`. Coworker registers the server through a plugin from this repo's marketplace. A brand data server is still open.
 6. **Maybe:**
    - render Coworker's own widget. `ask_aep_agent` declares `_meta.ui.resourceUri`, an MCP Apps resource; the dashboard could fetch and sandbox it.
    - export the trace to OpenTelemetry, if an observability backend is wanted for the talk.

@@ -227,6 +227,7 @@ Tested on macOS on 2026-12-04 and 2026-12-05 (US Eastern), Agent SDK 0.3.337 (Cl
   - 12 agent runs: every sample work item, ask mode approved and denied, Coworker's questions relayed word for word, runs in the dashboard with the question form, and a failed Coworker call that the agent retried;
   - `npm run test:live` 6 of 6 and the live browser test 1 of 1, both run again after the change round, with `AEM_MCP=on`;
   - one change Jack approved, in AEM Assets: a new, empty collection, asked for through the agent run in the dashboard. Coworker's plan was approved and Coworker made the create call, but AEM rejected it: the call needs a type field that Coworker's schema does not show. A follow-up stopped before any write. A last attempt named the field's values from Adobe's experimental Assets API, but Coworker left them out of its call, and AEM rejected it the same way. AEM was read after each run: nothing changed.
+  - later the same day, two more read-only calls, one conversation each, which makes 44 in 26: the probe (`npm run probe`) and one run from the dashboard. In both, Coworker fetched its answer from [our MCP server](../../mcp-servers/campaign-approvals/), so pattern 2 and pattern 3 chain together.
 - Live, read-only, through the SDK with the legacy handshake: the `core_list_*` lookups, and Adobe's AEM MCP server (`AEM_MCP=on`; reads only, the write tools never offered to the model).
 
 Not tested:
