@@ -55,13 +55,13 @@ function decisionIcon(decision) {
   const stroke = { fill: "none", "stroke-width": "2.2", "stroke-linecap": "round", "stroke-linejoin": "round" };
   if (decision === "approved") {
     add("circle", { cx: "10", cy: "10", r: "9", fill: "currentColor" });
-    add("path", { d: "M5.8 10.4l2.8 2.8 5.6-6.2", stroke: "#0a0f16", ...stroke });
+    add("path", { d: "M5.8 10.4l2.8 2.8 5.6-6.2", class: "on-fill", ...stroke });
   } else if (decision === "pending") {
     add("circle", { cx: "10", cy: "10", r: "8", stroke: "currentColor", ...stroke });
     add("path", { d: "M10 5.6V10l3 2", stroke: "currentColor", ...stroke });
   } else if (decision === "changes_requested") {
     add("circle", { cx: "10", cy: "10", r: "9", fill: "currentColor" });
-    add("path", { d: "M10 5.2v5.6M10 14.4v.2", stroke: "#0a0f16", ...stroke });
+    add("path", { d: "M10 5.2v5.6M10 14.4v.2", class: "on-fill", ...stroke });
   } else {
     add("circle", { cx: "10", cy: "10", r: "7.5", stroke: "currentColor", "stroke-dasharray": "3.2 3.2", ...stroke });
   }

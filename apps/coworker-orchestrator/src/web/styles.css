@@ -1,63 +1,40 @@
-/* Agent + Coworker dashboard. Three actors, three colors everywhere:
-   Claude (terracotta), Coworker (blue), You (green). */
+/* Agent + Coworker dashboard. Three actors, three signals everywhere:
+   the agent (warm white), Coworker (the red) and You (mint).
 
-:root,
-[data-theme="light"] {
-  --bg: #f4f2ee;
-  --panel: #ffffff;
-  --panel-2: #f9f8f5;
-  --text: #1d1c1a;
-  --muted: #6c6861;
-  --border: #e4e0d8;
-  --border-2: #d3cec4;
-  --claude: #d97757;
-  --claude-ink: #b4532f;
-  --claude-soft: #f8e7df;
-  --coworker: #3a5cf0;
-  --coworker-ink: #2945c4;
-  --coworker-soft: #e5eafe;
-  --human: #15875d;
-  --human-ink: #0f6b49;
-  --human-soft: #ddf2e9;
-  --warn: #b7791f;
-  --warn-soft: #fcf1da;
-  --danger: #c53030;
-  --danger-soft: #fbe4e4;
-  --ok: #2f855a;
-  --code-bg: #f3f1ec;
-  --shadow: 0 1px 2px rgba(20, 18, 14, 0.05), 0 6px 20px rgba(20, 18, 14, 0.05);
-  --radius: 12px;
-  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+   The colours, faces and shapes come from the shared theme, packages/theme/theme.css, which
+   main.tsx loads first. This block only maps the dashboard's own names onto its tokens, so the
+   look changes in one place. Dark is the default; data-theme="light" on <html> switches. */
+
+:root {
+  --bg: var(--color-bg);
+  --panel: var(--color-surface);
+  --panel-2: var(--color-surface-raised);
+  --text: var(--color-text);
+  --muted: var(--color-text-faint);
+  --border: var(--color-line);
+  --border-2: var(--color-line-mid);
+  --claude: var(--color-text);
+  --claude-ink: var(--color-text);
+  --claude-soft: var(--color-neutral-soft);
+  --coworker: var(--color-accent);
+  --coworker-ink: var(--color-accent);
+  --coworker-soft: var(--color-accent-soft);
+  --human: var(--color-success);
+  --human-ink: var(--color-success);
+  --human-soft: var(--color-success-soft);
+  --warn: var(--color-warning);
+  --warn-soft: var(--color-warning-soft);
+  --danger: var(--color-danger);
+  --danger-soft: var(--color-danger-soft);
+  --ok: var(--color-success);
+  /* type on a solid status or actor fill */
+  --on-solid: var(--color-on-accent);
+  --code-bg: var(--color-code-bg);
+  --shadow: none;
+  --radius: var(--radius-lg);
+  --font: var(--font-body);
+  --mono: var(--font-mono);
   --fs: 14px;
-  color-scheme: light;
-}
-
-[data-theme="dark"] {
-  --bg: #121316;
-  --panel: #1b1d22;
-  --panel-2: #20232a;
-  --text: #ecebe7;
-  --muted: #9c998f;
-  --border: #2b2e36;
-  --border-2: #3a3e48;
-  --claude: #e08a6b;
-  --claude-ink: #f0a487;
-  --claude-soft: #3a2620;
-  --coworker: #6f8cff;
-  --coworker-ink: #9cb0ff;
-  --coworker-soft: #1e2645;
-  --human: #3fbf8a;
-  --human-ink: #6fd8ab;
-  --human-soft: #15322a;
-  --warn: #e0a640;
-  --warn-soft: #3a2f17;
-  --danger: #f07171;
-  --danger-soft: #3d1f22;
-  --ok: #5fcf95;
-  --code-bg: #15171b;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
-  color-scheme: dark;
 }
 
 body.presenter {
@@ -342,8 +319,8 @@ body.presenter .main {
   border-style: solid;
 }
 .mode-badge.replay {
-  color: #7c3aed;
-  background: color-mix(in srgb, #7c3aed 12%, transparent);
+  color: var(--color-text-muted);
+  background: var(--color-neutral-soft);
 }
 .mode-badge.small {
   font-size: 0.66em;
@@ -685,7 +662,7 @@ fieldset small {
   place-items: center;
   font-size: 0.75em;
   font-weight: 800;
-  color: #fff;
+  color: var(--on-solid);
 }
 .check.ok {
   background: var(--ok);
@@ -815,8 +792,8 @@ body.presenter .run-goal {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  background: color-mix(in srgb, #7c3aed 8%, var(--panel));
-  border: 1px solid color-mix(in srgb, #7c3aed 30%, var(--border));
+  background: var(--panel-2);
+  border: 1px solid var(--border-2);
   border-radius: 10px;
   padding: 8px 12px;
   margin-bottom: 12px;
@@ -824,7 +801,7 @@ body.presenter .run-goal {
 .replay-bar input[type="range"] {
   flex: 1;
   min-width: 160px;
-  accent-color: #7c3aed;
+  accent-color: var(--color-fill);
 }
 .replay-bar select {
   width: auto;
@@ -925,9 +902,9 @@ blockquote.ask-quote {
   font: inherit;
 }
 .btn.on {
-  background: var(--coworker);
-  border-color: var(--coworker);
-  color: #fff;
+  background: var(--color-fill);
+  border-color: var(--color-fill);
+  color: var(--color-on-fill);
 }
 .q-preview pre {
   margin: 4px 0 0;
@@ -1209,7 +1186,7 @@ body.presenter .feed {
 .step.s-done .step-dot {
   background: var(--ok);
   border-color: var(--ok);
-  color: #fff;
+  color: var(--on-solid);
 }
 .step.s-blocked .step-dot,
 .step.s-skipped .step-dot {
@@ -1571,7 +1548,7 @@ body.presenter .deliverable {
   border: 1px solid var(--border);
   font-size: 0.72em;
   font-weight: 650;
-  color: #fff;
+  color: var(--on-solid);
 }
 .share .seg {
   display: grid;
@@ -1707,7 +1684,7 @@ body.presenter .deliverable {
 }
 .wf-bar.adobe,
 .wf-bar.other {
-  background: #8a6fd1;
+  background: var(--color-text-faint);
 }
 .wf-bar.running {
   animation: pulse 1.4s ease-in-out infinite;
@@ -1980,4 +1957,83 @@ body.presenter .deliverable {
   border-radius: 8px;
   background: var(--panel-2);
   color: var(--text);
+}
+
+/* ------------------------------------------------------------ the look (v0.2.0)
+
+   The Adobe-inspired look, after the adobe brand of www.jackzhaojin.com: near-black grounds,
+   warm white type, thin lines in place of shadows, pill buttons, small mono labels, and one red.
+   The red is Coworker's and the one call to action's. It never means "failed": a failure is
+   rose with a word or a mark beside it. */
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+}
+a {
+  color: inherit;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 3px;
+}
+a:hover {
+  color: var(--color-accent);
+  text-decoration-color: currentColor;
+}
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-fill);
+}
+.topbar {
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+}
+.brand-mark .actor-dot.claude {
+  background: var(--color-text-faint);
+}
+.brand-mark .actor-dot.coworker {
+  background: var(--color-fill);
+}
+.btn {
+  border-radius: var(--radius-pill);
+  background: transparent;
+  transition:
+    background var(--duration-fast),
+    border-color var(--duration-fast),
+    color var(--duration-fast);
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--color-line-strong);
+}
+.btn.primary {
+  background: var(--color-fill);
+  border-color: var(--color-fill);
+  color: var(--color-on-fill);
+}
+.btn.primary:hover:not(:disabled) {
+  background: var(--color-fill-hover);
+  border-color: var(--color-fill-hover);
+}
+.btn.on:hover:not(:disabled) {
+  border-color: var(--color-fill);
+}
+.mode-badge,
+.form legend,
+.decision {
+  font-family: var(--mono);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+}
+.mode-badge {
+  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+}
+.tab.on {
+  color: var(--text);
+  border-bottom-color: var(--color-fill);
 }

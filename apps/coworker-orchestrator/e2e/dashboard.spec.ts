@@ -17,7 +17,7 @@ async function hasClaudeToken(page: Page): Promise<boolean> {
 }
 
 async function freshPrefs(page: Page, prefs: Record<string, unknown> = {}) {
-  await page.addInitScript((p) => localStorage.setItem("agent-coworker-prefs", JSON.stringify({ presenter: false, theme: "light", mask: true, ...p })), prefs);
+  await page.addInitScript((p) => localStorage.setItem("agent-coworker-prefs-v2", JSON.stringify({ presenter: false, theme: "light", mask: true, ...p })), prefs);
 }
 
 test.beforeEach(async ({ page }) => {

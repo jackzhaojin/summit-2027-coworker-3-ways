@@ -336,14 +336,28 @@ try {
     assert.deepEqual(await getJson(`${board.url}/api/campaigns`), data);
   });
 
-  await check("the page and its two files are served, with a policy that keeps every request on this server", async () => {
-    for (const path of ["/", "/styles.css", "/app.js"]) {
+  await check("the page, its two files and the shared theme are served, with a policy that keeps every request on this server", async () => {
+    for (const path of ["/", "/styles.css", "/app.js", "/theme/theme.css"]) {
       const r = await fetch(board.url + path);
       assert.equal(r.status, 200, path);
       assert.match(r.headers.get("content-security-policy") ?? "", /default-src 'none'/);
       assert.doesNotMatch(await r.text(), /https?:\/\/(?!www\.w3\.org\/2000\/svg)/, `${path} names an outside address`);
     }
+    // The page loads the theme before its own styles, and every font the theme names is served.
+    const page = await (await fetch(board.url + "/")).text();
+    assert.ok(page.indexOf("/theme/theme.css") > 0 && page.indexOf("/theme/theme.css") < page.indexOf("/styles.css"), "the theme is linked first");
+    const theme = await (await fetch(board.url + "/theme/theme.css")).text();
+    const fonts = [...theme.matchAll(/url\("\.\/(fonts\/[^"]+)"\)/g)].map((m) => m[1]!);
+    assert.ok(fonts.length > 0, "the theme names its font files");
+    for (const font of fonts) {
+      const r = await fetch(`${board.url}/theme/${font}`);
+      assert.equal(r.status, 200, font);
+      assert.equal(r.headers.get("content-type"), "font/woff2", font);
+      assert.ok((await r.arrayBuffer()).byteLength > 10_000, `${font} is a real font file`);
+    }
     assert.equal((await fetch(`${board.url}/../package.json`)).status, 404);
+    assert.equal((await fetch(`${board.url}/theme/fonts/OFL-Inter.txt`)).status, 404, "nothing else is served from the theme folder");
+    assert.equal((await fetch(`${board.url}/theme/%2e%2e/%2e%2e/README.md`)).status, 404);
   });
 
   let calls: BoardCall[] = [];

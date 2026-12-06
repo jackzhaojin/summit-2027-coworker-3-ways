@@ -22,6 +22,8 @@ import type { BoardCall, BoardState, Counts, LoggedCall, ReplayInfo, Snapshot, T
 export interface BoardOptions {
   port: number;
   publicDir: string;
+  /** The shared theme, packages/theme at the repo root: served at /theme/. */
+  themeDir: string;
   campaignsFile: string;
   serverDir: string;
   worker: string;
@@ -55,9 +57,16 @@ const STATIC: Record<string, [file: string, type: string]> = {
   "/app.js": ["app.js", "text/javascript; charset=utf-8"],
 };
 
+/** The shared theme: its stylesheet and the two font files it names. Nothing else is served from there. */
+const THEME: Record<string, [file: string, type: string]> = {
+  "/theme/theme.css": ["theme.css", "text/css; charset=utf-8"],
+  "/theme/fonts/inter-latin.woff2": ["fonts/inter-latin.woff2", "font/woff2"],
+  "/theme/fonts/jetbrains-mono-latin.woff2": ["fonts/jetbrains-mono-latin.woff2", "font/woff2"],
+};
+
 const SECURITY = {
   // The page talks to this server only: no CDN fonts, scripts or beacons can load.
-  "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer",
   "cache-control": "no-store",
@@ -247,6 +256,11 @@ export async function startBoard(opts: BoardOptions): Promise<Board> {
       if (asset) {
         res.writeHead(200, { ...SECURITY, "content-type": asset[1] });
         return res.end(readFileSync(join(opts.publicDir, asset[0])));
+      }
+      const themed = THEME[path];
+      if (themed) {
+        res.writeHead(200, { ...SECURITY, "content-type": themed[1] });
+        return res.end(readFileSync(join(opts.themeDir, themed[0])));
       }
       return sendJson(res, 404, { error: "Not found" });
     } catch (e) {

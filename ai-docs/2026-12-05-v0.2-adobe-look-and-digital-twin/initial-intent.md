@@ -53,6 +53,21 @@ Coworker.
 > it up in cx co worker (the same chat should appear as if a human used it)
 > sorry, incremental version - v0.1.1, new build - v0.2.0 with improvements as described!
 
+### The look comes first, and it is a larger change
+
+After the first pass, which only moved the two apps onto the new colours and faces, Jack saw the
+captures and said:
+
+> No, I know. Oh, sorry. The 0.2 is meant to be a larger thing. Right? It's meant to be a larger
+> change. Really think about the UI UX. Still doesn't look good. Just spend a little more time
+> theming it, making sure it looks good. I know 0.1 was more about making it functional, but 0.2
+> should really be about the best look and feel that we could potentially get.
+
+> Take a moment, do UI UX before start going down too much of the other route.
+
+So v0.2.0 is a redesign, not a recolour. The design is settled as mockups first, and the real
+Coworker captures wait until the look is agreed.
+
 ## What that comes to
 
 | # | Piece | Done when |

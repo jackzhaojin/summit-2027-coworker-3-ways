@@ -63,6 +63,7 @@ const maxGapSeconds = numberArg("--max-gap", (n) => n >= 0, "a number of seconds
 const board = await startBoard({
   port,
   publicDir: join(APP_DIR, "public"),
+  themeDir: join(APP_DIR, "..", "..", "packages", "theme"),
   campaignsFile: join(SERVER_DIR, "data", "campaigns.json"),
   serverDir: SERVER_DIR,
   worker: WORKER,

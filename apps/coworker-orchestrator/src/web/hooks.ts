@@ -34,8 +34,10 @@ export interface Prefs {
   mask: boolean;
 }
 
-const PREFS_KEY = "agent-coworker-prefs";
-const defaultPrefs: Prefs = { presenter: false, theme: "light", mask: true };
+// v2: the Adobe-inspired look (v0.2.0) is dark by default, so a choice stored under the old
+// look does not carry over.
+const PREFS_KEY = "agent-coworker-prefs-v2";
+const defaultPrefs: Prefs = { presenter: false, theme: "dark", mask: true };
 
 export function usePrefs(): [Prefs, (p: Partial<Prefs>) => void] {
   const [prefs, setPrefs] = useState<Prefs>(() => {

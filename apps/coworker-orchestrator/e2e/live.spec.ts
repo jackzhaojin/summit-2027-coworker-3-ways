@@ -14,7 +14,7 @@ const NO_CHANGES = "Do not create or change anything in Adobe.";
 test("live: approve the Coworker call, answer its questions in the form, finish clean", async ({ page }) => {
   test.skip(process.env.E2E_LIVE !== "1", "opt-in: E2E_LIVE=1 (creates a Coworker conversation in your Adobe account)");
   test.setTimeout(20 * 60_000);
-  await page.addInitScript(() => localStorage.setItem("agent-coworker-prefs", JSON.stringify({ presenter: false, theme: "light", mask: true })));
+  await page.addInitScript(() => localStorage.setItem("agent-coworker-prefs-v2", JSON.stringify({ presenter: false, theme: "light", mask: true })));
   await page.goto("/");
   const h = await (await page.request.get("/api/health")).json();
   expect(h.claudeToken?.set, "a Claude token").toBe(true);

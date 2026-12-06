@@ -1,23 +1,27 @@
 /* Designed at 1920 x 1080, where 1rem is 16 px and no text is under 20 px (1.25rem). The root
    size follows the window, so the whole board scales to a smaller or larger screen. */
+/* The colours, faces and shapes come from the shared theme, packages/theme/theme.css, which the
+   page loads first (the board serves it at /theme/). This block maps the board's own names onto
+   its tokens. Coworker wears the red; every other caller is plain. Red never means "failed":
+   a problem is gold or rose, with a word or a mark beside it. */
 :root {
-  --bg: #0a0f16;
-  --panel: #111823;
-  --card: #172130;
-  --card-hi: #1e2b3d;
-  --line: #27364a;
-  --text: #e9eff7;
-  --dim: #a3b1c2;
-  --quiet: #8493a6;
-  --coworker: #b9a0ff;
-  --other: #7fbcec;
-  --green: #48d39b;
-  --amber: #f3bb52;
-  --rose: #ff8585;
-  --gray: #7b899b;
+  --bg: var(--color-bg);
+  --panel: var(--color-surface);
+  --card: var(--color-surface-raised);
+  --card-hi: var(--color-surface-high);
+  --line: var(--color-line-mid);
+  --text: var(--color-text);
+  --dim: var(--color-text-muted);
+  --quiet: var(--color-text-faint);
+  --coworker: var(--color-accent);
+  --other: var(--color-text-muted);
+  --green: var(--color-success);
+  --amber: var(--color-warning);
+  --rose: var(--color-danger);
+  --gray: var(--color-text-faint);
   --accent: var(--coworker);
-  --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: var(--font-body);
+  --mono: var(--font-mono);
 }
 
 html { font-size: min(calc(100vw / 120), calc(100vh / 67.5)); }
@@ -26,7 +30,7 @@ body {
   margin: 0;
   height: 100vh;
   overflow: hidden;
-  background: radial-gradient(120% 90% at 50% 0%, #0f1722 0%, var(--bg) 60%);
+  background: radial-gradient(120% 90% at 50% 0%, var(--color-surface) 0%, var(--bg) 60%);
   color: var(--text);
   font-family: var(--sans);
   font-size: 1.25rem;
@@ -59,13 +63,13 @@ ol, ul { list-style: none; }
   border: 0.125rem solid currentColor; white-space: nowrap;
 }
 .badge .dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: currentColor; }
-.badge.live { color: var(--green); background: rgba(72, 211, 155, 0.1); }
+.badge.live { color: var(--green); background: var(--color-success-soft); }
 .badge.live .dot { animation: beat 1.6s ease-in-out infinite; }
 .badge.idle { color: var(--gray); }
-.badge.replay { color: var(--amber); background: rgba(243, 187, 82, 0.1); }
-.badge.live.custom { color: var(--amber); background: rgba(243, 187, 82, 0.1); }
+.badge.replay { color: var(--amber); background: var(--color-warning-soft); }
+.badge.live.custom { color: var(--amber); background: var(--color-warning-soft); }
 .badge.live.custom .dot { animation: none; }
-@keyframes beat { 0%, 100% { box-shadow: 0 0 0 0 rgba(72, 211, 155, 0.55); } 60% { box-shadow: 0 0 0 0.55rem rgba(72, 211, 155, 0); } }
+@keyframes beat { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 55%, transparent); } 60% { box-shadow: 0 0 0 0.55rem color-mix(in srgb, var(--green) 0%, transparent); } }
 .mode-note { font-size: 1.25rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .counters { display: flex; gap: 2.25rem; }
@@ -185,7 +189,7 @@ button:focus-visible, select:focus-visible { outline: 0.125rem solid var(--other
 .meta .net b { font-weight: 500; color: var(--dim); letter-spacing: 0.02em; }
 /* Coworker's tool calls are the ones the board is here to show */
 .call.coworker.tool .call-card { background: linear-gradient(100deg, color-mix(in srgb, var(--coworker) 17%, var(--card)), var(--card) 70%); border-color: color-mix(in srgb, var(--coworker) 42%, var(--line)); border-left-color: var(--coworker); }
-.call.coworker.tool .tool-name { color: #fff; }
+.call.coworker.tool .tool-name { color: var(--text); }
 /* handshake and other calls are quieter than tool calls */
 .call.quiet .call-card { background: transparent; border-left-color: color-mix(in srgb, var(--who) 45%, var(--line)); padding-top: 0.5rem; padding-bottom: 0.5rem; }
 .call.quiet .who { background: none; color: var(--who); border: 1px solid color-mix(in srgb, var(--who) 55%, transparent); font-weight: 650; }
@@ -195,7 +199,7 @@ button:focus-visible, select:focus-visible { outline: 0.125rem solid var(--other
 
 .notice { margin-bottom: 0.75rem; padding: 1.1rem 1.25rem; border-radius: 0.75rem; border: 1px dashed var(--line); color: var(--dim); font-size: 1.3125rem; line-height: 1.4; }
 .notice b { display: block; color: var(--text); font-size: 1.5rem; margin-bottom: 0.3rem; }
-.notice.problem { border: 0.125rem solid var(--amber); background: rgba(243, 187, 82, 0.07); }
+.notice.problem { border: 0.125rem solid var(--amber); background: var(--color-warning-soft); }
 .notice.problem b { color: var(--amber); }
 .notice code { display: block; font-family: var(--mono); font-size: 1.25rem; color: var(--text); margin-top: 0.35rem; }
 
@@ -234,8 +238,8 @@ button:focus-visible, select:focus-visible { outline: 0.125rem solid var(--other
 .stages { margin-top: 0.4rem; display: grid; gap: 0.125rem; }
 .st { display: flex; align-items: center; gap: 0.45rem; font-size: 1.25rem; line-height: 1.5rem; color: var(--quiet); border-radius: 0.4rem; padding: 0 0.3rem; margin: 0 -0.3rem; white-space: nowrap; overflow: hidden; }
 .st.approved { color: var(--dim); }
-.st.pending { color: var(--amber); font-weight: 650; background: rgba(243, 187, 82, 0.12); }
-.st.changes_requested { color: var(--rose); font-weight: 650; background: rgba(255, 133, 133, 0.12); }
+.st.pending { color: var(--amber); font-weight: 650; background: var(--color-warning-soft); }
+.st.changes_requested { color: var(--rose); font-weight: 650; background: var(--color-danger-soft); }
 /* when a column is too tall for the panel: stages become a row of icons */
 .board.dense .stages { grid-auto-flow: column; justify-content: start; gap: 0.5rem; }
 .board.dense .st { font-size: 0; padding: 0.15rem; margin: 0; }
@@ -252,3 +256,6 @@ button:focus-visible, select:focus-visible { outline: 0.125rem solid var(--other
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01s !important; transition-duration: 0.01s !important; }
 }
+
+/* the mark drawn on a filled status circle takes the ground's colour */
+.on-fill { stroke: var(--bg); }

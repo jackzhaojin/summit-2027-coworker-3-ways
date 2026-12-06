@@ -1,0 +1,154 @@
+/*
+ * The look of everything this repo puts on a screen: an Adobe-inspired theme, dark by default,
+ * for a talk at Adobe Summit. The values are the `adobe` brand of www.jackzhaojin.com
+ * (styles/themes/adobe.css there): near-black grounds, warm white type, one red.
+ *
+ * It is not Adobe's design system and it uses no Adobe typeface or logo. The faces are Inter and
+ * JetBrains Mono, both under the SIL Open Font License (fonts/OFL-*.txt).
+ *
+ * One source for every app. An app loads this file, then maps its own variables onto the
+ * semantic tokens below. Nothing here styles an element: tokens and font faces only.
+ *
+ * Dark is the default, because it reads best on a stage and in a recording. Light is there for
+ * a bright room: set data-theme="light" on <html>.
+ *
+ * Red is the brand colour here, so it never means "failed". A failure is rose with a word or a
+ * mark beside it; a warning is gold; success is mint.
+ */
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./fonts/inter-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/jetbrains-mono-latin.woff2") format("woff2");
+}
+
+:root {
+  /* ---------------------------------------------------------------- primitives */
+  /* cool grays, for the light appearance */
+  --adobe-gray-0: #fff;
+  --adobe-gray-50: #fafafa;
+  --adobe-gray-75: #f4f4f4;
+  --adobe-gray-100: #f1f1f1;
+  --adobe-gray-600: #6b6b6b;
+  --adobe-gray-700: #4b4b4b;
+  --adobe-gray-900: #1d1d1d;
+
+  /* rich dark: near-black grounds, warm white type */
+  --adobe-night-1000: #0b0b0b;
+  --adobe-night-900: #111;
+  --adobe-night-850: #1b1b1b;
+  --adobe-night-800: #242424;
+  --adobe-night-750: #2e2e2e;
+  --adobe-white-100: #f4f1ec;
+  --adobe-white-300: #c9c4bd;
+  --adobe-white-400: #9c968f;
+
+  /* the red: a fill that carries white type, deeper steps for text on light, lighter on dark */
+  --adobe-red-fill: #eb1000;
+  --adobe-red-fill-hover: #c40d00;
+  --adobe-red-700: #b00e00;
+  --adobe-red-600: #d41100;
+  --adobe-red-300: #ff5a48;
+  --adobe-red-200: #ff8a7c;
+
+  /* status tones */
+  --palette-mint-300: #9fe0c0;
+  --palette-mint-700: #1f6e52;
+  --palette-gold-300: #f0cf8e;
+  --palette-gold-700: #7d5f0e;
+  --palette-rose-300: #e8a9b8;
+  --palette-rose-700: #a63658;
+
+  /* ---------------------------------------------------------------- type, shape, motion */
+  --font-body: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --tracking-display: -0.02em;
+  --tracking-label: 0.08em;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-pill: 999px;
+
+  --duration-fast: 120ms;
+  --duration-base: 250ms;
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* the red fill is the same in both appearances, with white type on it */
+  --color-fill: var(--adobe-red-fill);
+  --color-fill-hover: var(--adobe-red-fill-hover);
+  --color-on-fill: #fff;
+}
+
+/* -------------------------------------------------------------------- dark (the default) */
+:root,
+[data-theme="dark"] {
+  --color-bg: var(--adobe-night-900);
+  --color-bg-alt: var(--adobe-night-1000);
+  --color-surface: var(--adobe-night-850);
+  --color-surface-raised: var(--adobe-night-800);
+  --color-surface-high: var(--adobe-night-750);
+  --color-text: var(--adobe-white-100);
+  --color-text-muted: var(--adobe-white-300);
+  --color-text-faint: var(--adobe-white-400);
+  --color-line: rgb(255 255 255 / 9%);
+  --color-line-mid: rgb(255 255 255 / 18%);
+  --color-line-strong: rgb(255 255 255 / 36%);
+  --color-accent: var(--adobe-red-300);
+  --color-accent-hover: var(--adobe-red-200);
+  --color-on-accent: var(--adobe-night-900);
+  --color-accent-soft: rgb(255 90 72 / 12%);
+  --color-focus: var(--adobe-red-300);
+  --color-success: var(--palette-mint-300);
+  --color-success-soft: rgb(159 224 192 / 12%);
+  --color-warning: var(--palette-gold-300);
+  --color-warning-soft: rgb(240 207 142 / 12%);
+  --color-danger: var(--palette-rose-300);
+  --color-danger-soft: rgb(232 169 184 / 12%);
+  --color-neutral-soft: rgb(244 241 236 / 7%);
+  --color-code-bg: var(--adobe-night-1000);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow-2: 0 8px 24px rgb(0 0 0 / 45%);
+  color-scheme: dark;
+}
+
+/* -------------------------------------------------------------------- light */
+[data-theme="light"] {
+  --color-bg: var(--adobe-gray-50);
+  --color-bg-alt: var(--adobe-gray-100);
+  --color-surface: var(--adobe-gray-0);
+  --color-surface-raised: var(--adobe-gray-75);
+  --color-surface-high: var(--adobe-gray-100);
+  --color-text: var(--adobe-gray-900);
+  --color-text-muted: var(--adobe-gray-700);
+  --color-text-faint: var(--adobe-gray-600);
+  --color-line: rgb(0 0 0 / 10%);
+  --color-line-mid: rgb(0 0 0 / 22%);
+  --color-line-strong: rgb(0 0 0 / 45%);
+  --color-accent: var(--adobe-red-600);
+  --color-accent-hover: var(--adobe-red-700);
+  --color-on-accent: var(--adobe-gray-0);
+  --color-accent-soft: rgb(212 17 0 / 7%);
+  --color-focus: var(--adobe-red-600);
+  --color-success: var(--palette-mint-700);
+  --color-success-soft: rgb(31 110 82 / 10%);
+  --color-warning: var(--palette-gold-700);
+  --color-warning-soft: rgb(125 95 14 / 10%);
+  --color-danger: var(--palette-rose-700);
+  --color-danger-soft: rgb(166 54 88 / 9%);
+  --color-neutral-soft: rgb(29 29 29 / 5%);
+  --color-code-bg: var(--adobe-gray-75);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 5%);
+  --shadow-2: 0 8px 24px rgb(0 0 0 / 8%);
+  color-scheme: light;
+}
