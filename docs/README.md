@@ -11,6 +11,7 @@ Name each write-up `yyyy-mm-dd-topic.md` for the day it records, and leave it as
 
 | Date | Write-up |
 |---|---|
+| 2026-12-05 | [A digital twin that uses Coworker, and a board that shows Coworker using our server](2026-12-05-the-digital-twin-and-the-call-board.md): v0.2.0's stage look for patterns 2 and 3, live, with captures of Coworker's own chat |
 | 2026-12-05 | [Coworker fetches campaign approval status from our MCP server](2026-12-05-coworker-calls-our-mcp-server.md): pattern 3, live. A plugin from this repo gives Coworker a skill and our MCP server, and Coworker fetches the status itself |
 | 2026-12-05 | [An AI agent asks Adobe Coworker to change AEM, over MCP](2026-12-05-coworker-over-mcp.md): the live sequence as an animation, and every use case tried so far, with what worked and what did not |
 
@@ -20,5 +21,7 @@ An animation that illustrates a write-up sits next to it under the same dated na
 
 - the `.html` page is the source, and plays in a browser with step controls for presenting;
 - the `.gif` rendered from it plays inside the write-up on GitHub. Keep it under about 2 MB.
+
+Captures for a write-up sit in a folder with the write-up's name: compressed JPEGs, about 200 KB or less each, looked at before they are committed (no org names, hosts, ids or emails may show in an image).
 
 Render a GIF with [tools/render-gif.mjs](tools/render-gif.mjs). For a diagram that needs no animation, a Mermaid block in the Markdown is enough: GitHub draws it.

@@ -12,6 +12,7 @@ Coworker runs the campaign. When it needs data Adobe does not have (campaign con
 |---|---|---|
 | Campaign approvals MCP server: list and detail of campaign approval status, read-only, made-up data | [mcp-servers/campaign-approvals](../../mcp-servers/campaign-approvals/), at `https://campaign-mcp.jackzhaojin.com/mcp` | **working**: Coworker called it live (2026-12-05) |
 | Plugin that bundles that server with a skill, installed in Coworker from this repo's marketplace | [plugins/campaign-approvals](../../plugins/campaign-approvals/) | **working** in Coworker and Claude Code (2026-12-05) |
+| Call board: each MCP request reaching our server as it arrives, live from the Worker's log or replayed, drawn on the same stage frame as pattern 2 | [apps/approvals-board](../../apps/approvals-board/) | **working**, live with Coworker (2026-12-05, 9:34 PM ET) |
 | Brand data server | [mcp-servers/](../../mcp-servers/) | planned |
 
 ## Answers to the first open questions (2026-12-05)
@@ -26,3 +27,4 @@ Coworker runs the campaign. When it needs data Adobe does not have (campaign con
 ## Write-ups
 
 - 2026-12-05: [Coworker fetches campaign approval status from our MCP server](../../docs/2026-12-05-coworker-calls-our-mcp-server.md)
+- 2026-12-05 (evening): [A digital twin that uses Coworker, and a board that shows Coworker using our server](../../docs/2026-12-05-the-digital-twin-and-the-call-board.md). Coworker's own chat and tool list, and the call board live.

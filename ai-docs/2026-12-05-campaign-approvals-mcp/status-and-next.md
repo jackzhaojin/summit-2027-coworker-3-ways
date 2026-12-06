@@ -28,7 +28,7 @@ Date: 2026-12-05, about 14:50 US Eastern. Update this file, or start a new dated
   - the personal marketplace `coworker-3-ways` (this repo, `main`);
   - the plugin `campaign-approvals` 0.2.0, installed;
   - the hand-added integration, removed.
-- **Coworker conversations:** five new ones (four chats and one `ask_aep_agent`), all read-only.
+- **Coworker conversations:** five new ones (four chats and one `ask_aep_agent`), all read-only. Later on 2026-12-05 (v0.2.0): one more chat (21:34 ET) with the call board live on the Worker's log, and two story app runs (18:40 and 21:35 ET) whose `ask_aep_agent` calls also reached our server. See `../2026-12-05-v0.2-adobe-look-and-digital-twin/test-results.md`.
 
 ## Done, not verified
 
