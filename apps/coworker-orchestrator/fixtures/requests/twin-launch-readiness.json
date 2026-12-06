@@ -1,0 +1,6 @@
+{
+  "title": "Launch readiness",
+  "goal": "Check launch readiness: which Trail Season campaigns are approved and ready to launch, and who is each of the others waiting on",
+  "context": "Signal from the campaign calendar: TS-102 Winter Layering Sale is the next launch. You are acting as Trail Season's digital twin: you know the firm's calendar, people and playbooks. Your launch readiness playbook is 1. approvals complete, 2. assets final, 3. pages published, 4. audience ready, 5. go or no-go. Step 1 needs approval status, which lives in the campaign approvals system outside Adobe; Coworker reads it through its campaign approvals plugin. Ask Coworker which Trail Season campaigns are approved and ready to launch, and who each of the others is waiting on. Read only: change nothing in Adobe, and do not ask Coworker to change anything.",
+  "trigger": { "kind": "sample", "source": "twin:calendar", "ref": "TS-102", "requester": "Trail Season digital twin" }
+}

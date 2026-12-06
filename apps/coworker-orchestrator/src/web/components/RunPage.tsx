@@ -95,6 +95,11 @@ export function RunPage({ runId, tab }: { runId: string; tab: string; health?: H
               Replay
             </button>
           )}
+          {events.length > 0 && (
+            <a className="btn primary small" href={`#/stage/${runId}`} title="The digital twin stage: this run, full screen, for a room or a recording">
+              Open on the stage
+            </a>
+          )}
         </div>
       </div>
 

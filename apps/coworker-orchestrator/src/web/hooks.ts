@@ -5,9 +5,11 @@ import { api, ApiError, subscribeFeed, subscribeRun, type Health } from "./api";
 
 // ---------------------------------------------------------------- routing (hash based)
 
-export type Route = { page: "home" } | { page: "run"; runId: string; tab: string };
+export type Route = { page: "home" } | { page: "run"; runId: string; tab: string } | { page: "stage"; runId: string; query: string };
 
 function parseHash(): Route {
+  const stage = /^#\/stage\/([^/?]+)(?:\?(.*))?$/.exec(window.location.hash);
+  if (stage) return { page: "stage", runId: stage[1]!, query: stage[2] ?? "" };
   const m = /^#\/runs\/([^/?]+)(?:\/([a-z]+))?/.exec(window.location.hash);
   return m ? { page: "run", runId: m[1]!, tab: m[2] ?? "story" } : { page: "home" };
 }

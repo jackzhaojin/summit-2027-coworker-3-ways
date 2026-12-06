@@ -1,0 +1,16 @@
+{
+  "note": "Made up. The procedures the Trail Season digital twin knows (its procedural memory), drawn on the stage. Only the first step of Launch readiness is driven by a run: it needs approval status, which lives outside the twin, so the twin asks Coworker. The other steps are drawn, not run.",
+  "playbooks": [
+    {
+      "id": "launch-readiness",
+      "name": "Launch readiness",
+      "steps": ["Approvals complete", "Assets final", "Pages published", "Audience ready", "Go or no-go"],
+      "needsApprovalStatus": 0
+    },
+    {
+      "id": "campaign-intake",
+      "name": "Campaign intake",
+      "steps": ["Brief", "Budget", "Owners", "Kick-off"]
+    }
+  ]
+}

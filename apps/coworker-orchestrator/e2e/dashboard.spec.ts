@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { auditLayout } from "./layout.js";
 
 /**
  * The dashboard end to end, in a real browser, against a real server.
@@ -311,5 +312,27 @@ test("a run started in the terminal shows up live, read-only", async ({ page }) 
     await expect(page.getByText("running in the terminal")).toHaveCount(0);
   } finally {
     cli.kill();
+  }
+});
+
+test("the console at 1440 x 900 and 1920 x 1080, dark and light: no text overlaps, is cut off or runs off the page", async ({ page }) => {
+  const pages = (run: string) => ["/", `/#/runs/${run}`, `/#/runs/${run}/coworker`, `/#/runs/${run}/trace`, `/#/runs/${run}/report`];
+  for (const theme of ["dark", "light"]) {
+    await freshPrefs(page, { theme });
+    for (const size of [
+      { width: 1440, height: 900 },
+      { width: 1920, height: 1080 },
+    ]) {
+      await page.setViewportSize(size);
+      for (const url of [...pages("replay-twin-launch-readiness"), ...pages("replay-assets-collection").slice(1)]) {
+        await page.goto(url);
+        await expect(page.locator("main")).not.toContainText("Loading", { timeout: 15_000 });
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(250);
+        // The console is the operator's screen, not the stage: its floor is smaller.
+        const findings = await auditLayout(page, { floor: 11, capsFloor: 10 });
+        expect(findings, `${theme} ${size.width} ${url}`).toEqual([]);
+      }
+    }
   }
 });

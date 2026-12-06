@@ -1,0 +1,552 @@
+/* The digital twin stage (pattern 2). The frame (bar, sides, gate, Now line, beats) is the shared
+   packages/theme/stage.css; this file draws what is the twin's own. 1920 x 1080 canvas.
+   Type floor: 16 px for text with lower-case letters, 14 px for text in capitals. */
+
+.tw-svg {
+  position: absolute;
+  left: 0;
+  top: 76px;
+  overflow: visible;
+}
+.tw-svg text {
+  font-family: var(--font-body);
+}
+.tw-label {
+  font: 500 14px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  fill: var(--color-text-faint);
+}
+.tw-problem {
+  position: absolute;
+  left: 48px;
+  top: 160px;
+  font-size: 22px;
+  color: var(--color-text-muted);
+}
+
+/* ---------------------------------------------------------------- links from the twin */
+.tw-link {
+  fill: none;
+  stroke: rgb(255 255 255 / 13%);
+  stroke-width: 1.1;
+  transition: stroke var(--duration-base), stroke-width var(--duration-base);
+}
+.tw-link.hot {
+  stroke: rgb(244 241 236 / 52%);
+  stroke-width: 1.4;
+}
+.tw-node-dot {
+  fill: var(--color-text);
+}
+
+/* ---------------------------------------------------------------- the calendar */
+.tw-arc {
+  fill: none;
+  stroke: rgb(255 255 255 / 14%);
+  stroke-width: 1.2;
+}
+.tw-dot {
+  fill: #111;
+  stroke: var(--color-text-faint);
+  stroke-width: 1.6;
+  transition: fill var(--duration-base), stroke var(--duration-base);
+}
+.tw-id {
+  font: 500 15px var(--font-mono);
+  letter-spacing: 0.04em;
+  fill: var(--color-text-faint);
+}
+.tw-date {
+  font: 400 16px var(--font-mono);
+  fill: var(--color-text-faint);
+  opacity: 0.85;
+}
+.tw-name {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  fill: var(--color-text);
+}
+.tw-camp.ready .tw-dot {
+  fill: var(--color-success);
+  stroke: var(--color-success);
+}
+.tw-camp.ready .tw-id {
+  fill: var(--color-text);
+}
+.tw-camp.warn .tw-dot {
+  fill: var(--color-warning);
+  stroke: var(--color-warning);
+}
+.tw-camp.bad .tw-dot {
+  fill: var(--color-danger);
+  stroke: var(--color-danger);
+}
+.tw-camp.live .tw-dot {
+  fill: var(--color-text);
+  stroke: var(--color-text);
+}
+.tw-camp.draft .tw-dot {
+  stroke-dasharray: 3 3;
+}
+.tw-camp.focus .tw-id {
+  fill: var(--color-text);
+}
+.tw-camp.focus.none .tw-dot {
+  stroke: var(--color-text);
+}
+.tw-stem {
+  stroke: rgb(244 241 236 / 30%);
+  stroke-width: 1;
+}
+.tw-camp.ready .tw-stem {
+  stroke: rgb(159 224 192 / 55%);
+}
+.tw-halo {
+  fill: var(--color-success);
+  opacity: 0.32;
+}
+.tw-ring {
+  fill: none;
+  stroke: var(--color-success);
+  stroke-opacity: 0.5;
+}
+.tw-signal rect {
+  fill: #151515;
+  stroke: rgb(244 241 236 / 50%);
+}
+.tw-signal text {
+  font: 500 14px var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  fill: var(--color-text);
+}
+
+/* ---------------------------------------------------------------- people and episodes */
+.tw-person circle {
+  fill: #111;
+  stroke: var(--color-text-faint);
+  stroke-width: 1.4;
+  transition: fill var(--duration-base), stroke var(--duration-base);
+}
+.tw-pname {
+  font-size: 18px;
+  fill: var(--color-text-muted);
+}
+.tw-prole {
+  font: 400 16px var(--font-mono);
+  letter-spacing: 0.02em;
+  fill: var(--color-text-faint);
+}
+.tw-person.lit circle {
+  fill: var(--color-text);
+  stroke: var(--color-text);
+}
+.tw-person.lit .tw-pname {
+  fill: var(--color-text);
+  font-weight: 600;
+}
+.tw-episode text {
+  font-size: 16px;
+  fill: var(--color-text-muted);
+}
+.tw-episode circle.ok {
+  fill: var(--color-success);
+}
+.tw-episode circle.partial {
+  fill: var(--color-warning);
+}
+
+/* ---------------------------------------------------------------- playbooks */
+.tw-pbname {
+  font-size: 19px;
+  font-weight: 600;
+  fill: var(--color-text-muted);
+}
+.tw-playbook.active .tw-pbname {
+  fill: var(--color-text);
+}
+.tw-step line {
+  stroke: rgb(255 255 255 / 18%);
+  stroke-width: 1.3;
+  stroke-dasharray: 3 5;
+}
+.tw-step-dot {
+  fill: #131313;
+  stroke: var(--color-text-faint);
+  stroke-width: 1.5;
+}
+.tw-step-mark {
+  font: 600 14px var(--font-mono);
+  fill: var(--color-text-faint);
+}
+.tw-step-name {
+  font-size: 16px;
+  fill: var(--color-text-faint);
+}
+.tw-step.on .tw-step-dot {
+  stroke: var(--color-accent);
+}
+.tw-step.on .tw-step-mark {
+  fill: var(--color-accent);
+}
+.tw-step.on .tw-step-name,
+.tw-step.done .tw-step-name,
+.tw-step.blocked .tw-step-name,
+.tw-step.next .tw-step-name {
+  fill: var(--color-text);
+}
+.tw-step-halo {
+  fill: var(--color-accent);
+  opacity: 0.4;
+  animation: tw-breathe 1.4s ease-in-out infinite;
+}
+.tw-step.done .tw-step-dot {
+  fill: var(--color-success);
+  stroke: var(--color-success);
+}
+.tw-step.done .tw-step-mark {
+  fill: #111;
+}
+.tw-step.blocked .tw-step-dot {
+  fill: var(--color-warning);
+  stroke: var(--color-warning);
+}
+.tw-step.blocked .tw-step-mark {
+  fill: #111;
+}
+.tw-step.unknown .tw-step-dot {
+  stroke-dasharray: 3 3;
+  stroke: var(--color-text-muted);
+}
+.tw-step.next .tw-step-dot {
+  stroke: var(--color-text);
+}
+.tw-step.next line,
+.tw-step.done + .tw-step line {
+  stroke: var(--color-text-muted);
+  stroke-dasharray: none;
+}
+
+/* ---------------------------------------------------------------- the bridge and the twin */
+.tw-bridge {
+  stroke-width: 2;
+  opacity: 0.25;
+  transition: opacity var(--duration-base);
+}
+.tw-bridge.on {
+  opacity: 1;
+}
+.tw-bridge-glow {
+  stroke-width: 8;
+  opacity: 0.35;
+}
+.tw-tool {
+  font: 400 17px var(--font-mono);
+  fill: var(--color-text-muted);
+}
+.tw-core-glow {
+  fill: var(--color-text);
+  opacity: 0.07;
+}
+.tw-core-ring {
+  fill: none;
+  stroke: rgb(255 255 255 / 7%);
+}
+.tw-core-ring.dashed {
+  stroke: rgb(255 255 255 / 13%);
+  stroke-dasharray: 2 7;
+}
+.tw-core {
+  fill: url(#tw-core);
+  stroke: rgb(244 241 236 / 85%);
+  stroke-width: 1.5;
+}
+.tw-core.thinking {
+  animation: tw-think 2.2s ease-in-out infinite;
+}
+.tw-core-name {
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  fill: var(--color-text);
+}
+.tw-core-sub {
+  font: 500 14px var(--font-mono);
+  letter-spacing: 0.08em;
+  fill: var(--color-text-faint);
+}
+
+.tw-flow {
+  position: absolute;
+  left: 760px;
+  width: 480px;
+  height: 12px;
+  pointer-events: none;
+}
+.tw-flow i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  opacity: 0;
+}
+.tw-flow.dir-out i {
+  background: #ff8a7c;
+  box-shadow: 0 0 14px 3px rgb(235 16 0 / 75%);
+  animation: tw-out 1.8s linear infinite;
+}
+.tw-flow.dir-back i {
+  background: var(--color-text);
+  box-shadow: 0 0 14px 3px rgb(244 241 236 / 45%);
+  animation: tw-back 1.8s linear infinite;
+}
+.tw-flow i:nth-child(2) {
+  animation-delay: 0.6s;
+}
+.tw-flow i:nth-child(3) {
+  animation-delay: 1.2s;
+}
+
+/* ---------------------------------------------------------------- Adobe's side */
+.tw-ask {
+  left: 1352px;
+  top: 132px;
+  width: 520px;
+}
+.tw-ask p {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--color-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tw-approval {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  color: var(--color-text-muted);
+}
+.tw-approval.ok {
+  color: var(--color-success);
+}
+.tw-approval.wait {
+  color: var(--color-warning);
+}
+.tw-approval.bad {
+  color: var(--color-danger);
+}
+.tw-approval i {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-success);
+  color: #111;
+  display: grid;
+  place-items: center;
+  font: 700 14px/1 var(--font-body);
+  font-style: normal;
+}
+.tw-cw {
+  position: absolute;
+  left: 1352px;
+  top: 430px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.tw-cw h2 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.tw-cw-sub {
+  margin-top: 9px;
+  display: flex;
+  gap: 8px;
+}
+.tw-answer {
+  left: 1352px;
+  top: 534px;
+  width: 520px;
+  height: 346px;
+}
+.tw-answer h3 {
+  margin: 0 0 12px;
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tw-row {
+  display: grid;
+  grid-template-columns: 14px 76px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--color-line);
+  font-size: 18px;
+}
+.tw-row i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-success);
+  box-shadow: 0 0 12px rgb(159 224 192 / 70%);
+}
+.tw-row-id {
+  font: 500 15px/1 var(--font-mono);
+  color: var(--color-text-muted);
+  letter-spacing: 0.04em;
+}
+.tw-row-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tw-row-when {
+  font: 400 16px/1 var(--font-mono);
+  color: var(--color-text-faint);
+}
+.tw-more {
+  padding: 6px 0 0 26px;
+  font-size: 16px;
+  color: var(--color-text-faint);
+}
+.tw-rest {
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 16px;
+  color: var(--color-text-muted);
+}
+.tw-rest span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.tw-rest i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.tw-rest i.warn {
+  background: var(--color-warning);
+}
+.tw-rest i.bad {
+  background: var(--color-danger);
+}
+.tw-rest i.draft {
+  border: 1.5px dashed var(--color-text-faint);
+}
+.tw-rest i.live {
+  background: var(--color-text);
+}
+.tw-text p {
+  margin: 0 0 8px;
+  font-size: 17px;
+  color: var(--color-text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tw-questions {
+  margin: 0;
+  padding-left: 22px;
+  font-size: 18px;
+  line-height: 1.45;
+}
+.tw-questions li + li {
+  margin-top: 8px;
+}
+.tw-open,
+.tw-foot {
+  position: absolute;
+  left: 24px;
+  bottom: 18px;
+  font-size: 17px;
+}
+.tw-open {
+  color: var(--color-text);
+  text-decoration: none;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  border-bottom: 1px solid var(--color-line-strong);
+  padding-bottom: 2px;
+}
+.tw-open:hover {
+  color: var(--color-accent);
+  border-color: currentColor;
+}
+.tw-foot {
+  right: 24px;
+  color: var(--color-text-faint);
+  font-size: 16px;
+}
+
+/* ---------------------------------------------------------------- motion */
+@keyframes tw-out {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(468px);
+    opacity: 0;
+  }
+}
+@keyframes tw-back {
+  0% {
+    transform: translateX(468px);
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+}
+@keyframes tw-breathe {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+@keyframes tw-think {
+  0%,
+  100% {
+    stroke-opacity: 0.85;
+  }
+  50% {
+    stroke-opacity: 0.35;
+  }
+}

@@ -113,7 +113,7 @@ export function CoworkerCard({ c, view, now, compact = false, turnNo }: { c: Cal
               <SuspendRaw suspend={suspend} />
             </div>
           )}
-          <div className={cx("cw-answer", !expanded && "clamped")}>
+          <div className={cx("cw-answer", !expanded && "clamped")} data-clamp={!expanded ? "" : undefined}>
             <Markdown text={t.answer || t.turn.response || ""} />
           </div>
           {compact && (

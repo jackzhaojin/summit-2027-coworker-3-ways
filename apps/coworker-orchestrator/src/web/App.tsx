@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api } from "./api";
 import { Home } from "./components/Home";
 import { RunPage } from "./components/RunPage";
+import { parseStageOptions, StagePage } from "./components/Stage";
 import { go, makeMask, MaskContext, useHealth, usePrefs, useRoute } from "./hooks";
 
 export function App() {
@@ -30,20 +31,41 @@ export function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [prefs, setPrefs]);
 
+  if (route.page === "stage") {
+    return (
+      <MaskContext.Provider value={mask}>
+        {status === "needs-token" ? (
+          <main className="main">
+            <TokenGate />
+          </main>
+        ) : !ready ? (
+          <div className="page-loading">Loading...</div>
+        ) : (
+          <StagePage key={`${route.runId}?${route.query}`} runId={route.runId} options={parseStageOptions(route.query)} />
+        )}
+      </MaskContext.Provider>
+    );
+  }
+
   return (
     <MaskContext.Provider value={mask}>
       <div className="app">
         <header className="topbar">
           <button className="brand" onClick={() => go("#/")} title="Home">
-            <span className="brand-mark" aria-hidden>
-              <span className="actor-dot claude" />
-              <span className="actor-dot coworker" />
+            <span className="st-mark" aria-hidden>
+              <i />
+              <i />
             </span>
             <span className="brand-text">
               <strong>Agent + Coworker</strong>
-              <span className="brand-sub">Claude Agent SDK orchestrates. Adobe CX Coworker brings the Adobe know-how.</span>
             </span>
+            <span className="st-tag console-tag">console</span>
           </button>
+          <span className="topbar-pattern operator-only">
+            <b>PATTERN 02</b>
+            <strong>Inbound</strong>
+            <span>an outside agent uses Coworker, over MCP</span>
+          </span>
           <div className="topbar-right">
             <label className="toggle" title="Mask org ids, user ids, episode ids and emails (m)">
               <input type="checkbox" checked={prefs.mask} onChange={(e) => setPrefs({ mask: e.target.checked })} />

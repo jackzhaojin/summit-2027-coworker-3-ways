@@ -1,4 +1,5 @@
 import type { GlobalFeedMessage, RunEvent, RunRequest, RunSummary } from "../shared/events";
+import type { TwinMemory } from "../shared/stage";
 
 export interface Health {
   app: string;
@@ -42,6 +43,7 @@ const post = (url: string, body: unknown) =>
 export const api = {
   health: () => fetch("/api/health").then((r) => json<Health>(r)),
   samples: () => fetch("/api/samples").then((r) => json<Sample[]>(r)),
+  twin: () => fetch("/api/twin").then((r) => json<TwinMemory>(r)),
   runs: () => fetch("/api/runs").then((r) => json<RunSummary[]>(r)),
   run: (id: string) => fetch(`/api/runs/${id}`).then((r) => json<{ events: RunEvent[]; summary: RunSummary; fixture: boolean; external?: boolean }>(r)),
   start: (req: Partial<RunRequest> & { goal: string }) => post("/api/runs", req).then((r) => json<{ runId: string }>(r)),

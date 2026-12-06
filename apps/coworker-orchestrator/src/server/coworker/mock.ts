@@ -21,6 +21,7 @@ import { createSdkMcpServer, tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 import type { CoworkerTurn, ResolvedAxes } from "../../shared/events.js";
 import type { McpTool } from "./mcp-http.js";
+import { approvalsAnswer } from "./mock-approvals.js";
 
 export const MOCK_ORG_ID = "00000000000000000000DEMO@AdobeOrg";
 export const MOCK_ORG_NAME = "Kestrel & Fern Outfitters";
@@ -227,6 +228,11 @@ export class MockCoworkerBrain {
         );
       }
       return done(glue("Thanks, continuing with your answer.") + "# Noted\n\nI used your answer and finished the request.");
+    }
+
+    // Campaign approval status, as Coworker answers it through the campaign-approvals plugin.
+    if (has(msg, "campaign approval", "approved and ready", "ready to launch", "approval status")) {
+      return done(glue("I'll check the campaign approvals plugin.", "Reading the status of every campaign, read only.") + approvalsAnswer());
     }
 
     if (has(msg, "what can you", "what you can", "capabilit", "get started", "help me get")) {

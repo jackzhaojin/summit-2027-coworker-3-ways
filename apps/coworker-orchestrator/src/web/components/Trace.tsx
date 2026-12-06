@@ -119,6 +119,8 @@ function Metrics({ view, now }: { view: RunView; now: number }) {
     ["Denied calls", String(denials)],
   ];
   const share = (ms: number) => `${Math.max(0, Math.min(100, (ms / Math.max(total, 1)) * 100)).toFixed(1)}%`;
+  /** Wide enough to hold its word: a narrower segment shows only its colour, and its title. */
+  const wide = (ms: number) => ms / Math.max(total, 1) >= 0.12;
   return (
     <Card title="Run metrics">
       <div className="tiles">
@@ -130,9 +132,17 @@ function Metrics({ view, now }: { view: RunView; now: number }) {
         ))}
       </div>
       <div className="share" title="Where the wall time went (overlaps are possible)">
-        {api !== undefined && <span className="seg claude" style={{ width: share(api) }}>Model</span>}
-        <span className="seg coworker" style={{ width: share(cwMs) }}>Coworker</span>
-        <span className="seg human" style={{ width: share(peopleMs) }}>People</span>
+        {api !== undefined && (
+          <span className="seg claude" style={{ width: share(api) }} title={`Model ${share(api)}`}>
+            {wide(api) ? "Model" : ""}
+          </span>
+        )}
+        <span className="seg coworker" style={{ width: share(cwMs) }} title={`Coworker ${share(cwMs)}`}>
+          {wide(cwMs) ? "Coworker" : ""}
+        </span>
+        <span className="seg human" style={{ width: share(peopleMs) }} title={`People ${share(peopleMs)}`}>
+          {wide(peopleMs) ? "People" : ""}
+        </span>
       </div>
     </Card>
   );

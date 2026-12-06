@@ -124,27 +124,12 @@ body.presenter .operator-only {
   cursor: pointer;
   text-align: left;
 }
-.brand-mark {
-  display: inline-flex;
-}
-.brand-mark .actor-dot {
-  width: 18px;
-  height: 18px;
-}
-.brand-mark .actor-dot + .actor-dot {
-  margin-left: -7px;
-  opacity: 0.9;
-}
 .brand-text {
   display: flex;
   flex-direction: column;
 }
 .brand-text strong {
   font-size: 1.05em;
-}
-.brand-sub {
-  color: var(--muted);
-  font-size: 0.82em;
 }
 .topbar-right {
   display: flex;
@@ -1864,9 +1849,6 @@ body.presenter .deliverable {
   .actor-link {
     display: none;
   }
-  .brand-sub {
-    display: none;
-  }
   .main {
     padding: 14px;
   }
@@ -1993,12 +1975,6 @@ input[type="radio"] {
 .topbar {
   background: color-mix(in srgb, var(--bg) 84%, transparent);
 }
-.brand-mark .actor-dot.claude {
-  background: var(--color-text-faint);
-}
-.brand-mark .actor-dot.coworker {
-  background: var(--color-fill);
-}
 .btn {
   border-radius: var(--radius-pill);
   background: transparent;
@@ -2036,4 +2012,248 @@ input[type="radio"] {
 .tab.on {
   color: var(--text);
   border-bottom-color: var(--color-fill);
+}
+
+/* ------------------------------------------------------------ the console (v0.2.0)
+
+   The operator's console wears the stage's grammar: the mark, a mono tag, the pattern in the
+   bar, small uppercase mono labels for section heads, thin lines, one red. */
+
+.topbar {
+  justify-content: flex-start;
+  gap: 18px;
+  min-height: 60px;
+  padding: 0 28px;
+}
+.topbar-right {
+  margin-left: auto;
+}
+.brand {
+  gap: 14px;
+  align-items: center;
+}
+.brand .st-mark i {
+  width: 16px;
+  height: 16px;
+}
+.brand-text strong {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.console-tag {
+  font-size: 11px;
+  padding: 5px 8px;
+}
+.topbar-pattern {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-left: 18px;
+  border-left: 1px solid var(--color-line-mid);
+  font-size: 14px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar-pattern b {
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--color-accent);
+}
+.topbar-pattern strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.toggle {
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.topbar .btn.ghost.small {
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 7px 12px;
+  border-color: var(--border-2);
+}
+@media (max-width: 1100px) {
+  .topbar-pattern {
+    display: none;
+  }
+}
+
+.hero h1 {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+.hero p {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+.card {
+  border-radius: var(--radius-lg);
+  border-color: var(--color-line);
+}
+.card-head h3 {
+  font: 500 11.5px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+.ticket {
+  background: transparent;
+  border-color: var(--color-line-mid);
+}
+.ticket:hover {
+  border-color: var(--color-line-strong);
+}
+.ticket.selected {
+  border-color: var(--color-text);
+  box-shadow: none;
+  background: var(--color-surface-raised);
+}
+.ticket-ref {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.06em;
+  color: var(--color-text-faint);
+}
+.ticket-tag {
+  font: 500 10.5px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  border: 1px solid rgb(255 90 72 / 40%);
+  border-radius: var(--radius-pill);
+  padding: 2px 7px;
+}
+.ticket.twin {
+  border-color: rgb(255 90 72 / 35%);
+}
+.ticket.twin.selected {
+  border-color: var(--color-accent);
+}
+
+.runlist li {
+  position: relative;
+}
+.runrow-stage {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  z-index: 1;
+  font: 500 10.5px/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-text-faint);
+  border: 1px solid var(--color-line-mid);
+  border-radius: var(--radius-pill);
+  padding: 5px 9px;
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+.runlist li:hover .runrow-stage,
+.runrow-stage:focus-visible {
+  opacity: 1;
+}
+.runrow-stage:hover {
+  color: var(--color-accent);
+  border-color: currentColor;
+}
+
+/* Coworker's answer: a red rule, not a red wash */
+.cw-answer {
+  background: var(--panel-2);
+  border-left: 2px solid var(--coworker);
+  border-radius: 0 8px 8px 0;
+}
+.cw-answer.clamped::after {
+  background: linear-gradient(transparent, var(--panel-2));
+}
+.card.tone-coworker {
+  border-top: 2px solid var(--coworker);
+}
+
+/* The console's type floor: 11 px for text with lower-case letters, 10 px for text in capitals.
+   max() keeps each class's own size where that is larger (presenter mode, a big parent). */
+code,
+pre {
+  font-size: max(11px, 0.86em);
+}
+.small {
+  font-size: max(11px, 0.86em);
+}
+.chip {
+  font-size: max(11px, 0.82em);
+}
+.chip.small,
+.axis {
+  font-size: max(11px, 0.76em);
+}
+.json.small {
+  font-size: max(11px, 0.78em);
+}
+.actor-tag {
+  font-size: max(11px, 0.86em);
+}
+.share {
+  font-size: max(11px, 0.72em);
+}
+.wf-label {
+  font-size: max(11px, 0.92em);
+}
+.wf-tick {
+  font-size: max(11px, 0.85em);
+}
+.src,
+.lg,
+.wf-legend,
+.ev-type {
+  font-size: max(11px, 1em);
+}
+.mode-badge {
+  font-size: max(10px, 0.72em);
+}
+.mode-badge.small {
+  font-size: max(10px, 0.66em);
+}
+.pill {
+  font-size: max(10px, 0.8em);
+}
+.decision {
+  font-size: max(10px, 0.78em);
+}
+.tile span {
+  font-size: max(11px, 0.76em);
+}
+.stats span {
+  font-size: max(11px, 0.78em);
+}
+.memory .src {
+  font-size: max(11px, 0.78em);
+}
+
+/* the console's bar on a phone: the mark and title, then the toggles, nothing cut off */
+@media (max-width: 760px) {
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 8px 14px;
+  }
+  .console-tag {
+    display: none;
+  }
+  .topbar-right {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
 }

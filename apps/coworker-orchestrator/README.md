@@ -127,6 +127,19 @@ So the agent asks Coworker for its plan in the same message as the change. It ne
   - **Dark / Light** (`t`);
   - **Replay** on any finished run: 1x to 16x, scrub, Space to play and pause; long waits are shortened.
 
+## The stage: a digital twin that uses Coworker (pattern 2)
+
+Since v0.2.0. Open any run full screen at `#/stage/<run-id>`, or press **Open on the stage** on its run page (**Stage** on a run in the list). It is drawn at 1920 x 1080 and scaled to the window, for a room or a recording.
+
+It draws the agent as a made-up firm's **digital twin**: the firm's memory on the left, outside Adobe (the campaign calendar, its people, its playbooks, its past runs), Adobe on the right, and the call crossing an MCP gate between them. The twin is an illustration; the run is real (live, or a recording of one), and every lit thing on screen comes from the run's own events:
+
+- **What the twin knows** comes from `GET /api/twin`: the calendar (ids, names, launch dates) and people (by role) from the made-up campaign data the [campaign approvals MCP server](../../mcp-servers/campaign-approvals/) serves, and the playbooks from `fixtures/twin/playbooks.json`. **No approval status**: that lives in the approvals system outside Adobe. A campaign is coloured only from what Coworker answers; one its answer does not clearly place stays uncoloured.
+- **The beats:** Signal, Plan, Ask, Approve, Answer, Learn, Done. A finished run plays back with every beat held about 3 s; a run in progress is followed live and stays at its end when it finishes. The **Now** line says what just happened in one sentence.
+- **It says only what happened:** "A person approved this call" only when a person did; a policy allowance says so; a mock run shows MOCK COWORKER; the launch countdown is computed from the run's start (US Eastern) and the data. "Open the same chat in Coworker" links the conversation the twin started, where it reads like any chat a person typed.
+- **The work item:** the sample **TS-102 · digital twin** ("Check launch readiness"), whose details hold the twin's playbook. Against the mock Coworker it is answered from the same data file; `fixtures/replays/replay-twin-launch-readiness.jsonl` is such a run, so the stage works with no Claude token and no Adobe access.
+- **Controls** appear only when the mouse moves: Play or Pause (Space), Back and Next beat (left and right arrows), Restart (`r`), 1x or 2x, and Run page (Esc). `?beat=answer` stops at a beat; `?speed=2`; `?controls=0` never shows the strip.
+- **Masking** works as on every page: the stage waits for the mask terms before it shows run data.
+
 ## Triggers
 
 Anything that can POST JSON can start a run. The generic webhook maps the usual ticket fields (title or summary, description or body, id or key, url, requester or reporter):
@@ -188,7 +201,9 @@ npm run test:e2e
   - the HTTP API: guards, remote access, SSE, webhooks, static files;
   - the rule checker, the shipped fixtures, config and the child-env allowlist, the prompt, the mock and id masking.
 - **`npm run check:runs`:** checks every run log in `.runs/` and `fixtures/replays/` against the run rules in `src/shared/check.ts`. The rules: events in order; every call answered; no call that the policy denies; approvals given; Coworker's questions relayed and answered word for word; no widget-only tool; steps closed; an outcome; evidence for learnings; no secrets. The same checks are shown on the Trace tab of every run.
-- **`npm run test:e2e`:** the dashboard in a real browser (Playwright, Chromium; install it once with `npx playwright install chromium`), against its own server on port 4390 and its own run folder. Recorded runs need nothing. Five tests start real agent runs against the mock Coworker and skip without a Claude token: approvals and a plan relay answered in the UI, a brief answered in the question form, a new AEM Assets collection approved through Coworker's plan, Stop, and a terminal run followed live. Output goes to `.playwright-cli/`.
+- **`npm run test:e2e`:** the dashboard and the stage in a real browser (Playwright, Chromium; install it once with `npx playwright install chromium`), against its own server on port 4390 and its own run folder. Recorded runs need nothing. Six tests start real agent runs against the mock Coworker and skip without a Claude token: approvals and a plan relay answered in the UI, a brief answered in the question form, a new AEM Assets collection approved through Coworker's plan, Stop, a terminal run followed live, and a twin run followed live on the stage. Output goes to `.playwright-cli/`.
+  - **The stage** (`e2e/stage.spec.ts`): the twin's memory carries no approval status; a recorded run plays its beats in order, each held; nothing is coloured before Coworker answers and every campaign is coloured as the data file says after; only what the run did is claimed (mock, policy, the countdown); pausing at a beat is repeatable; keys and the hidden controls; masking; and every real Coworker answer recorded on the machine read against the data file (skips in a fresh clone). Expected values are computed from the data file with the approvals server's rules, never by naming a campaign.
+  - **Layout** (`e2e/layout.ts`): every beat of the stage at 1920 x 1080, 1440 x 900 and 1280 x 720, and every console page (home, story, Coworker, trace, report) at 1440 x 900 and 1920 x 1080 in both themes: no visible text overlaps other text, runs off the frame or is cut off without an ellipsis or a clamp, and none is under the type floor (stage: 16 px for text with lower-case letters, 14 px for capitals; console: 11 px and 10 px). Every run the server has also opens on the stage without a fault.
 
 ### Live integration tests
 
@@ -227,7 +242,7 @@ Tested on macOS on 2026-12-04 and 2026-12-05 (US Eastern), Agent SDK 0.3.337 (Cl
   - 12 agent runs: every sample work item, ask mode approved and denied, Coworker's questions relayed word for word, runs in the dashboard with the question form, and a failed Coworker call that the agent retried;
   - `npm run test:live` 6 of 6 and the live browser test 1 of 1, both run again after the change round, with `AEM_MCP=on`;
   - one change Jack approved, in AEM Assets: a new, empty collection, asked for through the agent run in the dashboard. Coworker's plan was approved and Coworker made the create call, but AEM rejected it: the call needs a type field that Coworker's schema does not show. A follow-up stopped before any write. A last attempt named the field's values from Adobe's experimental Assets API, but Coworker left them out of its call, and AEM rejected it the same way. AEM was read after each run: nothing changed.
-  - later the same day, two more read-only calls, one conversation each, which makes 44 in 26: the probe (`npm run probe`) and one run from the dashboard. In both, Coworker fetched its answer from [our MCP server](../../mcp-servers/campaign-approvals/), so pattern 2 and pattern 3 chain together.
+  - later the same day, three more read-only calls, one conversation each, which makes 45 in 27: the probe (`npm run probe`), one run from the dashboard, and the digital twin's run on the stage (v0.2.0). In all three, Coworker fetched its answer from [our MCP server](../../mcp-servers/campaign-approvals/), so pattern 2 and pattern 3 chain together.
 - Live, read-only, through the SDK with the legacy handshake: the `core_list_*` lookups, and Adobe's AEM MCP server (`AEM_MCP=on`; reads only, the write tools never offered to the model).
 
 Not tested:

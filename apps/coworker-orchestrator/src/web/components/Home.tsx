@@ -79,8 +79,11 @@ export function Home({ health }: { health?: Health }) {
           <Card title="1. Pick a work item" right={<span className="muted small">a trigger: ticket, webhook or form</span>}>
             <div className="inbox">
               {samples.map((s) => (
-                <button key={s.name} className={cx("ticket", picked === s.name && "selected")} onClick={() => pick(s)}>
-                  <span className="ticket-ref">{s.trigger.ref ?? s.name}</span>
+                <button key={s.name} className={cx("ticket", picked === s.name && "selected", s.trigger.source === "twin:calendar" && "twin")} onClick={() => pick(s)}>
+                  <span className="ticket-ref">
+                    {s.trigger.ref ?? s.name}
+                    {s.trigger.source === "twin:calendar" && <span className="ticket-tag">digital twin</span>}
+                  </span>
                   <span className="ticket-title">{s.goal}</span>
                   <span className="ticket-meta">{s.trigger.requester ?? "sample"}</span>
                 </button>
@@ -220,6 +223,9 @@ function RunList({ runs }: { runs: RunSummary[] }) {
     <ul className="runlist">
       {runs.map((r) => (
         <li key={r.runId}>
+          <a href={`#/stage/${r.runId}`} className="runrow-stage" title="Open this run on the stage">
+            Stage
+          </a>
           <a href={`#/runs/${r.runId}`} className="runrow">
             <div className="runrow-top">
               <StatusPill status={r.waitingOnHuman ? "waiting" : r.status} fixture={r.fixture} />

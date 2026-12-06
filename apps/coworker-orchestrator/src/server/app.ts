@@ -20,6 +20,7 @@ import { readTokens } from "./coworker/oauth.js";
 import { getServer } from "./coworker/servers.js";
 import type { RunManager } from "./runs/run-manager.js";
 import { listSamples, parseRunRequest, webhookToRequest } from "./triggers.js";
+import { loadTwin } from "./twin.js";
 
 export interface AppOptions {
   manager: RunManager;
@@ -137,6 +138,15 @@ export function createApp(opts: AppOptions): Hono {
   });
 
   app.get("/api/samples", (c) => c.json(listSamples()));
+
+  // What the digital twin knows, for the stage: calendar, people, playbooks. No approval status.
+  app.get("/api/twin", (c) => {
+    try {
+      return c.json(loadTwin());
+    } catch (e) {
+      return httpError(c, 500, `Could not read the twin's memory: ${(e as Error).message}`);
+    }
+  });
 
   // ------------------------------------------------------------ runs
   app.get("/api/runs", (c) => c.json(manager.list()));
