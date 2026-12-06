@@ -1,0 +1,516 @@
+/*
+ * The stage frame: what every full-screen demo screen shares (the digital twin for pattern 2,
+ * the call board for pattern 3). Load it after theme.css. Classes start with st- so they never
+ * meet an app's own.
+ *
+ * Every stage is drawn on a 1920 x 1080 canvas and scaled to fit the window, so a recording at
+ * 1080p is pixel for pixel what was designed. The app sets --st-scale on .st-viewport:
+ * min(innerWidth / 1920, innerHeight / 1080).
+ *
+ * The grammar, the same on every stage:
+ * - the firm (outside Adobe) on the left, Adobe on the right, a red boundary between them, and
+ *   an MCP gate where a call crosses it;
+ * - a top bar: the mark, what this screen is, the pattern, the clock, and LIVE or REPLAY;
+ * - a "Now" line at the bottom that says in one sentence what just happened, beside the beats.
+ *
+ * Type floor at 1920 x 1080: 16 px for any text with lower-case letters; 14 px only for text set
+ * in capitals (uppercase mono labels, ids, digits).
+ */
+
+.st-viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-bg-alt);
+  color: var(--color-text);
+  font: 400 18px/1.5 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+.st-canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  transform: translate(-50%, -50%) scale(var(--st-scale, 1));
+  background: var(--color-bg-alt);
+}
+.st-canvas *,
+.st-canvas *::before,
+.st-canvas *::after {
+  box-sizing: border-box;
+}
+
+/* ------------------------------------------------------------------ ground */
+.st-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(760px 620px at var(--st-glow-x, 1610px) var(--st-glow-y, 420px), rgb(235 16 0 / var(--st-glow, 14%)), transparent 66%),
+    radial-gradient(900px 700px at 640px 420px, rgb(244 241 236 / 4.5%), transparent 68%),
+    var(--color-bg-alt);
+  transition: background var(--duration-base);
+}
+.st-dots {
+  position: absolute;
+  left: 0;
+  top: 76px;
+  width: 1296px;
+  height: 832px;
+  background-image: radial-gradient(rgb(255 255 255 / 9%) 1px, transparent 1.3px);
+  background-size: 32px 32px;
+  -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 48%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 62% 60% at 50% 48%, #000 30%, transparent 100%);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ labels, chips, cards */
+.st-label {
+  font: 500 14px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+.st-mono {
+  font-family: var(--font-mono);
+}
+.st-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 500 16px/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-line-mid);
+  border-radius: var(--radius-pill);
+  padding: 7px 12px;
+  white-space: nowrap;
+}
+.st-chip.red {
+  color: var(--color-accent);
+  border-color: rgb(255 90 72 / 45%);
+}
+.st-chip.gold {
+  color: var(--color-warning);
+  border-color: rgb(240 207 142 / 45%);
+  border-style: dashed;
+}
+.st-card {
+  position: absolute;
+  background: rgb(27 27 27 / 78%);
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  padding: 22px 24px;
+  backdrop-filter: blur(6px);
+}
+.st-card > .st-label:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+/* ------------------------------------------------------------------ top bar */
+.st-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 76px;
+  padding: 0 48px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid var(--color-line);
+}
+.st-mark {
+  display: flex;
+  flex: none;
+}
+.st-mark i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-text);
+}
+.st-mark i + i {
+  margin-left: -6px;
+  background: var(--color-fill);
+  box-shadow: 0 0 18px rgb(235 16 0 / 60%);
+}
+.st-title {
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.st-title span {
+  color: var(--color-text-faint);
+  font-weight: 400;
+}
+.st-tag {
+  font: 500 14px/1 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  white-space: nowrap;
+}
+.st-pattern {
+  margin-left: 18px;
+  padding-left: 24px;
+  border-left: 1px solid var(--color-line-mid);
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 19px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.st-pattern b {
+  font: 500 14px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  color: var(--color-accent);
+}
+.st-pattern strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.st-spacer {
+  flex: 1;
+}
+.st-clock {
+  font: 400 16px/1 var(--font-mono);
+  color: var(--color-text-faint);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.st-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font: 500 14px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 9px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+.st-badge i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.st-badge.live {
+  color: var(--color-success);
+  background: var(--color-success-soft);
+}
+.st-badge.live i {
+  animation: st-beat 1.6s ease-in-out infinite;
+}
+.st-badge.replay,
+.st-badge.mock {
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
+}
+.st-badge.mock {
+  border-style: dashed;
+}
+.st-badge.idle {
+  color: var(--color-text-faint);
+}
+
+/* ------------------------------------------------------------------ the two sides */
+.st-side {
+  position: absolute;
+  top: 104px;
+}
+.st-side.firm {
+  left: 48px;
+}
+.st-side.adobe {
+  left: 1340px;
+  color: var(--color-accent);
+}
+.st-side b {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+.st-boundary {
+  position: absolute;
+  left: 1296px;
+  top: 76px;
+  width: 1px;
+  height: 832px;
+  background: linear-gradient(to bottom, transparent, rgb(255 90 72 / 55%) 12%, rgb(255 90 72 / 55%) 86%, transparent);
+}
+/* the MCP gate, centred on the boundary: set top */
+.st-gate {
+  position: absolute;
+  left: 1252px;
+  width: 88px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 19px;
+  background: #131313;
+  border: 1.5px solid var(--color-accent);
+  font: 600 15px/1 var(--font-mono);
+  letter-spacing: 0.16em;
+  color: var(--color-accent);
+  transition: box-shadow var(--duration-base);
+}
+.st-gate.hot {
+  box-shadow: 0 0 0 6px rgb(235 16 0 / 16%), 0 0 30px rgb(235 16 0 / 55%);
+}
+
+/* the Coworker tile */
+.st-cw-tile {
+  width: 76px;
+  height: 76px;
+  flex: none;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #ff3b2b, #c40d00);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 14%) inset, 0 0 46px rgb(235 16 0 / 62%), 0 0 120px rgb(235 16 0 / 30%);
+  transition: filter var(--duration-base), box-shadow var(--duration-base);
+}
+.st-cw-tile::after {
+  content: "";
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+}
+.st-cw-tile.idle {
+  filter: saturate(0.35) brightness(0.6);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 10%) inset;
+}
+.st-cw-tile.working {
+  animation: st-glow 1.4s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------------ the Now line and the beats */
+.st-now {
+  position: absolute;
+  left: 0;
+  top: 908px;
+  width: 1920px;
+  height: 172px;
+  border-top: 1px solid var(--color-line);
+  padding: 28px 48px 0;
+  display: flex;
+  gap: 56px;
+  background: linear-gradient(to bottom, rgb(17 17 17 / 60%), rgb(11 11 11 / 90%));
+}
+.st-say {
+  width: 1040px;
+  flex: none;
+}
+.st-say .st-label {
+  margin-bottom: 16px;
+  display: flex;
+  gap: 14px;
+}
+.st-say .st-label b {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+.st-say p {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.st-say p em {
+  font-style: normal;
+  color: var(--color-success);
+}
+.st-say p em.red {
+  color: var(--color-accent);
+}
+.st-beats {
+  flex: 1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  align-content: start;
+  padding-top: 34px;
+  position: relative;
+}
+.st-beats::before {
+  content: "";
+  position: absolute;
+  left: calc(50% / var(--st-beats, 7));
+  right: calc(50% / var(--st-beats, 7));
+  top: 41px;
+  height: 1px;
+  background: var(--color-line-mid);
+}
+.st-beats::after {
+  content: "";
+  position: absolute;
+  left: calc(50% / var(--st-beats, 7));
+  width: calc((100% - 100% / var(--st-beats, 7)) * var(--st-progress, 0));
+  top: 41px;
+  height: 1px;
+  background: var(--color-text-muted);
+  transition: width var(--duration-base) var(--ease-standard);
+}
+.st-beat {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  position: relative;
+  z-index: 1;
+}
+.st-beat i {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--color-bg-alt);
+  border: 1.5px solid var(--color-line-strong);
+  transition: background var(--duration-base), border-color var(--duration-base), box-shadow var(--duration-base);
+}
+.st-beat span {
+  font: 500 14px/1 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+  white-space: nowrap;
+}
+.st-beat.done i {
+  background: var(--color-text);
+  border-color: var(--color-text);
+}
+.st-beat.done span {
+  color: var(--color-text-muted);
+}
+.st-beat.person i {
+  background: var(--color-success);
+  border-color: var(--color-success);
+}
+.st-beat.warn i {
+  background: var(--color-warning);
+  border-color: var(--color-warning);
+}
+.st-beat.bad i {
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+}
+.st-beat.skip i {
+  border-style: dashed;
+}
+.st-beat.on i {
+  background: var(--color-fill);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 6px rgb(235 16 0 / 20%), 0 0 22px rgb(235 16 0 / 80%);
+}
+.st-beat.on span {
+  color: var(--color-accent);
+}
+.st-beat.on.wait i {
+  animation: st-glow 1.4s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------------ controls (hidden until the mouse moves) */
+.st-controls {
+  position: absolute;
+  right: 48px;
+  bottom: 186px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  border-radius: var(--radius-pill);
+  background: rgb(27 27 27 / 92%);
+  border: 1px solid var(--color-line-mid);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity var(--duration-base), transform var(--duration-base);
+  pointer-events: none;
+}
+.st-viewport.show-controls .st-controls {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.st-controls button,
+.st-controls a {
+  font: 500 14px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  padding: 9px 13px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.st-controls button:hover,
+.st-controls a:hover {
+  color: var(--color-text);
+  border-color: var(--color-line-mid);
+}
+.st-controls button.on {
+  color: var(--color-on-fill);
+  background: var(--color-fill);
+}
+
+/* ------------------------------------------------------------------ motion */
+@keyframes st-beat {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent);
+  }
+  60% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, currentColor 0%, transparent);
+  }
+}
+@keyframes st-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 14%) inset, 0 0 36px rgb(235 16 0 / 50%), 0 0 90px rgb(235 16 0 / 22%);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 20%) inset, 0 0 60px rgb(235 16 0 / 80%), 0 0 150px rgb(235 16 0 / 40%);
+  }
+}
+@keyframes st-flow {
+  from {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-canvas *,
+  .st-canvas *::before,
+  .st-canvas *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

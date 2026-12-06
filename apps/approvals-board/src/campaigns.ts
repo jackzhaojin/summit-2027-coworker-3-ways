@@ -6,7 +6,7 @@
 // board never sees the server's answer: it works out the matches from the local file. When the
 // arguments fall outside what this copy can reproduce exactly, nothing is lit.
 import { readFileSync } from "node:fs";
-import type { Campaign, CampaignsFile, Highlight, LoggedCall } from "./types.js";
+import type { BoardData, Campaign, CampaignsFile, Highlight, LoggedCall } from "./types.js";
 
 export type CampaignsLoad = { ok: true; data: CampaignsFile } | { ok: false; error: string };
 
@@ -127,4 +127,23 @@ export function highlightFor(call: LoggedCall, campaigns: Campaign[]): Highlight
     return { tool: call.tool, ids: [], total: r.matches, exact: true, note: r.matches === 0 ? "no campaign matches" : `${r.matches} campaigns match, so the server asks for one id` };
   }
   return null;
+}
+
+/** The table the page draws: rows by launch date, each stage's decision, and the readiness rule. */
+export function boardData(data: CampaignsFile): BoardData {
+  const stages: string[] = [];
+  for (const c of data.campaigns) for (const a of c.approvals) if (!stages.includes(a.stage)) stages.push(a.stage);
+  const rows = [...data.campaigns]
+    .sort((a, b) => a.launchDate.localeCompare(b.launchDate) || a.id.localeCompare(b.id))
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      launchDate: c.launchDate,
+      status: c.status,
+      decisions: stages.map((stage) => c.approvals.find((a) => a.stage === stage)?.decision ?? "not_started"),
+      ready: readyToLaunch(c),
+      openBlockers: c.blockers.length,
+    }));
+  const note = (data as { note?: unknown }).note;
+  return { brand: data.brand, madeUp: typeof note === "string" && /made[- ]up/i.test(note), stages, rows };
 }

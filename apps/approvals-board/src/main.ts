@@ -65,6 +65,8 @@ const board = await startBoard({
   publicDir: join(APP_DIR, "public"),
   themeDir: join(APP_DIR, "..", "..", "packages", "theme"),
   campaignsFile: join(SERVER_DIR, "data", "campaigns.json"),
+  pluginDir: join(APP_DIR, "..", "..", "plugins", "campaign-approvals"),
+  marketplaceFile: join(APP_DIR, "..", "..", ".claude-plugin", "marketplace.json"),
   serverDir: SERVER_DIR,
   worker: WORKER,
   hostname: HOSTNAME,

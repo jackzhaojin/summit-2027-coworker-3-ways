@@ -135,3 +135,39 @@ export interface CampaignsFile {
   updatedAt: string;
   campaigns: Campaign[];
 }
+
+/** One row of the board's data table: what the data file says, plus the server's own readiness rule. */
+export interface BoardRow {
+  id: string;
+  name: string;
+  launchDate: string;
+  status: string;
+  /** One decision per approval stage, in the order of BoardData.stages. */
+  decisions: string[];
+  /** The MCP server's readyToLaunch rule, worked out from the file. */
+  ready: boolean;
+  openBlockers: number;
+}
+
+export interface BoardData {
+  brand: string;
+  /** True when the data file says it is made up. */
+  madeUp: boolean;
+  /** The approval stages, in order, as the data file names them. */
+  stages: string[];
+  /** Sorted by launch date. */
+  rows: BoardRow[];
+}
+
+/** What the plugin gives Coworker, read from the plugin's own files and the MCP server's source. */
+export interface PluginInfo {
+  name: string;
+  displayName: string;
+  version: string | null;
+  /** The marketplace that lists it (this repo's .claude-plugin/marketplace.json), or null. */
+  marketplace: string | null;
+  skills: { name: string; title: string }[];
+  servers: { name: string; url: string }[];
+  /** The tools the MCP server registers. */
+  tools: string[];
+}

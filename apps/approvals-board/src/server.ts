@@ -2,6 +2,8 @@
 //
 //   GET  /api/state       mode, tail status, counters
 //   GET  /api/campaigns   the data file, as read at startup
+//   GET  /api/board       the data as the page draws it: rows by launch date, stages, readiness
+//   GET  /api/plugin      what the plugin gives Coworker, from the plugin's own files
 //   GET  /api/calls       the calls in memory (the last few hundred) and the counters
 //   GET  /api/sessions    saved sessions
 //   GET  /api/events      Server-Sent Events: a snapshot, then each call as it arrives
@@ -14,7 +16,8 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { toBoardCall } from "./calls.js";
-import { loadCampaigns, type CampaignsLoad } from "./campaigns.js";
+import { boardData, loadCampaigns, type CampaignsLoad } from "./campaigns.js";
+import { loadPlugin } from "./plugin.js";
 import { readSession, SessionStore, SessionWriter } from "./sessions.js";
 import { Tail, tailOff } from "./tail.js";
 import type { BoardCall, BoardState, Counts, LoggedCall, ReplayInfo, Snapshot, TailStatus } from "./types.js";
@@ -25,6 +28,10 @@ export interface BoardOptions {
   /** The shared theme, packages/theme at the repo root: served at /theme/. */
   themeDir: string;
   campaignsFile: string;
+  /** The plugin Coworker installs (plugins/campaign-approvals), for the plugin card. */
+  pluginDir: string;
+  /** The repo's .claude-plugin/marketplace.json. */
+  marketplaceFile: string;
   serverDir: string;
   worker: string;
   hostname: string;
@@ -57,9 +64,10 @@ const STATIC: Record<string, [file: string, type: string]> = {
   "/app.js": ["app.js", "text/javascript; charset=utf-8"],
 };
 
-/** The shared theme: its stylesheet and the two font files it names. Nothing else is served from there. */
+/** The shared theme: its two stylesheets and the two font files they name. Nothing else is served from there. */
 const THEME: Record<string, [file: string, type: string]> = {
   "/theme/theme.css": ["theme.css", "text/css; charset=utf-8"],
+  "/theme/stage.css": ["stage.css", "text/css; charset=utf-8"],
   "/theme/fonts/inter-latin.woff2": ["fonts/inter-latin.woff2", "font/woff2"],
   "/theme/fonts/jetbrains-mono-latin.woff2": ["fonts/jetbrains-mono-latin.woff2", "font/woff2"],
 };
@@ -104,6 +112,8 @@ export async function startBoard(opts: BoardOptions): Promise<Board> {
   const campaigns: CampaignsLoad = loadCampaigns(opts.campaignsFile);
   const list = campaigns.ok ? campaigns.data.campaigns : null;
   if (!campaigns.ok) process.stderr.write(`[board] could not read the campaign data: ${campaigns.error}\n`);
+  const plugin = loadPlugin(opts.pluginDir, opts.marketplaceFile, join(opts.serverDir, "src", "server.ts"));
+  if (!plugin.ok) process.stderr.write(`[board] could not read the plugin: ${plugin.error}\n`);
 
   const sessions = new SessionStore(opts.runsDir);
   const startupReplay = opts.replayFile ? sessions.addFile(opts.replayFile) : null;
@@ -248,6 +258,8 @@ export async function startBoard(opts: BoardOptions): Promise<Board> {
         return sendJson(res, 200, state);
       }
       if (path === "/api/campaigns") return campaigns.ok ? sendJson(res, 200, campaigns.data) : sendJson(res, 500, { error: `Could not read the campaign data file: ${campaigns.error}` });
+      if (path === "/api/board") return campaigns.ok ? sendJson(res, 200, boardData(campaigns.data)) : sendJson(res, 500, { error: `Could not read the campaign data file: ${campaigns.error}` });
+      if (path === "/api/plugin") return plugin.ok ? sendJson(res, 200, plugin.data) : sendJson(res, 500, { error: `Could not read the plugin: ${plugin.error}` });
       if (path === "/api/calls") return sendJson(res, 200, { calls, counts });
       if (path === "/api/sessions") return sendJson(res, 200, { sessions: sessions.list(), current: writer?.name ?? null });
       if (path === "/api/events") return events(req, res, url);

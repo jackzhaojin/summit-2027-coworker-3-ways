@@ -16,12 +16,13 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type { BoardCall, BoardState, Campaign, CampaignsFile, Counts, SessionInfo, Snapshot } from "../src/types.js";
+import type { BoardCall, BoardData, BoardState, Campaign, CampaignsFile, Counts, PluginInfo, SessionInfo, Snapshot } from "../src/types.js";
 
 const APP_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SERVER_DIR = resolve(APP_DIR, "..", "..", "mcp-servers", "campaign-approvals");
 const DATA_FILE = join(SERVER_DIR, "data", "campaigns.json");
 const FAKE_TAIL = join(APP_DIR, "test", "fake-tail.mjs");
+const PLUGIN_DIR = resolve(APP_DIR, "..", "..", "plugins", "campaign-approvals");
 const WIN = process.platform === "win32";
 
 // Made-up values. The address is from a range reserved for documentation.
@@ -336,16 +337,17 @@ try {
     assert.deepEqual(await getJson(`${board.url}/api/campaigns`), data);
   });
 
-  await check("the page, its two files and the shared theme are served, with a policy that keeps every request on this server", async () => {
-    for (const path of ["/", "/styles.css", "/app.js", "/theme/theme.css"]) {
+  await check("the page, its two files and the shared theme and stage frame are served, with a policy that keeps every request on this server", async () => {
+    for (const path of ["/", "/styles.css", "/app.js", "/theme/theme.css", "/theme/stage.css"]) {
       const r = await fetch(board.url + path);
       assert.equal(r.status, 200, path);
       assert.match(r.headers.get("content-security-policy") ?? "", /default-src 'none'/);
       assert.doesNotMatch(await r.text(), /https?:\/\/(?!www\.w3\.org\/2000\/svg)/, `${path} names an outside address`);
     }
-    // The page loads the theme before its own styles, and every font the theme names is served.
+    // The page loads the theme, then the stage frame, then its own styles; every font the theme names is served.
     const page = await (await fetch(board.url + "/")).text();
-    assert.ok(page.indexOf("/theme/theme.css") > 0 && page.indexOf("/theme/theme.css") < page.indexOf("/styles.css"), "the theme is linked first");
+    const at = (s: string) => page.indexOf(s);
+    assert.ok(at("/theme/theme.css") > 0 && at("/theme/theme.css") < at("/theme/stage.css") && at("/theme/stage.css") < at("/styles.css"), "theme, then stage frame, then the board's styles");
     const theme = await (await fetch(board.url + "/theme/theme.css")).text();
     const fonts = [...theme.matchAll(/url\("\.\/(fonts\/[^"]+)"\)/g)].map((m) => m[1]!);
     assert.ok(fonts.length > 0, "the theme names its font files");
@@ -358,6 +360,49 @@ try {
     assert.equal((await fetch(`${board.url}/../package.json`)).status, 404);
     assert.equal((await fetch(`${board.url}/theme/fonts/OFL-Inter.txt`)).status, 404, "nothing else is served from the theme folder");
     assert.equal((await fetch(`${board.url}/theme/%2e%2e/%2e%2e/README.md`)).status, 404);
+  });
+
+  await check("/api/board lists every campaign by launch date, with its stages and the MCP server's own readiness rule", async () => {
+    const board_ = await getJson<BoardData>(`${board.url}/api/board`);
+    assert.equal(board_.brand, data.brand);
+    assert.equal(board_.rows.length, campaigns.length);
+    const byDate = [...campaigns].sort((a, b) => a.launchDate.localeCompare(b.launchDate) || a.id.localeCompare(b.id));
+    assert.deepEqual(board_.rows.map((r) => r.id), byDate.map((c) => c.id));
+    const stages = [...new Set(campaigns.flatMap((c) => c.approvals.map((a) => a.stage)))];
+    assert.deepEqual(board_.stages, stages);
+    assert.ok(oracle, "the server's logic was not loaded");
+    const readyIds = new Set(oracle.listCampaigns({ readyToLaunch: true, limit: 50 }).campaigns.map((c) => c.id));
+    for (const row of board_.rows) {
+      const c = campaigns.find((x) => x.id === row.id)!;
+      assert.equal(row.ready, readyIds.has(row.id), `${row.id} readiness`);
+      assert.equal(row.status, c.status);
+      assert.equal(row.openBlockers, c.blockers.length);
+      assert.deepEqual(row.decisions, stages.map((s) => c.approvals.find((a) => a.stage === s)?.decision ?? "not_started"));
+    }
+    assert.equal(board_.madeUp, /made[- ]up/i.test(String((data as { note?: unknown }).note ?? "")));
+  });
+
+  await check("/api/plugin reads the plugin's own manifest, MCP config and skills, and the tools the MCP server registers", async () => {
+    const p = await getJson<PluginInfo>(`${board.url}/api/plugin`);
+    const manifest = JSON.parse(readFileSync(join(PLUGIN_DIR, ".claude-plugin", "plugin.json"), "utf8"));
+    const mcp = JSON.parse(readFileSync(join(PLUGIN_DIR, ".mcp.json"), "utf8"));
+    assert.equal(p.name, manifest.name);
+    assert.equal(p.displayName, manifest.displayName ?? manifest.name);
+    assert.equal(p.version, manifest.version ?? null);
+    assert.deepEqual(p.servers, mcp.mcp_servers.servers.map((s: { name: string; source: string }) => ({ name: s.name, url: s.source })));
+    const skillDirs = readdirSync(join(PLUGIN_DIR, "skills"));
+    assert.equal(p.skills.length, skillDirs.length);
+    for (const s of p.skills) assert.ok(readFileSync(join(PLUGIN_DIR, "skills", s.name, "SKILL.md"), "utf8").includes(`name: ${s.name}`), s.name);
+    // Every tool the card names is registered by the server, and the plugin's skill names it too.
+    assert.ok(p.tools.length > 0, "no tools found");
+    const serverSource = readFileSync(join(SERVER_DIR, "src", "server.ts"), "utf8");
+    const skillText = skillDirs.map((d) => readFileSync(join(PLUGIN_DIR, "skills", d, "SKILL.md"), "utf8")).join("\n");
+    for (const t of p.tools) {
+      assert.ok(serverSource.includes(`"${t}"`), `${t} in the server source`);
+      assert.ok(skillText.includes(t), `${t} in the skill`);
+    }
+    const market = JSON.parse(readFileSync(resolve(APP_DIR, "..", "..", ".claude-plugin", "marketplace.json"), "utf8"));
+    assert.equal(p.marketplace, market.plugins.some((x: { name: string }) => x.name === manifest.name) ? market.name : null);
   });
 
   let calls: BoardCall[] = [];

@@ -1,86 +1,116 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <title>Campaign approvals MCP server - board</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/theme/theme.css">
+  <link rel="stylesheet" href="/theme/stage.css">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body class="masked">
-  <div class="app">
-    <header class="top">
-      <div class="brand">
-        <h1>Campaign approvals MCP server</h1>
-        <div class="host" id="host">campaign-mcp.jackzhaojin.com</div>
-      </div>
-      <div class="mode">
-        <span class="badge idle" id="badge"><i class="dot"></i><span id="badge-text">LIVE</span></span>
-        <span class="mode-note" id="mode-note">connecting</span>
-      </div>
-      <div class="counters">
-        <div class="counter"><b id="n-total">0</b><span>calls this session</span></div>
-        <div class="counter coworker"><b id="n-coworker">0</b><span>from Coworker</span></div>
-        <div class="counter"><b id="n-tools">0</b><span>tool calls</span></div>
-      </div>
-    </header>
+  <!-- Drawn on a 1920 x 1080 canvas and scaled to the window (app.js sets --st-scale). -->
+  <div class="st-viewport" id="viewport">
+    <div class="st-canvas" id="canvas">
+      <div class="st-backdrop board-backdrop"></div>
+      <div class="st-dots board-dots"></div>
 
-    <section class="panel path" id="path" data-lead="coworker" data-by="coworker" aria-label="The path a request takes">
-      <div class="path-row">
-        <div class="lead-layer lead-coworker">
-          <div class="node" data-node="person"><b>Person asks</b><span>not visible here</span></div>
-          <div class="link" data-link="person"></div>
-          <div class="node" data-node="coworker"><b>Coworker</b><span id="coworker-sub">Adobe CX Enterprise</span></div>
-          <div class="link" data-link="coworker"></div>
-          <div class="node" data-node="plugin"><b>Plugin: skill + MCP</b><span>from this repo</span></div>
-          <div class="link" data-link="plugin"></div>
-        </div>
-        <div class="lead-layer lead-other">
-          <div class="lead-note">A direct MCP client. Coworker is not in this path.</div>
-          <div class="node" data-node="other"><b id="other-label">Client</b><span id="other-sub">user agent</span></div>
-          <div class="link" data-link="other"></div>
-        </div>
-        <div class="node" data-node="server"><b>Our MCP server</b><span>Cloudflare Worker</span></div>
-        <div class="link" data-link="server"></div>
-        <div class="node" data-node="data"><b>Campaign data</b><span id="data-sub">made-up campaigns</span></div>
-      </div>
-      <div class="caption" id="caption">Waiting for MCP requests</div>
-    </section>
+      <header class="st-bar">
+        <div class="st-mark" aria-hidden="true"><i></i><i></i></div>
+        <div class="st-title"><span class="title-name" id="title-name">Campaign approvals</span> <span>MCP server</span></div>
+        <div class="st-tag" id="tag" hidden>made-up data</div>
+        <div class="st-pattern"><b>PATTERN 03</b><strong>Outbound</strong> Coworker calls a server we built, over MCP</div>
+        <div class="st-spacer"></div>
+        <div class="st-clock" id="host"></div>
+        <span class="st-badge idle" id="badge"><i></i><span id="badge-text">LIVE</span></span>
+      </header>
 
-    <main class="main">
-      <section class="panel calls" aria-label="Calls">
-        <div class="panel-head">
-          <h2>Calls</h2>
-          <span class="sub" id="calls-sub">newest first</span>
-          <div class="controls">
-            <span class="keys" id="keys"><kbd>m</kbd> mask <kbd>c</kbd> clear</span>
-            <div class="speeds" id="speeds" hidden>
-              <button type="button" data-speed="1">1x</button>
-              <button type="button" data-speed="2">2x</button>
-              <button type="button" data-speed="4">4x</button>
-              <button type="button" data-speed="8">8x</button>
-            </div>
-            <select id="sessions" aria-label="Replay a saved session"><option value="">Replay a session</option></select>
-            <button type="button" id="back-live" hidden>Back to live</button>
-          </div>
-        </div>
-        <div class="feed-wrap">
+      <div class="st-side firm st-label">The firm <b>· outside Adobe</b></div>
+      <div class="st-side adobe st-label" id="side-adobe">Adobe</div>
+      <div class="st-boundary" id="boundary"></div>
+
+      <!-- The path a request takes, right to left: a person asks Coworker, Coworker calls our server, our server reads the data. -->
+      <section class="path" id="path" data-lead="coworker" aria-label="The path a request takes">
+        <div class="link" data-link="person" id="link-person"></div>
+        <div class="link bridge" data-link="coworker" id="link-coworker"></div>
+        <div class="link bridge-other" data-link="other" id="link-other"></div>
+        <div class="link data-link" data-link="server" id="link-server"></div>
+        <div class="st-gate" id="gate">MCP</div>
+
+        <div class="call-text above" id="bridge-top"><span class="m" id="bridge-method"></span><span class="t" id="bridge-tool"></span></div>
+        <div class="call-text below" id="bridge-bottom"></div>
+
+        <div class="node" data-node="data" id="node-data"><div class="shape data"></div><h2>Campaign data</h2><p id="data-sub">one JSON file</p></div>
+        <div class="node" data-node="server" id="node-server"><div class="shape server"></div><h2>Our MCP server</h2><p id="server-sub">Cloudflare Worker</p></div>
+        <div class="node" data-node="coworker" id="node-coworker"><div class="st-cw-tile idle" id="cw-tile"></div><h2>Coworker</h2><p id="coworker-sub">Adobe CX Enterprise</p></div>
+        <div class="node" data-node="person" id="node-person"><div class="shape person"></div><h2>A person asks</h2><p>not seen by our server</p></div>
+        <div class="node" data-node="other" id="node-other"><div class="shape other"></div><h2 id="other-label">Client</h2><p id="other-sub">user agent</p></div>
+      </section>
+
+      <!-- Calls, newest first -->
+      <section class="st-card panel calls" aria-label="Calls">
+        <div class="st-label"><span>Calls · newest first</span><span id="calls-count">0</span></div>
+        <div class="feed-wrap" id="feed-wrap">
           <div class="notice" id="notice" hidden></div>
           <ol class="feed" id="feed"></ol>
         </div>
+        <div class="who" id="who" hidden></div>
       </section>
 
-      <section class="panel campaigns" aria-label="Campaigns">
-        <div class="panel-head">
-          <h2>Campaigns</h2>
-          <span class="sub" id="camp-sub">made-up demo data</span>
-          <span class="result" id="result" hidden></span>
-          <div class="legend" id="legend"></div>
+      <!-- The data the answers come from -->
+      <section class="st-card panel matrix" id="matrix-panel" aria-label="Campaigns">
+        <div class="st-label"><span id="matrix-title">The data</span><span class="legend" id="legend"></span></div>
+        <div class="table-wrap" id="table-wrap">
+          <table>
+            <thead><tr id="matrix-head"></tr></thead>
+            <tbody id="matrix"></tbody>
+          </table>
         </div>
-        <div class="board" id="board"></div>
       </section>
-    </main>
+
+      <!-- Adobe's side: the counts, and what the plugin gave Coworker -->
+      <aside class="rail">
+        <div class="counters">
+          <div class="counter"><b id="n-total">0</b><span class="st-label">calls</span></div>
+          <div class="counter cw"><b id="n-coworker">0</b><span class="st-label">from Coworker</span></div>
+          <div class="counter"><b id="n-tools">0</b><span class="st-label" id="n-tools-label">tool calls</span></div>
+        </div>
+        <div class="gave" id="plugin">
+          <div class="st-label">What the plugin gave Coworker</div>
+          <h3 id="plugin-name"></h3>
+          <div class="from" id="plugin-from"></div>
+          <dl>
+            <dt>Skill</dt><dd id="plugin-skill"></dd>
+            <dt>Server</dt><dd id="plugin-server"></dd>
+            <dt>Tools</dt><dd id="plugin-tools"></dd>
+          </dl>
+        </div>
+      </aside>
+
+      <footer class="st-now">
+        <div class="st-say">
+          <div class="st-label"><span>Now</span><b id="now-time"></b></div>
+          <p id="now-text">Waiting for MCP requests.</p>
+        </div>
+        <div class="st-beats" id="beats"></div>
+      </footer>
+
+      <!-- Operator controls: they appear only while the mouse moves, so a recording shows none of them. -->
+      <div class="st-controls" id="controls">
+        <span class="mode-note" id="mode-note">connecting</span>
+        <div class="speeds" id="speeds" hidden>
+          <button type="button" data-speed="1">1x</button>
+          <button type="button" data-speed="2">2x</button>
+          <button type="button" data-speed="4">4x</button>
+          <button type="button" data-speed="8">8x</button>
+        </div>
+        <select id="sessions" aria-label="Replay a saved session"><option value="">Replay a session</option></select>
+        <button type="button" id="back-live" hidden>Back to live</button>
+        <button type="button" id="mask-btn" title="Show or hide network and location (m)">m mask</button>
+        <button type="button" id="clear-btn" title="Clear the feed and counters (c)">c clear</button>
+      </div>
+    </div>
   </div>
   <script type="module" src="/app.js"></script>
 </body>
