@@ -13,7 +13,10 @@ on its intro and end card. On Jack's machine and his drive (`release/`, `README-
 `source-v0.2/`, `recordings-v0.2/`), not in git. **Uploaded to Jack's YouTube, unlisted, on 2026-12-06 at
 about 00:30 ET**, on his word, without notifying subscribers; YouTube reports it unlisted, with its title,
 chapters, tags and thumbnail. The link is in the film's README on his drive and in his private upload
-record, not here, because the video is unlisted. Evidence:
+record, not here, because the video is unlisted. **YouTube's automatic caption track was deleted on
+2026-12-06 at about 23:00 ET**, on Jack's word ("Yes, delete it"): it covered the film's own captions. The
+upload had not turned it on; YouTube adds one to every video. Afterwards YouTube listed no caption track and
+the watch page had none. Whether YouTube makes a new one later is not known. Evidence:
 
 - `hyperframes check`: no error and no warning in lint, runtime, layout, contrast, craft or audio.
 - The skill's gate: all 33 checks pass on the delivered file (frames, captions against the script and a
