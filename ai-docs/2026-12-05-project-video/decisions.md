@@ -149,3 +149,13 @@ Each decision, why, and who made it. Dates are 2026-12-05, US Eastern.
   coworker chat this evening." So the 21:34 question in Coworker's chat was typed by an AI session, and the
   film says "Typed by an AI session, standing in for me" where the question appears and on the card of
   what was real, as v0.1 says for its stand-in. Jack's fact; Claude's wording.
+
+## The v0.2.1 film (2026-12-21)
+
+- **A patch version, v0.2.1, not v0.3.** Jack: "version to 0.2.1. Let's make a subversion of this since I didn't actually do additional coding." Files follow the skill's newer names (`2026-12-21-coworker-3-ways-v0.2.1`). The intro and end card say the version and the date; the take of the day is no longer said, since each render that goes out gets its own patch number under the skill's newer rule. Claude's reading.
+- **Same demos, same footage, new voice and music.** Jack: "I like the current demo. Just the voice is bad." Every line was voiced again in his newer cloned voice (the one his films use since 2026-12-15, the skill's first choice) and laid out on his own track, Gentle Forward Motion ("my corporate music"). Jack decided; Claude found which voice and which track he meant from his own notes.
+- **No "Is it real?", and no "real".** Jack: "Maybe don't even use the word real", and "I'd still like to show what's proof or what's built and what's mocked up, but let's use a different word for it. It's too cheesy." The part is "The proof", asks "what ran, and what's mocked up?", and its cards are RAN and MOCKED UP. The gate now fails on the word anywhere in the script or the scenes. Jack decided; the wording is Claude's. What the part says is unchanged: both runs went through Coworker, read only, nothing in Adobe changed, the film shows replays, an AI session typed the chat question, no person clicked, and the firm is made up.
+- **The shared skill says the same.** Jack asked for it in the same breath ("let's just update the scale a bit", read as "skill"). ai-builder-kit v3.3.9.
+- **A 1.15x speed-up, not 1.1.** His last film used 1.1, matched to the pace of his approved film. Here 1.1 gave a 4:20 film; 1.15 (the skill's range for this voice is 1.15 to 1.2) gives 4:05, about 3 % quicker than his last two films by words a second. Claude decided; for Jack's ear.
+- **The music's quiet bar under both part titles.** The track has no drops; its one bar of near silence (bed 76.8 s) comes back under "Second demo" and "Next question", and the music otherwise holds one level. Claude decided.
+- **Not uploaded.** Jack said he will share it with people, but named no upload; v0.2 stays on YouTube, unlisted, as it was.
