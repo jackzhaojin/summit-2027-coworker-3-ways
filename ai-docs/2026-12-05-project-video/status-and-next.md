@@ -9,7 +9,10 @@ footage, voiced again in Jack's newer cloned voice and laid out on his own music
 this real?" is now "The proof": "Next question: what ran, and what's mocked up?", with the cards RAN and MOCKED UP, and the word "real"
 is gone from the voice and the screen. It still says that both runs went through Coworker read only, that nothing in Adobe changed,
 that the film shows replays, that no person clicked, that an AI session typed the chat question and that the firm is made up. On
-Jack's machine and his drive (`release/`, `README-v0.2.1.md`, `source-v0.2.1/`, `reports-v0.2.1/`), not in git. **Not uploaded.**
+Jack's machine and his drive (`release/`, `README-v0.2.1.md`, `source-v0.2.1/`, `reports-v0.2.1/`), not in git. **Uploaded to Jack's
+YouTube, unlisted, on 2026-12-21 at about 13:40 ET**, on his word, without notifying subscribers; YouTube reports it unlisted, with
+the version, date and "work in progress" in its title, ten chapters and its thumbnail. The link is in the film's README and his
+private upload record, not here.
 Evidence (numbers in `film-results.md`):
 
 - `hyperframes check`: no error and no warning in lint, runtime, layout, contrast, craft or audio.
@@ -27,7 +30,8 @@ bar under the two part titles reads as a breath. The film's README lists the sec
 **Waiting on Jack.**
 
 - Listen, and say what to change. The speed-up (1.15x) is the likeliest thing to move; another one costs no new request.
-- Whether and where it goes up: he said he will share it with people, and named no upload. v0.2 stays on YouTube, unlisted.
+- YouTube's automatic caption track will appear once processing ends and can cover the film's own captions; on v0.2 he had it
+  deleted. Delete it on this one too? v0.2 stays on YouTube, unlisted, beside it.
 - Still open from v0.2: Coworker's light chat against the dark screens (five brightness swings, one a second at most); his handle in the
   board's hostname and the GitHub address; a sharper capture of Coworker's chat.
 

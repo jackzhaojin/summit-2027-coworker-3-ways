@@ -41,3 +41,11 @@ The film skill (`project-story-video` in ai-builder-kit) had suggested "Fair que
 - A speech model heard "What you saw are replays" as "replace" over the music; on the voice alone, three models write "replays". Accepted, and put on the list of places for Jack to listen.
 - A review of take 2 before hand-over found what no transcript can: three clips lost their first sound to the timeline's trim (the provider timed those first letters late), so "So that is" began on "o" and "Adobe's docs" on "dobe". Their times were moved to where the sound starts. The same review put the take of the day back on screen, as Jack asked on 2026-12-05.
 - Take 3, the film, passes all 35 checks and the deeper pass. Its masters, sources and reports are on Jack's drive beside v0.1 and v0.2.
+
+## 6. The upload
+
+After take 3 was sent to him, Jack:
+
+> Yeah, that's fine. Let's update to YouTube. I like, yeah, the YouTube, these work in progress things, always date it, always, version it. So yeah, make sure that's very clear in the title of the video of, unlisted, please. Still do the SEO like you did last time, but, maybe even copy paste what you did last time.
+
+It went up unlisted through his own upload tool in another private repo (an upload file, a dry run, then the upload), without notifying subscribers. The title carries the version, the date and "work in progress" in its first 70 characters; the description is v0.2's, with the new version, chapter times and wording. YouTube reported it unlisted with its thumbnail set. The link is kept out of this public repo because the video is unlisted.
