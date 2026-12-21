@@ -4,7 +4,7 @@ As of 2026-12-21, about 13:30 US Eastern. The v0.2.1 film first, then v0.2 as it
 
 ## The v0.2.1 film
 
-**Done and verified.** "3 Ways to Use Coworker", v0.2.1 of 2026-12-21, 245.4 s (4:05): the v0.2 film with the same demos and
+**Done and verified.** "3 Ways to Use Coworker", v0.2.1, take 3 of 2026-12-21, 245.4 s (4:05): the v0.2 film with the same demos and
 footage, voiced again in Jack's newer cloned voice and laid out on his own music, Gentle Forward Motion. The part that asked "is any of
 this real?" is now "The proof": "Next question: what ran, and what's mocked up?", with the cards RAN and MOCKED UP, and the word "real"
 is gone from the voice and the screen. It still says that both runs went through Coworker read only, that nothing in Adobe changed,
@@ -16,7 +16,7 @@ Evidence (numbers in `film-results.md`):
 - The skill's gate: all 35 checks pass on the delivered file, including a new one that fails on the word "real" anywhere in the
   script or the scenes.
 - The deeper pass: every voice clip within 3 ms of its place, caption words within 45 ms of the voice, no single-frame flash.
-- Every clip has the script's words on local speech models, with no filler.
+- Every clip has the script's words on local speech models, with no filler, and keeps its first sound (three first letters were re-timed after take 2 lost them).
 - The v0.2 film's file hashes the same as before. No call to Coworker or to the MCP server was made.
 - The shared film skill no longer suggests "Is it real?" (ai-builder-kit v3.3.9), and its gate no longer fails music joins with a
   9.6 s phrase (v3.3.10, found on this film).

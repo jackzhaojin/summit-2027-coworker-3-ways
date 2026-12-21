@@ -136,13 +136,15 @@ returned (`render_cancelled_parent_exited`); started as a tracked background tas
 | Voice | Jack's newer cloned voice on ElevenLabs' v4 model, stability 0.5, similarity 0.75, style 0, no tags, lead-in "Okay, here is the next part.", voiced by part: 7 requests, about 3,600 characters, no part asked again |
 | Where the lead-in ran into the first line | none: every cut 34 dB or more under the speech |
 | Pace | at a 1.1x speed-up 2.91 words a second (Jack's films of 2026-12-05 and 2026-12-15: 2.96 by the same measure) and a 4:20 film; at 1.15x about 3.04 words a second and 4:05, re-timed from the provider's sound with no new request |
-| Sound the script does not have (`unscripted.py`) | one place, in "matters" (0.38 s between "outside" and "intelligence", and before "Nobody"); neither filler model writes a word there |
+| Sound the script does not have (`unscripted.py`) | one place, in "matters" (0.38 s between "outside" and "intelligence", and before "Nobody"). It is the words: both speech models put "intelligence" about 0.45 s earlier than the provider's character times do, and neither filler model writes a word in the gap |
+| First letters | in three clips the provider timed the first letter late (by 70 to 228 ms), and the timeline keeps a clip only from 50 ms before that time: take 2 lost the "S" of "So" and the first vowel of "Adobe's" while every transcript still heard the whole word. The three times were moved to where the sound starts; the voice track now has both |
 | Words (whisper.cpp medium.en on each clip, and medium.en and large-v3 with a filler prompt) | the script's words in every clip; in "next" only the plain model writes "a coworker", the two others write it as said. No filler in both models anywhere |
 | Clip levels before leveling | within 4.2 dB; leveled to the middle line |
 | Mix | -14.3 LUFS, true peak -1.5 dBTP; the voice 10.5 to 16.0 dB over the music, which holds one level (its gain moves 0.0 dB) |
 | Music | Gentle Forward Motion, 100 BPM, as [0,76.8], [28.8,144], [67.2,105.6], [134.4,149.4]; its quiet bar under both part titles; three joins under words |
 | Pauses | median 1.6 s between lines (v0.2: 2.3 s); seven over 2.6 s, each named for what the screen shows, the longest Coworker's counted wait (4.55 s) |
 | The first gate run (render 1, 245.44 s) | 32 of 35: a length of no whole number of frames, the timeline log not where the gate reads it, and words the transcript ran together. The second render (245.4 s) failed the music joins on a floating point slip in the skill with a 9.6 s phrase, fixed in ai-builder-kit v3.3.10 |
-| The gate on the delivered render | 35 of 35. "What you saw are replays" is heard as "replace" over the music; on the voice alone three models write "replays". Words run together ("launch readiness" as one word) are accepted as the same sounds |
+| Takes of the day | take 1 (245.44 s), take 2 (first letters clipped), take 3 the film |
+| The gate on the delivered render (take 3) | 35 of 35. "What you saw are replays" is heard as "replace" over the music; on the voice alone three models write "replays". Words run together ("launch readiness" as one word) are accepted as the same sounds |
 | Deeper pass | every clip 3 ms from its place in the mix; caption words light within 45 ms of the voice; no single-frame flash; five brightness swings, one a second at most, where Coworker's light chat meets the dark screens, as in v0.2 |
 | Render | about 2 min for 245 s (screenshot capture, the Mac's GPU) |

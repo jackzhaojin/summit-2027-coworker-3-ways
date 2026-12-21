@@ -39,4 +39,5 @@ The film skill (`project-story-video` in ai-builder-kit) had suggested "Fair que
 - The first render ran 245.44 s, which is no whole number of frames; the music now ends 0.04 s earlier, at 245.4 s.
 - The skill's gate then failed all three music joins as off a phrase boundary. They were on one: the gate compared `seconds % phrase == 0` in floating point, and with this music's 9.6 s phrase `28.8 % 9.6` is a hair over zero. Fixed in the skill and released as ai-builder-kit v3.3.10, with `bed.py`, which had the same slip.
 - A speech model heard "What you saw are replays" as "replace" over the music; on the voice alone, three models write "replays". Accepted, and put on the list of places for Jack to listen.
-- The delivered render passes all 35 checks and the deeper pass. Its masters, sources and reports are on Jack's drive beside v0.1 and v0.2.
+- A review of take 2 before hand-over found what no transcript can: three clips lost their first sound to the timeline's trim (the provider timed those first letters late), so "So that is" began on "o" and "Adobe's docs" on "dobe". Their times were moved to where the sound starts. The same review put the take of the day back on screen, as Jack asked on 2026-12-05.
+- Take 3, the film, passes all 35 checks and the deeper pass. Its masters, sources and reports are on Jack's drive beside v0.1 and v0.2.
