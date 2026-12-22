@@ -30,8 +30,9 @@ bar under the two part titles reads as a breath. The film's README lists the sec
 **Waiting on Jack.**
 
 - Listen, and say what to change. The speed-up (1.15x) is the likeliest thing to move; another one costs no new request.
-- YouTube's automatic caption track will appear once processing ends and can cover the film's own captions; on v0.2 he had it
-  deleted. Delete it on this one too? v0.2 stays on YouTube, unlisted, beside it.
+- Nothing new on the upload: YouTube's automatic caption track, which covers the film's own captions, was deleted on 2026-12-21 at
+  about 21:10 ET at his word ("Yes, delete them"), as on v0.2; afterwards YouTube listed no caption track. Whether it makes a new
+  one later is not known. v0.2 stays on YouTube, unlisted, beside it.
 - Still open from v0.2: Coworker's light chat against the dark screens (five brightness swings, one a second at most); his handle in the
   board's hostname and the GitHub address; a sharper capture of Coworker's chat.
 
