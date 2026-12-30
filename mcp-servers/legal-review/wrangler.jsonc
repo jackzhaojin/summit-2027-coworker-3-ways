@@ -11,10 +11,11 @@
     "MCP_HOSTNAME": "legal-mcp.jackzhaojin.com",
     "OPENROUTER_BASE_URL": "https://openrouter.ai/api/v1",
     // Free models only: src/agent.ts refuses any id that is not openrouter/free or *:free.
-    // Several ids, separated by commas, are tried in order.
-    "OPENROUTER_MODELS": "openrouter/free"
+    // They are tried in order: the next one takes over when one is busy or slow. The first did a full
+    // review in 9 to 18 s, 5 of 5 times, on 2026-12-30.
+    "OPENROUTER_MODELS": "nvidia/nemotron-3-ultra-550b-a55b:free,particle-ai/particle-1:free,openrouter/free"
   },
-  // The OpenRouter key is a secret, never a var: `npx wrangler secret put OPENROUTER_API_KEY`.
+  // The OpenRouter key is a secret, never a var: `npm run key` stores it.
   // Without it the server still answers, from its rule check only, and says so.
   //
   // The endpoint is public and each review spends the key's free daily requests, so reviews by the

@@ -100,6 +100,9 @@ function stopTree(child: ChildProcess) {
   }
 }
 
+/** The model the deployed configuration asks first. */
+const FIRST_MODEL = /"OPENROUTER_MODELS":\s*"([^",]+)/.exec(readFileSync(join(PKG, "wrangler.jsonc"), "utf8"))![1]!;
+
 /** wrangler.jsonc as deployed, with the stand-in model's address, a test key and the given cap. */
 function testConfig(name: string, modelUrl: string, limit: number): string {
   const text = readFileSync(join(PKG, "wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, "");
@@ -220,7 +223,7 @@ async function agentChecks(client: McpClient, seen: Seen[]) {
     same(seen.map((s) => s.call), [1, 2], "calls");
     same(seen[0]!.toolChoice, { type: "function", function: { name: "read_policies" } }, "first tool choice");
     expect(seen[1]!.toolMessages[0]?.includes(SUBJECT.text), "the policy text did not reach the model");
-    expect(seen.every((s) => s.auth === "Bearer test-key" && s.model === "openrouter/free"), "key or model");
+    expect(seen.every((s) => s.auth === "Bearer test-key" && s.model === FIRST_MODEL), "key or model");
   });
   await check("agent: an invented policy and an invented quote are dropped, and the rule check still catches the copy", async () => {
     const r = await reviewCopy(client, BAD, "invented");
@@ -232,6 +235,10 @@ async function agentChecks(client: McpClient, seen: Seen[]) {
     const r = await reviewCopy(client, BAD, "allclear");
     expect(r.decision !== "cleared", "bad copy was cleared");
     grounded(r, BAD);
+  });
+  await check("agent: a date or number the rewrite makes up is marked, a blank it left is not", async () => {
+    const r = await reviewCopy(client, BAD, "madeup");
+    same(r.revisedCopy, `${QUOTE} Ends [confirm: July 31], [confirm: 45%] off, [end date], over [confirm: 7,300] members.`, "rewrite");
   });
   await check("agent: clean copy with no findings is cleared, with no rewrite", async () => {
     const r = await reviewCopy(client, GOOD, "allclear");
@@ -433,6 +440,24 @@ async function main() {
         await c.close();
         same(r.reviewer.kind, "rules_only", "reviewer");
         expect(r.reviewer.note?.includes("not set up"), `note: ${r.reviewer.note}`);
+      });
+      await check("stdio, a busy model and then a slow one: the next model finishes the review", async () => {
+        const c = await stdio({ OPENROUTER_API_KEY: "test-key", OPENROUTER_BASE_URL: fake.url, OPENROUTER_MODELS: "lab/busy:free,lab/slow:free,lab/works:free", AGENT_CALL_MS: "1000" });
+        const from = fake.seen.length;
+        const r = await reviewCopy(c as unknown as McpClient, BAD, "normal");
+        await c.close();
+        same(fake.seen.slice(from).map((s) => s.model), ["lab/busy:free", "lab/slow:free", "lab/works:free", "lab/works:free"], "models asked");
+        same([r.reviewer.kind, r.reviewer.modelCalls, r.reviewer.policiesRead], ["agent", 4, [SUBJECT.id]], "reviewer");
+        grounded(r, BAD);
+        return `${r.reviewer.ms} ms`;
+      });
+      await check("stdio, a key without credit: no other model is tried", async () => {
+        const c = await stdio({ OPENROUTER_API_KEY: "test-key", OPENROUTER_BASE_URL: fake.url, OPENROUTER_MODELS: "lab/no-credit:free,lab/works:free" });
+        const from = fake.seen.length;
+        const r = await reviewCopy(c as unknown as McpClient, BAD, "normal");
+        await c.close();
+        same([r.reviewer.kind, fake.seen.length - from], ["rules_only", 1], "review");
+        expect(r.reviewer.note?.includes("refused the key"), `note: ${r.reviewer.note}`);
       });
       await check("stdio, a paid model configured: it is refused before any call", async () => {
         const before = fake.seen.length;

@@ -12,7 +12,7 @@
       "patterns": ["carbon[- ]?neutral", "zero[- ](?:impact|carbon|waste)", "eco[- ]?friendly", "climate[- ]positive", "100% (?:sustainable|green|natural)"],
       "problem": "An environmental claim with no certificate next to it.",
       "fix": "Replace it with one specific fact we can prove, or link the certificate.",
-      "examples": { "breaks": "Our packs are 100% sustainable.", "follows": "The shell is made with 60% recycled nylon." }
+      "examples": { "breaks": "Our packs are 100% sustainable.", "follows": "The shell is 60% recycled nylon, as our filed recycled-content certificate shows." }
     },
     {
       "id": "LEG-02",

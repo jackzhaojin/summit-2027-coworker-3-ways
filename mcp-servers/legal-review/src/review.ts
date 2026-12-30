@@ -11,6 +11,7 @@ export interface ReviewDeps {
   baseUrl?: string;
   models?: string;
   budgetMs?: number;
+  callMs?: number;
   /** Asks the per-minute cap for one model review. */
   allowModel?: () => Promise<boolean>;
 }
@@ -53,10 +54,11 @@ export async function review(req: AgentRequest, deps: ReviewDeps): Promise<Revie
         apiKey: deps.apiKey,
         baseUrl: deps.baseUrl ?? "https://openrouter.ai/api/v1",
         models: freeModels(deps.models),
-        budgetMs: deps.budgetMs ?? 45_000,
+        budgetMs: deps.budgetMs ?? 50_000,
+        callMs: deps.callMs ?? 20_000,
       });
     } catch (e) {
-      const why = e instanceof Error && e.name === "TimeoutError" ? "the model took too long" : e instanceof Error ? e.message : String(e);
+      const why = e instanceof Error ? e.message : String(e);
       note = `The review agent could not finish (${why}), so only the fixed rule check ran.`;
     }
   }

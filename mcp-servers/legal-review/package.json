@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "wrangler dev --port 8789",
     "stdio": "tsx src/stdio.ts",
+    "key": "tsx src/dev/set-key.ts",
     "test": "tsx test/integration.ts",
     "test:model": "tsx test/model.ts",
     "test:deployed": "tsx test/integration.ts --deployed",

@@ -24,6 +24,7 @@ export const SCENARIOS: Record<string, Script> = {
   allclear: (call, c) => ({ message: call === 1 ? tool("read_policies", { ids: [c.policyId] }) : filed([], null) }),
   chatty: (call, c) => ({ message: call === 1 ? { content: "Let me think about that." } : call === 2 ? tool("read_policies", { ids: [c.policyId] }) : filed([finding(c.policyId, c.quote)]) }),
   garbled: (call, c) => ({ message: call === 1 ? tool("read_policies", { ids: [c.policyId] }) : call === 2 ? tool("file_review", "{not json") : filed([finding(c.policyId, c.quote)]) }),
+  madeup: (call, c) => ({ message: call === 1 ? tool("read_policies", { ids: [c.policyId] }) : filed([finding(c.policyId, c.quote)], `${c.quote} Ends July 31, 45% off, [end date], over 7,300 members.`) }),
   never: (_call, c) => ({ message: tool("read_policies", { ids: [c.policyId] }) }),
   limited: () => ({ status: 429 }),
   empty: () => ({ message: undefined }),
@@ -40,7 +41,7 @@ async function readBody(req: IncomingMessage): Promise<string> {
 export async function startFakeModel(ctx: { policyId: string; quote: string }): Promise<{ url: string; seen: Seen[]; stop: () => void }> {
   const seen: Seen[] = [];
   const server: Server = createServer(async (req, res) => {
-    const body = JSON.parse(await readBody(req)) as { model?: unknown; models?: unknown; tool_choice?: unknown; messages: { role: string; content?: string }[] };
+    const body = JSON.parse(await readBody(req)) as { model?: unknown; tool_choice?: unknown; messages: { role: string; content?: string }[] };
     const scenario = /\[\[scenario:([\w-]+)\]\]/.exec(body.messages.map((m) => m.content ?? "").join("\n"))?.[1] ?? "normal";
     // Every reply adds one assistant message, so the count of them is the call number.
     const call = body.messages.filter((m) => m.role === "assistant").length + 1;
@@ -48,11 +49,13 @@ export async function startFakeModel(ctx: { policyId: string; quote: string }): 
       scenario,
       call,
       auth: req.headers.authorization,
-      model: body.model ?? body.models,
+      model: body.model,
       toolChoice: body.tool_choice,
       toolMessages: body.messages.filter((m) => m.role === "tool").map((m) => m.content ?? ""),
     });
-    const step = (SCENARIOS[scenario] ?? SCENARIOS.normal!)(call, ctx);
+    // A model id can misbehave whatever the copy says, to test the switch to the next model.
+    const broken: Record<string, ReturnType<Script>> = { "lab/busy:free": { status: 429 }, "lab/slow:free": { delayMs: 15_000, message: { content: "too late" } }, "lab/no-credit:free": { status: 402 } };
+    const step = broken[String(body.model)] ?? (SCENARIOS[scenario] ?? SCENARIOS.normal!)(call, ctx);
     if (step.delayMs) await new Promise((r) => setTimeout(r, step.delayMs));
     if (res.destroyed) return;
     res.writeHead(step.status ?? 200, { "content-type": "application/json" });

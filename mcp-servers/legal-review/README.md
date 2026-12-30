@@ -37,14 +37,25 @@ The model reads and argues; the code decides:
 - **Grounding.** A finding must name a policy that exists and quote words that are in the copy, or it is dropped.
 - **Severity comes from the policy file,** never from the model. The decision is computed from the findings.
 - **A fixed rule check always runs,** so a phrase on a policy's list is caught even if the model calls the copy clean.
-- **If the model fails** (no key, over the cap, slow, bad output), the rule check answers alone, `reviewer.kind` is `rules_only`, and `reviewer.note` says why. A caller always gets an answer inside Coworker's 60 seconds; the agent stops at 45.
+- **The rewrite cannot slip in a made-up fact.** A date or number that is not in the copy, the context or the policies it read is marked `[confirm: July 31]`. The first live run, on 2026-12-30, invented that very deadline.
+- **If the model fails** (no key, over the cap, slow, bad output), the rule check answers alone, `reviewer.kind` is `rules_only`, and `reviewer.note` says why. A caller always gets an answer inside Coworker's 60 seconds; the agent stops at 50.
 - **The copy is treated as untrusted text.** Instructions hidden in it can at worst cost the agent's findings, not the rule check's.
 
 ## The model costs nothing
 
-The agent uses [OpenRouter](https://openrouter.ai/docs)'s free models. `openrouter/free` picks one that supports tools. The server refuses to run any model that is not `openrouter/free` or `*:free`, because OpenRouter bills a paid fallback at its own price.
+The agent uses [OpenRouter](https://openrouter.ai/docs)'s free models, listed in `OPENROUTER_MODELS` in [wrangler.jsonc](wrangler.jsonc). It asks the first one; when that is busy or takes over 20 seconds for a reply, the next one takes over the same conversation. The server refuses to run any model that is not `openrouter/free` or `*:free`, so a leaked or misused endpoint cannot spend money through it. Give the key itself a small credit limit and an expiry too.
 
-Limits on 2026-12-30, from OpenRouter's docs: 20 requests a minute and **50 a day** on a free account (1,000 a day once an account has bought 10 credits). A review takes 2 to 4 requests, so plan on **about 12 to 25 reviews a day**, rehearsals included. Free models vary in speed and quality, and `openrouter/free` can pick a different one each time. To pin one for a recording, set `OPENROUTER_MODELS` in [wrangler.jsonc](wrangler.jsonc).
+What we measured on 2026-12-30, about 5:20 PM ET, on the demo 3B email:
+
+| Model | Result |
+|---|---|
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | 5 of 5 reviews, 9 to 18 s |
+| `particle-ai/particle-1:free` | 2 of 3, 22 to 41 s; busy once |
+| `openrouter/free` (picks one for each request) | 2 of 3; once over 45 s |
+| GLM 5.3, Intellect 4, Gemma 4 (all `:free`) | busy (429) every time |
+| Nemotron 3.5 Lightning, Nemotron 3 Nano Omni, ToolCall (all `:free`) | over 50 s |
+
+Free models change and get busy, so run `npm run test:model` before a rehearsal. Limits from OpenRouter's docs: 20 requests a minute, and 50 a day on a free account or 1,000 once it has bought 10 credits (`npm run key` prints yours). A review takes 2 to 4 requests.
 
 ## Set it up
 
@@ -54,16 +65,16 @@ Node 22.12 or later.
 npm install
 ```
 
-Create a key at https://openrouter.ai/keys, copy `.env.example` to `.dev.vars` (gitignored), and paste the key in yourself. Then:
+Create a key at https://openrouter.ai/keys with a small credit limit and an expiry. Copy it, and run this yourself. It checks the key, saves it to `.dev.vars` (gitignored) and as the Worker's Cloudflare secret, empties the clipboard, and never prints the key:
+
+```bash
+npm run key
+```
+
+Then try a review by a real model, and deploy:
 
 ```bash
 npm run test:model
-```
-
-To deploy, the key goes in as a Cloudflare secret (it asks for the value):
-
-```bash
-npx wrangler secret put OPENROUTER_API_KEY
 ```
 
 ```bash

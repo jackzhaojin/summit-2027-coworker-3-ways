@@ -21,6 +21,7 @@ interface Env {
   OPENROUTER_MODELS?: string;
   /** Tests shorten the agent's time budget with it. */
   AGENT_BUDGET_MS?: string;
+  AGENT_CALL_MS?: string;
   MODEL_LIMIT?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
@@ -106,6 +107,7 @@ export default {
               baseUrl: env.OPENROUTER_BASE_URL,
               models: env.OPENROUTER_MODELS,
               budgetMs: env.AGENT_BUDGET_MS ? Number(env.AGENT_BUDGET_MS) : undefined,
+              callMs: env.AGENT_CALL_MS ? Number(env.AGENT_CALL_MS) : undefined,
               allowModel: env.MODEL_LIMIT ? async () => (await env.MODEL_LIMIT!.limit({ key: "model" })).success : undefined,
             },
             // The reply can start before the review ends, so a review gets its own log line.

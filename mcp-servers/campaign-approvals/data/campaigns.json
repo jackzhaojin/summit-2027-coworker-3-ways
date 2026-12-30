@@ -1,7 +1,7 @@
 {
   "brand": "Trail Season",
   "note": "Made-up demo data for the Adobe Summit 2027 session \"3 Ways to Use Coworker\". Trail Season, its people and its campaigns are fictional. Edit this file to change what the server returns: npm test checks it, and npm run deploy publishes it.",
-  "updatedAt": "2026-12-05T09:40:00-05:00",
+  "updatedAt": "2026-12-30T09:40:00-05:00",
   "campaigns": [
     {
       "id": "TS-101",
@@ -43,15 +43,15 @@
       "audience": "Cold-weather shoppers (bought outerwear in the last 12 months)",
       "channels": ["email", "web"],
       "markets": ["US"],
-      "launchDate": "2026-12-12",
-      "endDate": "2026-12-31",
+      "launchDate": "2027-01-06",
+      "endDate": "2027-01-25",
       "owner": { "name": "Aisha Bello", "role": "Lifecycle marketing manager" },
       "budgetUsd": 18000,
       "approvals": [
-        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-11-24T13:15:00-05:00", "comment": "Layering diagram reads well on mobile." },
-        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "approved", "decidedAt": "2026-11-25T09:40:00-05:00", "comment": "Approved." },
-        { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "approved", "decidedAt": "2026-12-01T11:00:00-05:00", "comment": "Sale end date and exclusions are stated. Approved." },
-        { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "approved", "decidedAt": "2026-12-02T16:40:00-05:00", "comment": "Approved. Launch on the 12th." }
+        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-12-19T13:15:00-05:00", "comment": "Layering diagram reads well on mobile." },
+        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "approved", "decidedAt": "2026-12-20T09:40:00-05:00", "comment": "Approved." },
+        { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "approved", "decidedAt": "2026-12-26T11:00:00-05:00", "comment": "Sale end date and exclusions are stated. Approved." },
+        { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "approved", "decidedAt": "2026-12-27T16:40:00-05:00", "comment": "Approved. Launch on the 6th." }
       ],
       "assets": [
         { "name": "Sale hero, 1920 x 720", "type": "image", "status": "approved" },
@@ -60,10 +60,10 @@
       ],
       "blockers": [],
       "history": [
-        { "at": "2026-11-21T10:00:00-05:00", "event": "Submitted for review", "by": "Aisha Bello" },
-        { "at": "2026-12-02T16:40:00-05:00", "event": "Approved for launch", "by": "Elena Rossi" }
+        { "at": "2026-12-16T10:00:00-05:00", "event": "Submitted for review", "by": "Aisha Bello" },
+        { "at": "2026-12-27T16:40:00-05:00", "event": "Approved for launch", "by": "Elena Rossi" }
       ],
-      "updatedAt": "2026-12-02T16:40:00-05:00"
+      "updatedAt": "2026-12-27T16:40:00-05:00"
     },
     {
       "id": "TS-103",
@@ -78,8 +78,8 @@
       "owner": { "name": "Maya Ortiz", "role": "Campaign manager" },
       "budgetUsd": 42000,
       "approvals": [
-        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-11-26T15:10:00-05:00", "comment": "Hero and email layouts are approved." },
-        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "approved", "decidedAt": "2026-12-01T10:30:00-05:00", "comment": "On voice. Logo clear space is fixed in v3." },
+        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-12-21T15:10:00-05:00", "comment": "Hero and email layouts are approved." },
+        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "approved", "decidedAt": "2026-12-26T10:30:00-05:00", "comment": "On voice. Logo clear space is fixed in v3." },
         { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "pending", "comment": "Holding the \"waterproof for life\" claim on the landing page until the product team sends the waterproofing test report (LGL-4417)." },
         { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "not_started" }
       ],
@@ -89,15 +89,15 @@
         { "name": "Spring landing page copy", "type": "copy", "status": "in_review" }
       ],
       "blockers": [
-        { "summary": "Legal needs the waterproofing test report before it can approve the \"waterproof for life\" claim.", "owner": "Product team", "since": "2026-12-03", "ref": "LGL-4417" }
+        { "summary": "Legal needs the waterproofing test report before it can approve the \"waterproof for life\" claim.", "owner": "Product team", "since": "2026-12-28", "ref": "LGL-4417" }
       ],
       "history": [
-        { "at": "2026-11-19T09:00:00-05:00", "event": "Submitted for review", "by": "Maya Ortiz" },
-        { "at": "2026-11-28T12:00:00-05:00", "event": "Brand asked for more logo clear space; fixed in v3", "by": "Priya Natarajan" },
-        { "at": "2026-12-01T10:30:00-05:00", "event": "Brand approved", "by": "Priya Natarajan" },
-        { "at": "2026-12-03T14:00:00-05:00", "event": "Legal asked for the waterproofing test report", "by": "Sam Whitfield" }
+        { "at": "2026-12-14T09:00:00-05:00", "event": "Submitted for review", "by": "Maya Ortiz" },
+        { "at": "2026-12-23T12:00:00-05:00", "event": "Brand asked for more logo clear space; fixed in v3", "by": "Priya Natarajan" },
+        { "at": "2026-12-26T10:30:00-05:00", "event": "Brand approved", "by": "Priya Natarajan" },
+        { "at": "2026-12-28T14:00:00-05:00", "event": "Legal asked for the waterproofing test report", "by": "Sam Whitfield" }
       ],
-      "updatedAt": "2026-12-04T11:20:00-05:00"
+      "updatedAt": "2026-12-29T11:20:00-05:00"
     },
     {
       "id": "TS-104",
@@ -112,8 +112,8 @@
       "owner": { "name": "Maya Ortiz", "role": "Campaign manager" },
       "budgetUsd": 120000,
       "approvals": [
-        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-11-18T11:30:00-05:00", "comment": "Approved." },
-        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "changes_requested", "decidedAt": "2026-11-28T15:20:00-05:00", "comment": "The hero shot uses last season's colorway. Swap to the 2027 palette and keep the logo clear space at 20 px." },
+        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-12-13T11:30:00-05:00", "comment": "Approved." },
+        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "changes_requested", "decidedAt": "2026-12-23T15:20:00-05:00", "comment": "The hero shot uses last season's colorway. Swap to the 2027 palette and keep the logo clear space at 20 px." },
         { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "not_started" },
         { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "not_started" }
       ],
@@ -124,10 +124,10 @@
       ],
       "blockers": [],
       "history": [
-        { "at": "2026-11-14T10:00:00-05:00", "event": "Submitted for review", "by": "Maya Ortiz" },
-        { "at": "2026-11-28T15:20:00-05:00", "event": "Brand requested changes", "by": "Priya Natarajan" }
+        { "at": "2026-12-09T10:00:00-05:00", "event": "Submitted for review", "by": "Maya Ortiz" },
+        { "at": "2026-12-23T15:20:00-05:00", "event": "Brand requested changes", "by": "Priya Natarajan" }
       ],
-      "updatedAt": "2026-11-28T15:20:00-05:00"
+      "updatedAt": "2026-12-23T15:20:00-05:00"
     },
     {
       "id": "TS-105",
@@ -142,10 +142,10 @@
       "owner": { "name": "Aisha Bello", "role": "Lifecycle marketing manager" },
       "budgetUsd": 36000,
       "approvals": [
-        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-11-17T09:50:00-05:00", "comment": "Approved." },
-        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "approved", "decidedAt": "2026-11-19T14:00:00-05:00", "comment": "Approved." },
-        { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "approved", "decidedAt": "2026-11-24T10:20:00-05:00", "comment": "Weight claim matches the spec sheet. Approved." },
-        { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "approved", "decidedAt": "2026-11-30T17:05:00-05:00", "comment": "Approved, pending the French Canadian email." }
+        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-12-12T09:50:00-05:00", "comment": "Approved." },
+        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "approved", "decidedAt": "2026-12-14T14:00:00-05:00", "comment": "Approved." },
+        { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "approved", "decidedAt": "2026-12-19T10:20:00-05:00", "comment": "Weight claim matches the spec sheet. Approved." },
+        { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "approved", "decidedAt": "2026-12-25T17:05:00-05:00", "comment": "Approved, pending the French Canadian email." }
       ],
       "assets": [
         { "name": "Pack hero, 1920 x 720", "type": "image", "status": "approved" },
@@ -154,13 +154,13 @@
         { "name": "Pack landing page", "type": "landing_page", "status": "approved" }
       ],
       "blockers": [
-        { "summary": "The French Canadian launch email has not been delivered by localization.", "owner": "Chris Tan, Localization lead", "since": "2026-12-01" }
+        { "summary": "The French Canadian launch email has not been delivered by localization.", "owner": "Chris Tan, Localization lead", "since": "2026-12-26" }
       ],
       "history": [
-        { "at": "2026-11-12T13:00:00-05:00", "event": "Submitted for review", "by": "Aisha Bello" },
-        { "at": "2026-11-30T17:05:00-05:00", "event": "Approved for launch, pending the fr-CA email", "by": "Elena Rossi" }
+        { "at": "2026-12-07T13:00:00-05:00", "event": "Submitted for review", "by": "Aisha Bello" },
+        { "at": "2026-12-25T17:05:00-05:00", "event": "Approved for launch, pending the fr-CA email", "by": "Elena Rossi" }
       ],
-      "updatedAt": "2026-12-01T09:15:00-05:00"
+      "updatedAt": "2026-12-26T09:15:00-05:00"
     },
     {
       "id": "TS-106",
@@ -184,9 +184,9 @@
       ],
       "blockers": [],
       "history": [
-        { "at": "2026-11-21T16:00:00-05:00", "event": "Draft created", "by": "Aisha Bello" }
+        { "at": "2026-12-16T16:00:00-05:00", "event": "Draft created", "by": "Aisha Bello" }
       ],
-      "updatedAt": "2026-11-21T16:00:00-05:00"
+      "updatedAt": "2026-12-16T16:00:00-05:00"
     },
     {
       "id": "TS-107",
@@ -201,8 +201,8 @@
       "owner": { "name": "Jordan Lee", "role": "Partnerships manager" },
       "budgetUsd": 22000,
       "approvals": [
-        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-11-29T11:00:00-05:00", "comment": "Approved." },
-        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "approved", "decidedAt": "2026-12-02T09:20:00-05:00", "comment": "Co-branded lockup approved." },
+        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-12-24T11:00:00-05:00", "comment": "Approved." },
+        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "approved", "decidedAt": "2026-12-27T09:20:00-05:00", "comment": "Co-branded lockup approved." },
         { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "pending", "comment": "The co-branding agreement with the Open Trails Alliance is not signed yet." },
         { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "not_started" }
       ],
@@ -212,13 +212,13 @@
         { "name": "Event landing page", "type": "landing_page", "status": "in_review" }
       ],
       "blockers": [
-        { "summary": "Co-branding agreement not signed by the Open Trails Alliance.", "owner": "Jordan Lee, Partnerships manager", "since": "2026-12-02" }
+        { "summary": "Co-branding agreement not signed by the Open Trails Alliance.", "owner": "Jordan Lee, Partnerships manager", "since": "2026-12-27" }
       ],
       "history": [
-        { "at": "2026-11-25T10:00:00-05:00", "event": "Submitted for review", "by": "Jordan Lee" },
-        { "at": "2026-12-02T09:20:00-05:00", "event": "Brand approved the co-branded lockup", "by": "Priya Natarajan" }
+        { "at": "2026-12-20T10:00:00-05:00", "event": "Submitted for review", "by": "Jordan Lee" },
+        { "at": "2026-12-27T09:20:00-05:00", "event": "Brand approved the co-branded lockup", "by": "Priya Natarajan" }
       ],
-      "updatedAt": "2026-12-03T08:45:00-05:00"
+      "updatedAt": "2026-12-28T08:45:00-05:00"
     },
     {
       "id": "TS-108",
@@ -233,10 +233,10 @@
       "owner": { "name": "Aisha Bello", "role": "Lifecycle marketing manager" },
       "budgetUsd": 12000,
       "approvals": [
-        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-11-20T10:10:00-05:00", "comment": "Approved." },
-        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "approved", "decidedAt": "2026-11-21T15:00:00-05:00", "comment": "Approved." },
-        { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "approved", "decidedAt": "2026-11-24T09:00:00-05:00", "comment": "Member terms reviewed. Approved." },
-        { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "approved", "decidedAt": "2026-11-25T11:45:00-05:00", "comment": "Approved." }
+        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-12-15T10:10:00-05:00", "comment": "Approved." },
+        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "approved", "decidedAt": "2026-12-16T15:00:00-05:00", "comment": "Approved." },
+        { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "approved", "decidedAt": "2026-12-19T09:00:00-05:00", "comment": "Member terms reviewed. Approved." },
+        { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "approved", "decidedAt": "2026-12-20T11:45:00-05:00", "comment": "Approved." }
       ],
       "assets": [
         { "name": "Early access email", "type": "email", "status": "approved" },
@@ -245,10 +245,10 @@
       ],
       "blockers": [],
       "history": [
-        { "at": "2026-11-18T09:30:00-05:00", "event": "Submitted for review", "by": "Aisha Bello" },
-        { "at": "2026-11-25T11:45:00-05:00", "event": "Approved for launch", "by": "Elena Rossi" }
+        { "at": "2026-12-13T09:30:00-05:00", "event": "Submitted for review", "by": "Aisha Bello" },
+        { "at": "2026-12-20T11:45:00-05:00", "event": "Approved for launch", "by": "Elena Rossi" }
       ],
-      "updatedAt": "2026-11-25T11:45:00-05:00"
+      "updatedAt": "2026-12-20T11:45:00-05:00"
     },
     {
       "id": "TS-109",
@@ -270,9 +270,9 @@
       "assets": [],
       "blockers": [],
       "history": [
-        { "at": "2026-11-14T12:00:00-05:00", "event": "Draft created", "by": "Maya Ortiz" }
+        { "at": "2026-12-09T12:00:00-05:00", "event": "Draft created", "by": "Maya Ortiz" }
       ],
-      "updatedAt": "2026-11-14T12:00:00-05:00"
+      "updatedAt": "2026-12-09T12:00:00-05:00"
     },
     {
       "id": "TS-110",
@@ -287,9 +287,9 @@
       "owner": { "name": "Maya Ortiz", "role": "Campaign manager" },
       "budgetUsd": 9000,
       "approvals": [
-        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-11-27T10:00:00-05:00", "comment": "Approved." },
-        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "approved", "decidedAt": "2026-12-01T10:45:00-05:00", "comment": "Approved." },
-        { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "changes_requested", "decidedAt": "2026-12-04T15:05:00-05:00", "comment": "Quebec subscribers need a French version. The English-only email cannot go to them." },
+        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-12-22T10:00:00-05:00", "comment": "Approved." },
+        { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "approved", "decidedAt": "2026-12-26T10:45:00-05:00", "comment": "Approved." },
+        { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "changes_requested", "decidedAt": "2026-12-29T15:05:00-05:00", "comment": "Quebec subscribers need a French version. The English-only email cannot go to them." },
         { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "not_started" }
       ],
       "assets": [
@@ -298,10 +298,10 @@
       ],
       "blockers": [],
       "history": [
-        { "at": "2026-11-24T09:00:00-05:00", "event": "Submitted for review", "by": "Maya Ortiz" },
-        { "at": "2026-12-04T15:05:00-05:00", "event": "Legal requested changes", "by": "Sam Whitfield" }
+        { "at": "2026-12-19T09:00:00-05:00", "event": "Submitted for review", "by": "Maya Ortiz" },
+        { "at": "2026-12-29T15:05:00-05:00", "event": "Legal requested changes", "by": "Sam Whitfield" }
       ],
-      "updatedAt": "2026-12-04T15:05:00-05:00"
+      "updatedAt": "2026-12-29T15:05:00-05:00"
     },
     {
       "id": "TS-111",
@@ -316,7 +316,7 @@
       "owner": { "name": "Aisha Bello", "role": "Lifecycle marketing manager" },
       "budgetUsd": 30000,
       "approvals": [
-        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-12-04T11:10:00-05:00", "comment": "Badge art and the points screen are approved." },
+        { "stage": "Creative", "approver": { "name": "Daniel Kim", "role": "Creative director" }, "decision": "approved", "decidedAt": "2026-12-29T11:10:00-05:00", "comment": "Badge art and the points screen are approved." },
         { "stage": "Brand", "approver": { "name": "Priya Natarajan", "role": "Brand lead" }, "decision": "pending" },
         { "stage": "Legal", "approver": { "name": "Sam Whitfield", "role": "Legal counsel" }, "decision": "not_started" },
         { "stage": "Final sign-off", "approver": { "name": "Elena Rossi", "role": "VP, Marketing" }, "decision": "not_started" }
@@ -327,14 +327,14 @@
         { "name": "Points program terms", "type": "copy", "status": "draft" }
       ],
       "blockers": [
-        { "summary": "The app's location permission prompt needs a privacy review before Brand will approve the check-in flow.", "owner": "Sam Whitfield, Legal counsel", "since": "2026-12-05", "ref": "PRIV-2208" }
+        { "summary": "The app's location permission prompt needs a privacy review before Brand will approve the check-in flow.", "owner": "Sam Whitfield, Legal counsel", "since": "2026-12-30", "ref": "PRIV-2208" }
       ],
       "history": [
-        { "at": "2026-12-03T15:00:00-05:00", "event": "Submitted for review", "by": "Aisha Bello" },
-        { "at": "2026-12-04T11:10:00-05:00", "event": "Creative approved", "by": "Daniel Kim" },
-        { "at": "2026-12-05T09:40:00-05:00", "event": "Brand review on hold for a privacy review of the location prompt", "by": "Priya Natarajan" }
+        { "at": "2026-12-28T15:00:00-05:00", "event": "Submitted for review", "by": "Aisha Bello" },
+        { "at": "2026-12-29T11:10:00-05:00", "event": "Creative approved", "by": "Daniel Kim" },
+        { "at": "2026-12-30T09:40:00-05:00", "event": "Brand review on hold for a privacy review of the location prompt", "by": "Priya Natarajan" }
       ],
-      "updatedAt": "2026-12-05T09:40:00-05:00"
+      "updatedAt": "2026-12-30T09:40:00-05:00"
     }
   ]
 }
