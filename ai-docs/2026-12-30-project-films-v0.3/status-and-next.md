@@ -14,7 +14,7 @@ As of 2026-12-30, evening, US Eastern.
 
 ## Waiting on a person
 
-- **Jack: the length.** The drafts come to about four minutes, not five. Five would need about 150 more words a film, or longer holds on the screens. Four leaves a minute in a five-minute slot to talk over.
+- **Decided: about four minutes each** (Jack: "Keep 4 minutes"). See [decisions.md](decisions.md).
 - **Jack: a stage cut of each way?** The same film with no voice and no captions, for talking over on stage.
 - **Jack: one brand.** Way 1 shows the trial's sample coffee brand (covered); ways 2 and 3 show the made-up outdoor firm.
 - **Jack: Adobe's stock photos.** ChatGPT's asset panel shows Adobe's sample images, one of a person. In the film or not?
