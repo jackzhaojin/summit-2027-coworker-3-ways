@@ -8,6 +8,8 @@ As of 2026-12-30, evening, US Eastern.
 - **The skill's plan check** passes for all four with nothing wrong: scenes tile each cut on the music's beat, every line fits its scene at the planned pace, the music covers each cut, every scene has its motion. What is left is to make (scenes, voice, mix).
 - **A shot list** for the session driving Jack's Chrome ([shot-list.md](shot-list.md)): full-size captures, named, per film.
 
+- **The shared animated scenes**, built once for all four films (`videos/2026-12-30-coworker-3-ways-v0.3.0-plan/shared.py`, local): the late campaign (a card waits at each ring and slides past its launch flag), the strip of the film's parts, a count you can see (17 fall to the floor, 3 light mint, 1 goes hollow, a fix docks on each failure), the sort into what ran and what is mocked up (with who typed), the campaign landing on time, and the end card with the draft's version, take and date. Each film's scenes are built from them on a stand-in for the voice's word times. `hyperframes check`: no error or warning in lint, runtime, layout, motion or contrast in any of the four; the only still stretches are in the scenes that wait for footage. Looked at as stills.
+
 ## Not done
 
 - Nothing is voiced, recorded or rendered. Fifteen lines are marked TBD: they wait for the twin's re-run with fresh dates and for 3B's first run with Coworker.
@@ -22,5 +24,4 @@ As of 2026-12-30, evening, US Eastern.
 
 ## Next
 
-1. The shared animated scenes that do not depend on footage or exact wording: the late campaign, the strip of parts, the count, the sort into what ran and what is mocked up, the end card.
-2. On "footage ready": voice each film, lay it out on the clips' own lengths, build its scenes, render, gate, deeper pass, hand over.
+1. On "footage ready": voice each film, lay it out on the clips' own lengths, build its scenes, render, gate, deeper pass, hand over.
