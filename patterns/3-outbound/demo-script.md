@@ -45,4 +45,5 @@ The two halves meet: 3A says a privacy review is open, and 3B says why the copy 
 
 - **The answer says "only the fixed word check ran":** the free model was slow or used up. The decision still holds. Say so, it is the guardrail working.
 - **Coworker's tool list shows calls marked with an x at 2 ms:** normal. It retries, and those never reach our server.
+- **It comes back empty:** ask again, naming the campaign approvals tools or our legal review.
 - **Coworker does not find the tools:** Sync the marketplace, Update the plugin, and start a new chat.

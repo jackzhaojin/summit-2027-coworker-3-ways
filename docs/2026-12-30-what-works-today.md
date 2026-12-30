@@ -1,6 +1,6 @@
 # What works today, and what does not
 
-2026-12-30, US Eastern. A check of all three patterns, live, before we build the talk's demos on them. Everything was read only, in a 30-day AEM trial org, with made-up campaigns. Every question below was typed by a Claude session through Claude in Chrome in Jack's signed-in browser, standing in for a marketer.
+2026-12-30, US Eastern. A check of all three patterns, live, before we build the talk's demos on them. It ran in a 30-day AEM trial org, with made-up campaigns. A Claude session typed every question below, installed our plugin in Coworker and answered the plan's three questions, through Claude in Chrome in Jack's signed-in browser, standing in for a marketer. Nothing in AEM changed. Coworker has one more plugin, and one unapproved plan is waiting in a chat.
 
 The scripts that use this: [demo 1](../patterns/1-out-of-the-box/demo-script.md), [demo 2](../patterns/2-inbound/demo-script.md), [demo 3](../patterns/3-outbound/demo-script.md), and the [run of show](2026-12-30-run-of-show.md).
 
@@ -30,7 +30,7 @@ This is new since our last write-up, and it needs no code. Adobe publishes a Cha
 
 **It chains to our own server.** We asked ChatGPT whether a campaign is ready to launch. ChatGPT asked Coworker. Coworker loaded the skill from our plugin and called our MCP server. Our server's log shows the two calls, from `CXCoworker/1.0`: a search by name, then the campaign's record. The answer came back in 37 seconds, both times it worked, with the open blocker and the people to talk to, none of which Adobe or ChatGPT stores.
 
-**Name the tools in the question.** A second run left out "with the campaign approvals tools". Coworker came back empty, and ChatGPT said it could not confirm the status. The same thing happened to the digital twin's first question that day. With those words in it, the question has worked every time.
+**Coworker sometimes comes back empty.** The campaign question reached Coworker over MCP four times without naming our tools, twice from ChatGPT and twice from the digital twin. Two of those came back with nothing. Naming them ("with the campaign approvals tools") worked every time we did it, four times. That is safer wording on a small sample, not a fix, so have the question ready to ask again.
 
 ![ChatGPT's answer: the campaign is not ready, one open privacy blocker, and the approval stages](2026-12-30-what-works-today/chatgpt-asks-coworker.jpg)
 

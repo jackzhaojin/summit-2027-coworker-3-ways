@@ -28,7 +28,7 @@ On a Team or Enterprise plan an administrator must approve the plugin first. In 
 | 3 | "Three systems just worked together. ChatGPT asked Coworker, and Coworker asked our own approvals system, which is not Adobe's." | Show the call board, or `npm run tail` in `mcp-servers/campaign-approvals` | Coworker's two calls: a search, then the campaign | **run** |
 | 4 | "And I can work with what's in Adobe without leaving." | "find approved coffee lifestyle images in our AEM asset library that would work for a spring launch email. Show me the best five. Read only, please don't change anything." | Adobe's own asset panel opens inside ChatGPT, with five approved images to tick | **run**: 1 min 24 s, so record it |
 
-**Keep "with the campaign approvals tools" in the question.** Without it, Coworker came back empty once and ChatGPT could not answer.
+**Keep "with the campaign approvals tools" in the question.** Without it, Coworker came back empty 2 of 4 times that day; with it, never in 4.
 
 Typing `@` also lists files from your ChatGPT library. Type the full `@Adobe CX` quickly, or clear the library first.
 
@@ -58,5 +58,6 @@ Start the app with `npm start` in `apps/coworker-orchestrator`. The recorded run
 
 - **ChatGPT answers without Coworker:** the plugin was not picked. Start a new chat and pick it from the list.
 - **It uses the wrong org:** start a new chat; Coworker cannot switch orgs in the middle of one.
+- **It comes back empty:** ask again in a new chat, naming the campaign approvals tools.
 - **Do not ask for a brand check here.** From ChatGPT it timed out 2 of 2 times. It belongs in demo 1.
 - **Slow:** answers took 37 to 46 s, and images 1 min 24 s. Record it and trim the wait, or say step 3 while it runs.

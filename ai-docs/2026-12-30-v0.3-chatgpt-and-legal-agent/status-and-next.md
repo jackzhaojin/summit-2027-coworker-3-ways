@@ -39,6 +39,8 @@ As of 2026-12-30, about 5:45 PM, US Eastern. Read `initial-intent.md`, `prompt-l
 - The Adobe sign-ins expire: Coworker's had lapsed after 26 days. `AEM_MCP=on` in the app's local `.env` needs its own sign-in, or live runs stop at the start; use `AEM_MCP=off` when AEM is not needed.
 - Coworker's reply now carries the chat link in `_meta.coworker_url`.
 - Brand checks over MCP take about 2 minutes. ChatGPT gives up first.
-- Name the tools in a question to Coworker ("with the campaign approvals tools"). Without it, it came back empty twice on December 30.
+- Name the tools in a question to Coworker ("with the campaign approvals tools"). Without it, it came back empty 2 of 4 times over MCP on December 30; with it, 0 of 4. A small sample, and the cause is unknown.
+- The bundled twin recording (`replay-twin-launch-readiness`) draws its calendar from today's data file, while its recorded answer still says December 12. Record a new one before showing it.
+- A plan for the shared sample homepage is waiting at Approve in Jack's Coworker. Leave it.
 - Free models change. Run `npm run test:model` in the legal server before relying on it; the OpenRouter key expires on March 30, 2027.
 - The made-up campaigns are dated for December 30. Move them before the next recording: paperwork and the next launch, not the seasonal launches.

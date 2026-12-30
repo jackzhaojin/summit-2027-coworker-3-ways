@@ -9,7 +9,7 @@ This repo is a plugin marketplace: the manifest is [.claude-plugin/marketplace.j
 | Plugin | Bundles | State |
 |---|---|---|
 | [campaign-approvals](campaign-approvals/) | the `campaign-approval-status` skill and the campaign approvals MCP server | **working** in Coworker and Claude Code (2026-12-05) |
-| [legal-review](legal-review/) | the `marketing-legal-review` skill and the legal review MCP server | built and validated (2026-12-30); waits for its server to be deployed |
+| [legal-review](legal-review/) | the `marketing-legal-review` skill and the legal review MCP server | installed in Coworker from this marketplace on 2026-12-30; Coworker loads the skill and calls the server |
 
 ## Rules for a plugin that works in both hosts
 

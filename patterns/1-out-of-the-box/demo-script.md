@@ -27,6 +27,7 @@ Ask for "report only" every time you only want a check. "Make sure this is on br
 ## If something goes wrong
 
 - **Slow:** a brand check took about 21 s, then more time to draw the report. Talk through step 2 while it runs. The page report takes about 2 minutes: start it, then show the rules.
+- **It comes back empty:** ask again in a new chat.
 - **Coworker offers to change something you did not ask for:** say no, and carry on with step 2.
 - **No live org:** use the recording.
 

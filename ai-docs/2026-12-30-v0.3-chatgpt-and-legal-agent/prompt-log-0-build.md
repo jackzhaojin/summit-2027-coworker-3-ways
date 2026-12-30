@@ -16,7 +16,7 @@
 12. **Real models.** The free router was a gamble, so Claude raced eight free models on the demo email. One finished every time. The agent now asks that one first and switches when a model is busy or slow.
 13. **Coworker asks the legal agent.** Marketplace synced, plugin installed, and 3A then 3B in one chat. It worked the first time, and the rewrite had made up an end date. Claude fixed that in the prompt and in code, deployed, and ran it again. The second rewrite made up an address, which the new code flagged; the policy now gives a standard footer.
 14. **Demo 1 grew.** With time left in the trial, Claude ran the page check and `/plan`. Coworker asked three questions, which Claude answered with the careful choice each time, and it stopped at Approve. Claude did not approve.
-15. **ChatGPT again,** for the new dates. Without the words "with the campaign approvals tools" Coworker came back empty; with them, 37 seconds.
+15. **ChatGPT again,** for the new dates. Without the words "with the campaign approvals tools" Coworker came back empty; with them, 37 seconds. The same wording without them had worked at 4:23 PM, so the empty answer is occasional.
 16. **Videos.** Jack asked for the video session to make a hype film and three separate 5-minute demo videos, as drafts to revise. It got a brief at the start, then the captures and a fact sheet.
 
 All questions in Coworker and ChatGPT were typed by this Claude session through Claude in Chrome, in Jack's signed-in browser. No person typed them.
