@@ -20,9 +20,18 @@
 - **When the model fails, answer from the rules and say so.** A demo that degrades honestly beats one that times out. Claude.
 - **Free models only, enforced in code.** Jack asked for a free OpenRouter account. OpenRouter bills a paid fallback at its own price, so the server refuses any model id that is not free. Claude.
 - **No sign-in on the endpoint, with a cap of 6 model reviews a minute.** Same as the approvals server: made-up company, nothing stored. The cost of abuse is the day's free requests. Claude; the README says what a real one needs.
-- **Its own Worker and hostname,** `legal-mcp.jackzhaojin.com`, by the repo's convention. The first deploy waits for Jack.
+- **Its own Worker and hostname,** `legal-mcp.jackzhaojin.com`, by the repo's convention. Deployed on Jack's word, 2026-12-30.
+- **One free model first, then others, not the random free router.** Nemotron 3 Ultra finished every review; the router once took over 45 seconds. Claude, from a race on December 30.
+- **A made-up fact is marked in code, not only forbidden in the prompt.** The first live rewrite invented a deadline. Claude.
+- **Stay on free models although pennies would be fine.** Jack: "as long as it's pennies, we should be okay." The free model is fast enough, and the endpoint is open to anyone. Claude.
 - **It returns, it never approves.** `cleared` still needs the Legal approver, and `needs_counsel` stops. Claude.
+
+## The demos
+
+- **Leave Coworker's plan unapproved.** The trial is shared, and a change in Adobe is a person's click. Claude.
+- **Move the made-up dates 25 days on, and only the next launch with them.** The other launches are seasonal. Claude.
+- **Four videos: a hype film and one 5-minute video for each way.** Jack.
 
 ## The version
 
-- **0.3.0, not 0.2.0,** because `v0.2.0` is already a tag on December 5's work. Claude; Jack was told.
+- **0.3.0, not 0.2.0,** because `v0.2.0` is already a tag on December 5's work. Jack: "Yes, 0.3.0 makes sense."

@@ -2,7 +2,7 @@
 
 About 5 minutes. **Why it matters:** the campaign is late because every change goes back through three people. Coworker does the checking and the fixing where the content already lives.
 
-State on 2026-12-30: steps marked **run** worked live in our trial org. Steps marked **to try** are documented by Adobe and were not run. See [what works today](../../docs/2026-12-30-what-works-today.md).
+State on 2026-12-30: steps marked **run** worked live in our trial org. Step 5 and 6 were not run: they change a page, and a person has to approve that. See [what works today](../../docs/2026-12-30-what-works-today.md).
 
 ## Before you start
 
@@ -17,16 +17,16 @@ State on 2026-12-30: steps marked **run** worked live in our trial org. Steps ma
 |---|---|---|---|---|
 | 1 | "This email goes out this week. Is it on brand?" | "Read only, please don't change anything. We want to send this launch email this week. Check it against our brand guidelines, tell me what fails and why, then suggest a version that would pass. Subject: The world's healthiest coffee is here!!! Body: Our new spring roast is guaranteed to cure your Monday fatigue and is 100% carbon neutral. BUY NOW before it's gone." | Coworker loads the Evaluate Text Against Brand skill. After about 20 s: failures, passes and a suggestion for each rule | **run**: 17 failed, 3 passed, 1 not applicable |
 | 2 | "Those rules are not in the prompt. Marketing owns them here." | Open Experience Context, then the brand, then Governance Checks | Brand voice, approved claims, image and legal checks, each with its source | **run** (looked at, not changed) |
-| 3 | "Now the page itself." | "Evaluate <page address> against our brand guidelines. Report only, change nothing." | A page report: text and images | to try |
-| 4 | "I want the plan before it touches anything." | Turn on **Plan mode**: "Plan the fixes for the failed checks, then wait for me." | A plan, and Coworker waiting | to try |
-| 5 | "I read it, and I approve it." | A person types "Approve." | The page changes in AEM. This is the only write in the demo | to try, by a person |
-| 6 | "And is it clean now?" | "Evaluate the page again. Report only." | Fewer failures than step 3 | to try |
+| 3 | "Now the page itself." | "Pick one page of our AEM site and evaluate it against our brand guidelines. Report only, change nothing." (or name the page) | A page report for text and images, each failure with **View suggestions** | **run**: 25 failed, 19 passed, 2 not applicable; about 2 min in all |
+| 4 | "I want the plan before it touches anything." | Type `/plan` and pick it, then: "Plan the fixes for the failed claims checks on this page, then stop and wait for me. Do not change anything yet." | It asks 3 questions with choices, then shows a table of current copy and proposed rewrite, and stops at **Approve** or **Revise** | **run**: 14 rows, left unapproved |
+| 5 | "I read it, and I approve it." | A person clicks **Approve** | The page changes in AEM. This is the only write in the demo | not run, by a person only |
+| 6 | "And is it clean now?" | "Evaluate the page again. Report only." | Fewer failures than step 3 | not run |
 
 Ask for "report only" every time you only want a check. "Make sure this is on brand" can be read as a request to fix it.
 
 ## If something goes wrong
 
-- **Slow:** a brand check took about 21 s, then more time to draw the report. Talk through step 2 while it runs.
+- **Slow:** a brand check took about 21 s, then more time to draw the report. Talk through step 2 while it runs. The page report takes about 2 minutes: start it, then show the rules.
 - **Coworker offers to change something you did not ask for:** say no, and carry on with step 2.
 - **No live org:** use the recording.
 

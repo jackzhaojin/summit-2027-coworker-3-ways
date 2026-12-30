@@ -5,13 +5,14 @@ About 5 minutes, in two halves. **Why it matters:** Adobe should not need a copy
 - **3A, it fetches a fact:** Coworker reads a campaign's approval status from our server, just in time.
 - **3B, it asks for a judgement:** Coworker sends copy to the company's **own legal review agent** and gets back a decision. One agent asks another.
 
-State on 2026-12-30: 3A **ran live** today. 3B is built and passes its tests with a scripted model; it is not deployed yet, so it has not run with Coworker. See [what works today](../../docs/2026-12-30-what-works-today.md).
+State on 2026-12-30: 3A **ran live** today. 3B **ran live** twice, in the same chat. See [what works today](../../docs/2026-12-30-what-works-today.md).
 
 ## Before you start
 
 - In Coworker, **Customizations > Marketplaces**: Sync `coworker-3-ways`. Under **Plugins**, both **Campaign approvals** and **Marketing legal review** are installed.
 - Start the call board (`npm start` in `apps/approvals-board`) next to Coworker, or `npm run tail` in each server's folder.
-- The legal agent has a daily allowance of free model requests, about 12 to 25 reviews. Rehearse the day before, not an hour before.
+- Run `npm run test:model` in `mcp-servers/legal-review` an hour before. Free models change and get busy; it says which one answers and how fast.
+- Use one chat for both halves. Coworker then connects the two answers by itself.
 
 ## 3A: the flow (about 2 minutes)
 
@@ -24,9 +25,10 @@ State on 2026-12-30: 3A **ran live** today. 3B is built and passes its tests wit
 
 | # | Say | Type in the same chat | You should see | State |
 |---|---|---|---|---|
-| 3 | "The rewards email is written. Our lawyers have their own rules, and their own AI." | "Here is the rewards email. Can we send it? Ask our legal review. Subject: Earn unlimited points at every trailhead! Body: Turn on location, check in and get free gear. Hurry, before it's gone." | It loads the Marketing Legal Review skill and calls the legal agent | after deploy |
-| 4 | "It didn't look up a rule. Another agent read our policies and argued with the copy." | Open the tool call | The decision **needs counsel**, each finding with a policy number and the exact words, and a rewrite | after deploy |
-| 5 | "And it knows what it can't decide." | Point at the location finding | A person in Legal must decide, which is the same blocker 3A found | after deploy |
+| 3 | "The rewards email is written. Our lawyers have their own rules, and their own AI." | "Here is the rewards email. Can we send it? Ask our legal review. Subject: Earn unlimited points at every trailhead! Body: Turn on location, check in and get free gear. Hurry, before it's gone." | It loads the Marketing Legal Review skill and calls the legal agent, about 30 s in all | **run**: the review itself took 14 s |
+| 4 | "It didn't look up a rule. Another agent read our policies and argued with the copy." | Point at the table | The decision **needs counsel**, each finding with a policy number and the exact words, and a rewrite | **run**: 5 findings, then 7 |
+| 5 | "And it knows what it can't decide." | Point at the location finding | A person in Legal must decide, which is the same blocker 3A found (PRIV-2208). Coworker says so itself | **run** |
+| 6 | "The AI can be wrong. So code checks it." | Point at a `[confirm: ...]` or a blank like `[end date]` in the rewrite | A made-up date or number never passes as a fact | **run** |
 
 The two halves meet: 3A says a privacy review is open, and 3B says why the copy needs one.
 

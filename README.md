@@ -18,7 +18,7 @@ Jack builds the external MCP servers, mocks and AI pieces. Demos will likely be 
 
 One campaign runs end to end. A Claude Agent SDK app drives each step and tells the story as it goes: what the agent is trying to do at that moment, and how it is using Coworker to do it. Later pieces add a skills library, plugins with MCP connections (so Coworker can call out), and a plugin marketplace, all from this repo.
 
-## Status: v0.3.0 (2026-12-30, not tagged yet)
+## Status: v0.3.0 (2026-12-30)
 
 **What works today, and what does not:** [docs/2026-12-30-what-works-today.md](docs/2026-12-30-what-works-today.md). **The talk's plan:** [run of show](docs/2026-12-30-run-of-show.md), with a script for demo [1](patterns/1-out-of-the-box/demo-script.md), [2](patterns/2-inbound/demo-script.md) and [3](patterns/3-outbound/demo-script.md).
 
@@ -28,7 +28,7 @@ One campaign runs end to end. A Claude Agent SDK app drives each step and tells 
 
 **v0.2.0:** a stage look for the talk. One Adobe-inspired dark theme and a shared stage frame ([packages/theme](packages/theme/)). Pattern 2 becomes a **digital twin** that uses Coworker: a made-up firm's memory drawn on a full-screen stage, lit by a real run, and the same conversation pulled up in Coworker afterwards. The pattern 3 call board is rebuilt on the same frame, and the console pages follow. Both patterns ran live on it, read only. See [docs/2026-12-05-the-digital-twin-and-the-call-board.md](docs/2026-12-05-the-digital-twin-and-the-call-board.md).
 
-**v0.3.0:** all three patterns checked live again. Pattern 2 gets a second way in: **ChatGPT** uses Coworker through Adobe's own plugin, and the question reaches our server. Pattern 3 gets a second step: a **legal review agent** that Coworker can ask, built and tested here, not deployed yet. Pattern 1 gets its first tested steps, with Coworker's brand checks. The apps move to Adobe's renamed tool, `ask_coworker`.
+**v0.3.0:** all three patterns checked live again. Pattern 2 gets a second way in: **ChatGPT** uses Coworker through Adobe's own plugin, and the question reaches our server. Pattern 3 gets a second step: a **legal review agent** that Coworker asks for a judgement, live. Pattern 1 gets its first tested steps: Coworker checks an email and a whole page against the brand, then plans the fixes and waits for approval. The apps move to Adobe's renamed tool, `ask_coworker`.
 
 Versions are git tags.
 
@@ -37,7 +37,7 @@ Versions are git tags.
 | [CX Coworker / AEM MCP from the Claude Agent SDK](references/poc/claude/cx-coworker-agent-sdk-poc/) | **Working POC.** The Agent SDK runs on a Claude subscription token, signs in to Adobe's AEM and Coworker MCP servers with its own OAuth client, lists their tools, makes read-only calls, and got an answer from Coworker's main tool (then `ask_aep_agent`, now `ask_coworker`). First proof for pattern 2. |
 | [Story app: coworker-orchestrator](apps/coworker-orchestrator/) | **Working.** A Claude Agent SDK agent owns a work item and uses Coworker as its coworker. Since v0.2.0, any run plays full screen on the digital twin stage. A live dashboard shows who holds the work, what the agent is doing, what Coworker returns, what it learned, and a full trace, with replay and presenter mode. Runs end to end against a mock Coworker, and live: Coworker's questions and plans reach a person, and one approved change was attempted in AEM Assets (AEM rejected the call, so nothing changed). |
 | [Campaign approvals MCP server](mcp-servers/campaign-approvals/) and its [plugin](plugins/campaign-approvals/) | **Working, live with Coworker.** A remote MCP server on Cloudflare Workers (official TypeScript SDK v2) serves made-up campaign approval status. This repo is a plugin marketplace: Coworker installs the plugin from GitHub, gets its skill and its MCP server, and fetches the status itself. First proof for pattern 3. |
-| [Legal review MCP server](mcp-servers/legal-review/) and its [plugin](plugins/legal-review/) | **Built, not deployed.** An agent behind one MCP tool: it reads a made-up company's policies, judges marketing copy and suggests a rewrite, on free models. Code checks every finding. 28 checks pass with a scripted model. |
+| [Legal review MCP server](mcp-servers/legal-review/) and its [plugin](plugins/legal-review/) | **Working, live with Coworker.** An agent behind one MCP tool: it reads a made-up company's policies, judges marketing copy and suggests a rewrite, on free models. Code checks every finding and marks made-up dates and numbers. |
 | [Call board: approvals-board](apps/approvals-board/) | **Working.** A local page that shows each MCP request reaching the campaign approvals server as it arrives: who sent it, what it asked for, and the campaign data behind the answer. Live from the Worker's log, or a replay of a saved session. |
 | More MCP servers, skills and plugins | Planned. Each has a home below with a README. |
 

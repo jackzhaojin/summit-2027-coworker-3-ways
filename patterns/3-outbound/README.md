@@ -20,7 +20,7 @@ The [demo script](demo-script.md) shows both in about 5 minutes.
 | Campaign approvals MCP server: list and detail of campaign approval status, read-only, made-up data | [mcp-servers/campaign-approvals](../../mcp-servers/campaign-approvals/), at `https://campaign-mcp.jackzhaojin.com/mcp` | **working**: Coworker called it live (2026-12-05) |
 | Plugin that bundles that server with a skill, installed in Coworker from this repo's marketplace | [plugins/campaign-approvals](../../plugins/campaign-approvals/) | **working** in Coworker and Claude Code (2026-12-05) |
 | Call board: each MCP request reaching our server as it arrives, live from the Worker's log or replayed, drawn on the same stage frame as pattern 2 | [apps/approvals-board](../../apps/approvals-board/) | **working**, live with Coworker (2026-12-05, 9:34 PM ET) |
-| Legal review server (3B): an agent behind an MCP tool, with made-up company policies and free models | [mcp-servers/legal-review](../../mcp-servers/legal-review/) and [plugins/legal-review](../../plugins/legal-review/) | built, 28 checks pass with a scripted model (2026-12-30); not deployed, not run with Coworker |
+| Legal review server (3B): an agent behind an MCP tool, with made-up company policies and free models | [mcp-servers/legal-review](../../mcp-servers/legal-review/) and [plugins/legal-review](../../plugins/legal-review/) | **ran live with Coworker** on 2026-12-30, on a free model |
 | Brand data server | [mcp-servers/](../../mcp-servers/) | planned |
 
 ## Answers to the first open questions (2026-12-05)

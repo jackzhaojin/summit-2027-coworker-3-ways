@@ -15,7 +15,7 @@ State on 2026-12-30: 2A **ran live** end to end. 2B **ran live** the same day, o
 4. When it says it is ready, close the setup message or let it open Coworker's home panel.
 5. Ask once, **off camera**: "Which Adobe organizations can Coworker see for me, and which one will it use by default?" The answer shows org ids and your email, so never ask it on a recording.
 
-ChatGPT says it may share relevant chats and memories with the plugin. For a recording, use an account whose history you are happy to have on screen, or turn memory off first.
+ChatGPT says it may share relevant chats and memories with the plugin. For a recording, use an account whose history you are happy to have on screen, or turn memory off first. The home page shows suggestions from your mail and other chats, so start recording inside a new chat.
 
 On a Team or Enterprise plan an administrator must approve the plugin first. In **Claude** the steps are Customize > Connectors > Adobe CX Enterprise Coworker > Connect; we have not completed that one.
 
@@ -24,9 +24,11 @@ On a Team or Enterprise plan an administrator must approve the plugin first. In 
 | # | Say | Do | You should see | State |
 |---|---|---|---|---|
 | 1 | "I'm in ChatGPT, like every morning. I'm not opening Adobe." | New chat, sidebar closed. Type `@Adobe CX` and pick **Adobe CX Enterprise Coworker** | The plugin's name in the message box | **run** |
-| 2 | "I want to know if I can launch." | "is our Trailhead Check-in Rewards campaign ready to launch? If not, what is holding it up and who do I need to talk to? Read only, please don't change anything." | "Opened CX Enterprise Coworker", then the answer: not ready, the open privacy blocker, and the three people to talk to | **run**: 37 s |
+| 2 | "I want to know if I can launch." | "is our Trailhead Check-in Rewards campaign ready to launch? Check its approval status with the campaign approvals tools. If not, what is holding it up and who do I need to talk to? Read only, please don't change anything." | "Opened CX Enterprise Coworker", then the answer: not ready, the open privacy blocker, and the three people to talk to | **run** twice: 37 s |
 | 3 | "Three systems just worked together. ChatGPT asked Coworker, and Coworker asked our own approvals system, which is not Adobe's." | Show the call board, or `npm run tail` in `mcp-servers/campaign-approvals` | Coworker's two calls: a search, then the campaign | **run** |
 | 4 | "And I can work with what's in Adobe without leaving." | "find approved coffee lifestyle images in our AEM asset library that would work for a spring launch email. Show me the best five. Read only, please don't change anything." | Adobe's own asset panel opens inside ChatGPT, with five approved images to tick | **run**: 1 min 24 s, so record it |
+
+**Keep "with the campaign approvals tools" in the question.** Without it, Coworker came back empty once and ChatGPT could not answer.
 
 Typing `@` also lists files from your ChatGPT library. Type the full `@Adobe CX` quickly, or clear the library first.
 
@@ -41,7 +43,7 @@ Typing `@` also lists files from your ChatGPT library. Type the full `@Adobe CX`
 
 Start the app with `npm start` in `apps/coworker-orchestrator`. The recorded run needs no sign-in. A live run needs `npm run adobe:login -- --server coworker` on the day (the sign-in had expired after 26 days), and `AEM_MCP=off` unless you also sign in to AEM.
 
-**Before recording:** give the made-up campaigns new dates in `mcp-servers/campaign-approvals/data/campaigns.json`, so the first beat says a launch is about a week away. With today's data it says "18 days ago".
+**Before recording:** check the first beat. The made-up campaigns were dated so that a launch was 7 days away on December 30; after January 6 it says "was due to launch". New dates go in `mcp-servers/campaign-approvals/data/campaigns.json`, then `npm run deploy` there.
 
 ## The difference to land
 

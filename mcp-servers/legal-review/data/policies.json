@@ -73,7 +73,7 @@
       "id": "LEG-07",
       "title": "Marketing email",
       "appliesTo": "Every marketing email, in every market.",
-      "text": "The footer carries our postal address and a working unsubscribe link. The subject line says what the email is about and never looks like a reply or a receipt. For Canada, send only to people who gave consent, and send Quebec readers a French version of equal prominence.",
+      "text": "The email ends with the standard footer, which Marketing Operations fills in: our postal address and a working unsubscribe link. Write it as [standard email footer], never as a made-up address. The subject line says what the email is about and never looks like a reply or a receipt. For Canada, send only to people who gave consent, and send Quebec readers a French version of equal prominence.",
       "severity": "fix",
       "patterns": ["^\\s*subject:\\s*(?:re|fwd?):", "your (?:receipt|invoice) (?:is )?(?:inside|attached)"],
       "problem": "A subject line that looks like a reply or a receipt.",

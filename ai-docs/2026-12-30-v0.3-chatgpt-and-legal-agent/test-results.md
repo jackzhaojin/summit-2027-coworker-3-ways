@@ -22,6 +22,16 @@ Questions in Coworker and ChatGPT were typed by this Claude session through Clau
 | about 4:36 PM | Our own client: the campaign question | 22.5 s |
 | about 4:36 PM | Our own client: the same tagline | Answered in **116 s**: 4 of 21 checks passed. The check works over MCP and is slow |
 | 4:39 PM | Digital twin, `npm run agent -- --sample twin-launch-readiness --coworker live` | Completed in 44 s, 2 questions: the first came back empty, the second had all 11 campaigns. The stage drew it, with the link to the same chat |
+| 5:05 PM | Digital twin again, on the new dates | Completed in 32.5 s; one question, answered in 17.1 s; "launches in 7 days" |
+| about 5:08 to 5:12 PM | Eight free models raced on the demo 3B email | Nemotron 3 Ultra 5 of 5, 9 to 18 s; the rest busy, slow or less steady (table in the legal server's README) |
+| 5:13 PM | Coworker: Sync the marketplace, install `legal-review` | Found on the first sync; both plugins installed |
+| 5:14 PM | Coworker chat, 3A on the new dates | Right answer; both calls in the server's log |
+| 5:15 PM | Same chat, 3B: "Can we send it? Ask our legal review." | `needs_counsel`, 5 findings (4 from the agent, 1 from the rule check), 13.4 s. **The rewrite invented "Offer ends July 31"** |
+| 5:16 PM | Coworker chat: check one page of the site, report only | 25 failed, 19 passed, 2 not applicable; the check 27 s |
+| 5:19 PM | `/plan` the fixes for the failed claims checks, change nothing | 3 questions, then 14 rewrites, stopped at Approve or Revise. **Not approved** |
+| 5:22 and 5:23 PM | 3A and 3B again in a new chat, on the fixed agent | `needs_counsel`, 7 findings (6 agent, 1 rule), 13.9 s. An invented address came back with its numbers marked `[confirm: ...]` |
+| 5:24 PM | ChatGPT: the campaign question without naming the tools | **Empty**: "returned no approval details" |
+| about 5:25 PM | ChatGPT: the same, "with the campaign approvals tools" | Right answer in 37 s; both calls in the server's log |
 | about 4:41 PM | `npm run test:live` | 6 of 6, including Coworker's questions reaching the person in full and a reply going back word for word. Every plan was declined |
 
 ## Automated
@@ -29,14 +39,15 @@ Questions in Coworker and ChatGPT were typed by this Claude session through Clau
 | Where | Result |
 |---|---|
 | Story app | 158 tests, 33 browser tests (1 more is opt-in), 70 run logs checked with 0 errors, typecheck |
-| Legal review server | 28 of 28 checks: the Worker under `wrangler dev`, a scripted model, both MCP protocol generations, the Inspector CLI, the conformance suite |
+| Legal review server | 31 of 31 checks under `wrangler dev`; 12 of 12 against the deployed Worker, with one real review in 6.7 s |
+| Campaign approvals server, new dates | 55 of 55 local, 54 of 54 deployed |
+| Call board | integration tests all pass, 9 browser tests, on the new dates |
 | Plugins | `claude plugin validate` passes for the plugin and the marketplace |
 
 ## Not tested
 
-- The legal agent with a real model, deployed, or called by Coworker.
 - The legal review plugin with an agent (as `npm run test:agent` does for the approvals plugin), and the per-minute cap on Cloudflare itself.
-- Any write in Adobe: page changes, plan mode, approving a plan.
+- Any write in Adobe: approving a plan, page changes, the check after a change.
 - Claude's own Coworker connector (Jack has to click Connect).
 - The call board next to today's questions. The server's log was read directly.
 - Whether ChatGPT's timeout depends on the plan or the model chosen.

@@ -87,7 +87,7 @@ npm run deploy
 
 | Command | What it checks |
 |---|---|
-| `npm test` | 28 checks against the Worker under `wrangler dev`, with a scripted stand-in for the model ([test/fake-model.ts](test/fake-model.ts)): the agent's loop, invented policies and quotes, a model that clears bad copy, broken output, 429, timeouts, the per-minute cap, no key, a paid model, both MCP protocol generations, the Inspector CLI and the official conformance suite |
+| `npm test` | 31 checks against the Worker under `wrangler dev`, with a scripted stand-in for the model ([test/fake-model.ts](test/fake-model.ts)): the agent's loop, invented policies and quotes, a model that clears bad copy, broken output, made-up dates and numbers, 429, timeouts, the switch to the next model, the per-minute cap, no key, a paid model, both MCP protocol generations, the Inspector CLI and the official conformance suite |
 | `npm run test:model` | The same agent with a real free model. Needs a key; spends about 7 of the day's requests (`-- --all` about 40) |
 | `npm run test:deployed` | The deployed Worker; spends one review |
 
@@ -95,7 +95,7 @@ Expected values come from [data/policies.json](data/policies.json) and no test n
 
 ## Open to anyone, on purpose
 
-There is no sign-in: the company is made up, nothing is stored, and both tools only read. The limits are there because each review spends a shared daily allowance: 6 model reviews a minute, 4,000 characters of copy, free models only. Someone could still use up the day's requests, and then every review falls back to the rule check for the rest of the day. A real company's server needs sign-in; Coworker's integration settings offer it, and that route is untested here.
+There is no sign-in: the company is made up, nothing is stored, and both tools only read. The limits are there because each review spends a shared daily allowance: 6 model reviews a minute, 4,000 characters of copy, free models only. Someone could still use up the day's requests, and then every review falls back to the rule check for the rest of the day. The key has a 1 USD limit and expires, so that is the most a leak could cost. A real company's server needs sign-in; Coworker's integration settings offer it, and that route is untested here.
 
 The Worker logs one line per request and one per review: the decision, policy ids, model and time. It never logs the copy, and no IP address.
 
@@ -104,7 +104,8 @@ The Worker logs one line per request and one per review: the decision, policy id
 | What | State |
 |---|---|
 | Server, plugin and skill | built, 2026-12-30 |
-| Tests with the scripted model | 28 of 28 pass, 2026-12-30 |
-| A real free model | **not tested yet**: waits for an OpenRouter key |
-| Deployed on Cloudflare | **not yet** |
-| Called by Coworker | **not yet** |
+| Tests with the scripted model | 31 of 31 pass, 2026-12-30 |
+| A real free model | Nemotron 3 Ultra: every review finished, 7 to 18 s, 2026-12-30 |
+| Deployed on Cloudflare | `legal-mcp.jackzhaojin.com`, 2026-12-30; `npm run test:deployed` 12 of 12 |
+| Called by Coworker | twice, 2026-12-30, 13 and 14 s; `needs_counsel` both times |
+| The per-minute cap on Cloudflare itself | not tested; it works under `wrangler dev` |
