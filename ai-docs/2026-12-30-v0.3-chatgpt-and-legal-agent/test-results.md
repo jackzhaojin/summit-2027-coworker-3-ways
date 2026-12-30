@@ -32,6 +32,12 @@ Questions in Coworker and ChatGPT were typed by this Claude session through Clau
 | 5:22 and 5:23 PM | 3A and 3B again in a new chat, on the fixed agent | `needs_counsel`, 7 findings (6 agent, 1 rule), 13.9 s. An invented address came back with its numbers marked `[confirm: ...]` |
 | 5:24 PM | ChatGPT: the campaign question without naming the tools | **Empty**: "returned no approval details" |
 | about 5:25 PM | ChatGPT: the same, "with the campaign approvals tools" | Right answer in 37 s; both calls in the server's log |
+| about 6:33 PM | Coworker over MCP: where can a test page go? (read only) | One author environment, one site. A page can stay unpublished; new pages are cloned from an existing one |
+| about 6:42 PM | "Plan this first ...": one unpublished page with planted bad copy | Asked one question (the button's link), then a plan with exactly two writes, both on the new page |
+| 6:49 PM | **A write in Adobe:** Claude sent "Approve." on that plan, on Jack's "Yes, create it" | Page created and filled, 112 s; not previewed, not published |
+| about 6:52 PM | A fresh chat: what changed on the site in the last 24 hours? (read only) | Exactly one page, the test page, not published, with the three planted lines and nothing else |
+| about 6:52 PM | The brand check on the unpublished page | 17 failed, 3 passed, 1 not applicable, in 217 s over MCP. It also read the site's banner and footer |
+| about 6:57 PM | "Plan the fix for this page ... wait for my approval" | Coworker ran its own drafts through the brand checks first: 17 failures, then 6, then 2. It showed current and new text side by side, said the last two checks contradict each other, and asked how to handle them. **Left for Jack** |
 | about 4:41 PM | `npm run test:live` | 6 of 6, including Coworker's questions reaching the person in full and a reply going back word for word. Every plan was declined |
 
 ## Automated
@@ -47,7 +53,7 @@ Questions in Coworker and ChatGPT were typed by this Claude session through Clau
 ## Not tested
 
 - The legal review plugin with an agent (as `npm run test:agent` does for the approvals plugin), and the per-minute cap on Cloudflare itself.
-- Any write in Adobe: approving a plan, page changes, the check after a change.
+- A person approving the fix on the test page, and the check after it.
 - Claude's own Coworker connector (Jack has to click Connect).
 - The call board next to today's questions. The server's log was read directly.
 - Whether ChatGPT's timeout depends on the plan or the model chosen.

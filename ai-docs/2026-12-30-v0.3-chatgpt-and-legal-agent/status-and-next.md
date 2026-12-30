@@ -29,7 +29,7 @@ As of 2026-12-30, about 5:45 PM, US Eastern. Read `initial-intent.md`, `prompt-l
 ## Next
 
 1. Jack revises the four video drafts.
-2. Before January 3: rehearse demo 1's last two steps with Jack clicking Approve, on a page of our own, because the trial is a shared environment. Record anything else that must show this org.
+2. Before January 3: finish demo 1's last two steps on our own test page (`en/coworker-demo-test-2026-12-30`, unpublished, made by Coworker on Jack's yes). Coworker has a rewrite ready that passes 17 checks and waits for Jack's answer and approval; then run the check again and capture both. Record anything else that must show this org.
 3. Show the legal agent's calls on the call board. Today it follows only the approvals server.
 4. In a new org: one brand for all three demos, then run every step again.
 
@@ -39,6 +39,8 @@ As of 2026-12-30, about 5:45 PM, US Eastern. Read `initial-intent.md`, `prompt-l
 - The Adobe sign-ins expire: Coworker's had lapsed after 26 days. `AEM_MCP=on` in the app's local `.env` needs its own sign-in, or live runs stop at the start; use `AEM_MCP=off` when AEM is not needed.
 - Coworker's reply now carries the chat link in `_meta.coworker_url`.
 - Brand checks over MCP take about 2 minutes. ChatGPT gives up first.
+- `npm run probe -- ask ... --name <n>` then `--continue <n>` (the name, not the path) carries one Coworker conversation from the terminal when Chrome is closed. Its plan is in `suspend.plan_content` of the capture.
+- An unpublished page can be checked against the brand; over MCP it took 217 s.
 - Name the tools in a question to Coworker ("with the campaign approvals tools"). Without it, it came back empty 2 of 4 times over MCP on December 30; with it, 0 of 4. A small sample, and the cause is unknown.
 - The bundled twin recording (`replay-twin-launch-readiness`) draws its calendar from today's data file, while its recorded answer still says December 12. Record a new one before showing it.
 - A plan for the shared sample homepage is waiting at Approve in Jack's Coworker. Leave it.

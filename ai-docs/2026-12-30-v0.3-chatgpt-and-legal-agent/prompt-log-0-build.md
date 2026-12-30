@@ -18,5 +18,6 @@
 14. **Demo 1 grew.** With time left in the trial, Claude ran the page check and `/plan`. Coworker asked three questions, which Claude answered with the careful choice each time, and it stopped at Approve. Claude did not approve.
 15. **ChatGPT again,** for the new dates. Without the words "with the campaign approvals tools" Coworker came back empty; with them, 37 seconds. The same wording without them had worked at 4:23 PM, so the empty answer is occasional.
 16. **Videos.** Jack asked for the video session to make a hype film and three separate 5-minute demo videos, as drafts to revise. It got a brief at the start, then the captures and a fact sheet.
+17. **A page of our own for demo 1's ending.** Asked whether Claude may create one test page in the trial, Jack said "Yes, create it". Chrome was closed, so Claude asked Coworker over MCP. Coworker planned two writes on one new, unpublished page and Claude approved that plan on Jack's word. A fresh chat confirmed that nothing else changed. The fix for the page is planned next, and that approval is Jack's.
 
 All questions in Coworker and ChatGPT were typed by this Claude session through Claude in Chrome, in Jack's signed-in browser. No person typed them.
