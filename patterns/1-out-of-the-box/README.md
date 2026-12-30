@@ -12,11 +12,11 @@ The campaign starts inside Adobe: the request, brief and tasks live in Workfront
 
 | Piece | Where | State |
 |---|---|---|
+| What the trial org can show, tested: brand checks, asset search, the brand's rules | [docs/2026-12-30-what-works-today.md](../../docs/2026-12-30-what-works-today.md) | **checked live** (2026-12-30) |
+| Demo script | [demo-script.md](demo-script.md) | first draft; steps 1 and 2 ran live |
 | Setup write-up: what to configure in Coworker and the Adobe products it uses | here | planned |
 | Workfront setup and demo flow | here | planned (Gary) |
-| AEM and Brand Intelligence steps | here | planned |
-| Demo script and recording plan | here, then [docs/](../../docs/) | planned |
 
 ## Open questions
 
-- Which Workfront and Brand Intelligence features the trial or sandbox orgs we use can show.
+- Which org can show Workfront and Adobe Brand Intelligence. The trial has neither: no Workfront instance, and its brand checks are AEM brand governance with Experience Context, which Adobe documents separately from Brand Intelligence.

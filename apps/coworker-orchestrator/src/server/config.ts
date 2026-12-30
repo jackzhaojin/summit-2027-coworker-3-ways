@@ -62,7 +62,7 @@ export interface AppConfig {
   allowedHosts: string[];
   /** Extra strings the dashboard masks (org names and the like), comma-separated in REDACT_TERMS. */
   redactTerms: string[];
-  /** Mock Coworker latency multiplier (1 = 2.5 to 6 seconds per ask_aep_agent turn). */
+  /** Mock Coworker latency multiplier (1 = 2.5 to 6 seconds per ask_coworker turn). */
   mockLatency: number;
 }
 

@@ -5,8 +5,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { RunEvent } from "../src/shared/events.js";
 import { checkRun } from "../src/shared/check.js";
-import { coworkerTurns, reduceRun, summarize } from "../src/shared/reduce.js";
+import { askToolOf, coworkerTurns, reduceRun, summarize } from "../src/shared/reduce.js";
 import { runReport } from "../src/shared/report.js";
+import { stageModel } from "../src/shared/stage.js";
 
 const dir = fileURLToPath(new URL("../fixtures/replays/", import.meta.url));
 const files = readdirSync(dir).filter((f) => f.endsWith(".jsonl"));
@@ -38,8 +39,17 @@ for (const f of files) {
     assert.ok(coworkerTurns(v).length >= 1, "talks to Coworker");
     assert.ok(coworkerTurns(v).every((c) => c.coworker?.mock === true));
     assert.match(runReport(v), /## Coworker/);
+    // It is drawn under the name of the ask tool that is in the recording, old or new.
+    const used = coworkerTurns(v)[0]!.tool;
+    assert.equal(askToolOf(v), used);
+    assert.ok(runReport(v).includes(`### ${used}: `));
+    assert.equal(stageModel(v, undefined).calls.length, coworkerTurns(v).length, "the stage draws every Coworker call");
   });
 }
+
+test("the recordings include one from before the rename, so the old name keeps being drawn", () => {
+  assert.ok(files.some((f) => askToolOf(reduceRun(f, load(f))) === "ask_aep_agent"));
+});
 
 test("the audience fixture shows an approval and a relayed plan approval", () => {
   const v = reduceRun("replay-create-audience", load("replay-create-audience.jsonl"));

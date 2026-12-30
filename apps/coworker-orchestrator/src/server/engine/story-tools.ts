@@ -8,6 +8,7 @@
  */
 import { createSdkMcpServer, tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
+import { ASK_TOOL } from "../../shared/coworker.js";
 import { episodeKey, type RunContext } from "./context.js";
 
 const ok = (text: string) => ({ content: [{ type: "text" as const, text }] });
@@ -127,9 +128,9 @@ export function storyHandlers(ctx: RunContext) {
         const asked = suspended!.prompt.trim();
         const shown = asked ? `Coworker asked the person:\n${asked.length > 2500 ? `${asked.slice(0, 2500)} [...]` : asked}\n\n` : "";
         if (suspended!.kind === "needs_auth") {
-          return ok(`${shown}The person replied: "${res.answer}". If they finished signing in, call ask_aep_agent again with episode_id ${episode} and their reply as message.`);
+          return ok(`${shown}The person replied: "${res.answer}". If they finished signing in, call ${ASK_TOOL} again with episode_id ${episode} and their reply as message.`);
         }
-        return ok(`${shown}The person replied: "${res.answer}". Send exactly that text as the message to ask_aep_agent with episode_id ${episode}.`);
+        return ok(`${shown}The person replied: "${res.answer}". Send exactly that text as the message to ${ASK_TOOL} with episode_id ${episode}.`);
       }
       return ok(`The person answered: "${res.answer}"`);
     },

@@ -19,7 +19,7 @@ export const EVENT_SCHEMA_VERSION = 1;
 export type CoworkerMode = "mock" | "live";
 
 /**
- * Policy for Coworker tools that start work inside Adobe (ask_aep_agent creates a Coworker
+ * Policy for Coworker tools that start work inside Adobe (ask_coworker creates a Coworker
  * conversation). off = blocked; ask = a person approves each call in the dashboard;
  * allow = named for this run, every call allowed. Read-only tools are always allowed.
  */
@@ -75,15 +75,18 @@ export type ToolCategory = "coworker" | "adobe" | "story" | "other";
 export type MemoryKind = "semantic" | "procedural" | "episodic";
 export type MemorySource = "coworker" | "human" | "claude" | "work-item";
 
-/** Parsed ask_aep_agent result (fields as published in its outputSchema). */
+/** Parsed result of the ask tool (ask_coworker; ask_aep_agent in older runs), as its outputSchema publishes it. */
 export interface CoworkerTurn {
   status: "completed" | "input_required" | string;
   response?: string | null;
   episode_id?: string | null;
   turn_id?: string | null;
+  /** Link to the conversation in Coworker. Sent on 2026-12-05; not in the outputSchema of 2026-12-30. */
   coworker_url?: string | null;
   suspend?: Record<string, unknown> | null;
   artifacts?: Array<Record<string, unknown>>;
+  /** The org the conversation ran in, as Coworker's gateway resolved it (published 2026-12-30). */
+  org_id?: string;
 }
 
 /** How Coworker's gateway resolved org / sub-org / sandbox / dataview for a call (_meta). */
@@ -149,7 +152,7 @@ export type RunEventBody =
   | {
       type: "tool.call";
       callId: string;
-      /** Fully qualified name the model used, e.g. mcp__coworker__ask_aep_agent. */
+      /** Fully qualified name the model used, e.g. mcp__coworker__ask_coworker. */
       fq: string;
       server: string | null;
       tool: string;
@@ -182,6 +185,8 @@ export type RunEventBody =
       /** Coworker's own working notes that precede its answer in `response`, split out. */
       notes: string[];
       answer: string;
+      /** Short summaries of the reply's artifacts, which Coworker puts after its answer. */
+      artifactSummaries?: string;
       resolvedAxes?: ResolvedAxes;
       durationMs?: number;
       mock: boolean;

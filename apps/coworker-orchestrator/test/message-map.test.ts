@@ -77,6 +77,30 @@ test("a live-shaped ask_aep_agent reply becomes a full Coworker turn", () => {
   assert.equal(s.ctx.suspended.size, 0);
 });
 
+test("an ask_coworker reply: the answer without the artifact summaries, which are kept, and the org it ran in", () => {
+  const s = setup(true);
+  s.mapper.handle(assistant("m", [toolUse("t1", "mcp__coworker__ask_coworker", { message: "Draft the brief", org_id: "ORG" })]));
+  // The published shape of 2026-12-30, made-up content.
+  const structured = {
+    status: "completed",
+    response: "I'll look.Now drafting.# Brief\n\nReady for review.\n\n**Coworker artifact summaries**\n\n- Campaign brief: spring, email and web",
+    episode_id: "7000000000000000001",
+    turn_id: null,
+    artifacts: [{ type: "brief" }],
+    org_id: "ORG",
+    suspend: null,
+  };
+  s.mapper.handle(userResult([{ id: "t1", content: JSON.stringify(structured) }], { structuredContent: structured, _meta: {} }));
+  const t = s.of("coworker.turn")[0]!;
+  assert.deepEqual(t.notes, ["I'll look.", "Now drafting."]);
+  assert.equal(t.answer, "# Brief\n\nReady for review.");
+  assert.equal(t.artifactSummaries, "- Campaign brief: spring, email and web");
+  assert.equal(t.turn.response, structured.response, "the reply itself is recorded unchanged");
+  assert.equal(t.turn.org_id, "ORG");
+  assert.equal(t.turn.artifacts?.length, 1);
+  assert.equal(s.of("log").length, 0);
+});
+
 test("input_required suspends the episode; a completed turn on it clears it", () => {
   const s = setup();
   s.mapper.handle(assistant("m1", [toolUse("t1", "mcp__coworker__ask_aep_agent", { message: "Draft a brief" })]));

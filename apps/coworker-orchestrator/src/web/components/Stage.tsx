@@ -9,8 +9,8 @@
  * Keys: space play or pause, r restart, left and right step a beat, Esc back to the run.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { reduceRun } from "../../shared/reduce";
-import { BEATS, STATUS_WORDS, stageModel, type BeatKey, type ReadStatus, type SayPart, type StageModel, type TwinMemory } from "../../shared/stage";
+import { askToolOf, reduceRun } from "../../shared/reduce";
+import { BEATS, STATUS_WORDS, launchWhen, stageModel, type BeatKey, type ReadStatus, type SayPart, type StageModel, type TwinMemory } from "../../shared/stage";
 import type { RunEvent, RunSummary } from "../../shared/events";
 import { api } from "../api";
 import { go, useMask, useRunEvents, useRuns } from "../hooks";
@@ -214,6 +214,8 @@ export function StagePage({ runId, options }: { runId: string; options: StageOpt
   const shown = useMemo(() => events.slice(0, Math.max(1, player.shown)), [events, player.shown]);
   const view = useMemo(() => reduceRun(runId, shown), [runId, shown]);
   const model = useMemo(() => stageModel(view, twin), [view, twin]);
+  // From the whole log, not the part shown so far: a recording's label never changes as it plays.
+  const askTool = useMemo(() => askToolOf(reduceRun(runId, events)), [runId, events]);
   const [controls, setControls] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -296,7 +298,7 @@ export function StagePage({ runId, options }: { runId: string; options: StageOpt
           <div className="tw-problem">Loading the run...</div>
         ) : (
           <>
-            <Firm twin={twin!} model={model} runId={runId} runs={runs} startedTs={view.startedTs} />
+            <Firm twin={twin!} model={model} askTool={askTool} runId={runId} runs={runs} startedTs={view.startedTs} />
             <AdobeSide model={model} mock={mock} twin={twin!} />
           </>
         )}
@@ -357,7 +359,7 @@ function Em({ part }: { part: Exclude<SayPart, string> }) {
 
 // ---------------------------------------------------------------- the firm (outside Adobe)
 
-function Firm({ twin, model, runId, runs, startedTs }: { twin: TwinMemory; model: StageModel; runId: string; runs: RunSummary[]; startedTs?: string }) {
+function Firm({ twin, model, askTool, runId, runs, startedTs }: { twin: TwinMemory; model: StageModel; askTool: string; runId: string; runs: RunSummary[]; startedTs?: string }) {
   const mask = useMask();
   const answered = model.calls.some((c) => c.answer !== undefined && !c.suspended);
   const asking = !!model.last && !answered;
@@ -372,7 +374,7 @@ function Firm({ twin, model, runId, runs, startedTs }: { twin: TwinMemory; model
   const focusId = model.focus?.campaign.id;
   const focusPoint = cal.find((c) => c.id === focusId);
   const pillText = model.focus
-    ? `${model.focus.signal ? "Signal" : "Next launch"} · ${model.focus.days === 0 ? "today" : model.focus.days === 1 ? "in 1 day" : `in ${model.focus.days} days`}`
+    ? `${model.focus.signal ? "Signal" : "Next launch"} · ${launchWhen(model.focus.days)}`
     : "";
   const { names, pill } = placeCalendarLabels(cal, focusPoint, answered ? cal.filter((c) => c.status === "ready").map((c) => c.id) : [], pillText);
 
@@ -541,7 +543,7 @@ function Firm({ twin, model, runId, runs, startedTs }: { twin: TwinMemory; model
         {model.last && <line x1={CORE.x + CORE.r + 2} y1={CORE.y} x2={crossed ? 1352 : 1252} y2={CORE.y} className="tw-bridge on" stroke="url(#tw-bridge)" />}
         {crossed && <line x1={CORE.x + CORE.r + 2} y1={CORE.y} x2={1352} y2={CORE.y} className="tw-bridge-glow" stroke="url(#tw-bridge)" filter="url(#tw-soft)" />}
         <text x={880} y={CORE.y - 24} className="tw-tool">
-          ask_aep_agent
+          {askTool}
         </text>
         <text x={880} y={CORE.y + 40} className="tw-label">
           {model.calls.length === 0 ? "not asked yet" : model.calls.length === 1 ? "one question" : `${model.calls.length} questions`}

@@ -1,0 +1,26 @@
+{
+  // The marketing legal review MCP server on Cloudflare Workers. `npm run deploy` checks and deploys it.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "legal-review-mcp",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  // The one public address. Wrangler creates its DNS record and certificate on the first deploy.
+  "routes": [{ "pattern": "legal-mcp.jackzhaojin.com", "custom_domain": true }],
+  "vars": {
+    // The same hostname, for the Worker's Host and Origin checks on /mcp. Keep the two in step.
+    "MCP_HOSTNAME": "legal-mcp.jackzhaojin.com",
+    "OPENROUTER_BASE_URL": "https://openrouter.ai/api/v1",
+    // Free models only: src/agent.ts refuses any id that is not openrouter/free or *:free.
+    // Several ids, separated by commas, are tried in order.
+    "OPENROUTER_MODELS": "openrouter/free"
+  },
+  // The OpenRouter key is a secret, never a var: `npx wrangler secret put OPENROUTER_API_KEY`.
+  // Without it the server still answers, from its rule check only, and says so.
+  //
+  // The endpoint is public and each review spends the key's free daily requests, so reviews by the
+  // model are capped per minute. Past the cap, the rule check answers.
+  "ratelimits": [{ "name": "MODEL_LIMIT", "namespace_id": "20270323", "simple": { "limit": 6, "period": 60 } }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true, "logs": { "enabled": true, "head_sampling_rate": 1 } }
+}

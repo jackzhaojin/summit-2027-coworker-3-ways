@@ -151,6 +151,14 @@ test("the stage says only what the run did: mock, policy, the launch countdown f
   await expect(page.locator(".tw-pbname").first()).toContainText(ref);
 });
 
+test("the bridge carries the ask tool's name from the recording, from the first beat on", async ({ page }) => {
+  // The recording is from before Adobe renamed the tool; new runs say ask_coworker (see the count test).
+  for (const beat of ["signal", "ask", "done"]) {
+    await openStage(page, FIXTURE, `beat=${beat}`);
+    await expect(page.locator(".tw-tool"), beat).toHaveText("ask_aep_agent");
+  }
+});
+
 test("pausing at a beat is the same every time", async ({ page }) => {
   const once = async () => {
     await openStage(page, FIXTURE, "beat=learn");
@@ -314,14 +322,15 @@ test("the reading is checked against Coworker's own count: a mismatch colours no
     join(RUNS_DIR, `${runId}.jsonl`),
     [
       ev(0, { type: "run.started", request: { goal: "Count check", trigger: { kind: "manual" }, coworker: "mock", coworkerActions: "allow" }, app: { name: "t", version: "0" }, environment: {} }),
-      ev(1, { type: "tool.call", callId: "c1", fq: "mcp__coworker__ask_aep_agent", server: "coworker", tool: "ask_aep_agent", category: "coworker", input: { message: "Which campaigns are ready?" } }),
-      ev(2, { type: "permission.decision", callId: "c1", tool: "ask_aep_agent", decision: "allow", by: "policy" }),
+      ev(1, { type: "tool.call", callId: "c1", fq: "mcp__coworker__ask_coworker", server: "coworker", tool: "ask_coworker", category: "coworker", input: { message: "Which campaigns are ready?" } }),
+      ev(2, { type: "permission.decision", callId: "c1", tool: "ask_coworker", decision: "allow", by: "policy" }),
       ev(3, { type: "coworker.turn", callId: "c1", message: "Which campaigns are ready?", continuing: false, turn: { status: "completed", response: answer }, notes: [], answer, mock: true }),
       ev(4, { type: "run.finished", status: "completed", ok: true, durationMs: 4000 }),
     ].join("\n") + "\n",
   );
   await expect.poll(async () => (await page.request.get(`/api/runs/${runId}`)).status(), { timeout: 15_000 }).toBe(200);
   await openStage(page, runId, "beat=done");
+  await expect(page.locator(".tw-tool")).toHaveText("ask_coworker");
   const statuses = await page.locator(".tw-camp").evaluateAll((els) => els.map((e) => e.getAttribute("data-status")));
   expect(statuses).toEqual(statuses.map(() => ""));
   await expect(page.getByTestId("answer").locator("h3")).toHaveText(`Approved and ready to launch (${ready.length + 1})`);

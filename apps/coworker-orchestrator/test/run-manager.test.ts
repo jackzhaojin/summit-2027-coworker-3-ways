@@ -32,8 +32,8 @@ const scripted: Runner = async ({ request: r, ctx, abort }) => {
     ctx.emit({ type: "run.finished", status: "stopped", ok: false, durationMs: 1 });
     return "stopped";
   }
-  const d = await ctx.people.approve({ runId: ctx.runId, requestId: "perm-1", tool: "ask_aep_agent", input: {} }, abort.signal);
-  ctx.emit({ type: "permission.decision", requestId: "perm-1", tool: "ask_aep_agent", decision: d.decision, by: d.by });
+  const d = await ctx.people.approve({ runId: ctx.runId, requestId: "perm-1", tool: "ask_coworker", input: {} }, abort.signal);
+  ctx.emit({ type: "permission.decision", requestId: "perm-1", tool: "ask_coworker", decision: d.decision, by: d.by });
   ctx.emit({ type: "run.finished", status: "completed", ok: true, durationMs: 1 });
   return "completed";
 };

@@ -5,7 +5,7 @@
  *   npm run agent                         # list tools, show programs/environments, one read-only listing
  *   npm run agent -- --prompt "..."       # any read-only question
  *   npm run agent -- --login              # sign in first if no valid token is cached
- *   npm run agent -- --server coworker --allow ask_aep_agent --prompt "..."
+ *   npm run agent -- --server coworker --allow ask_coworker --prompt "..."
  *                                         # Coworker; --allow names a non-read-only tool you approve
  *
  * Read-only is enforced three ways, independent of the prompt:

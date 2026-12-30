@@ -5,7 +5,7 @@
  *   - a generic webhook (POST /api/webhooks/:name) for Jira, Workfront, Notion or anything
  *     else later: map its payload onto the fields below.
  *
- * ask_aep_agent is never granted by a trigger in live mode: a webhook run asks a person in the
+ * ask_coworker is never granted by a trigger in live mode: a webhook run asks a person in the
  * dashboard before each Coworker turn ("ask"). Only a person starting a run names "allow".
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";

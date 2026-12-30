@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SUSPEND_KIND_LABEL } from "../../shared/coworker";
+import { isAskTool, SUSPEND_KIND_LABEL } from "../../shared/coworker";
 import { coworkerCalls, coworkerTurns, execStartTs, type CallView, type RunView } from "../../shared/reduce";
 import { fmtSecs, useMask } from "../hooks";
 import { ActorTag, byLabel, Card, cx, Disclosure, Empty, JsonView, Markdown, Spinner } from "./common";
@@ -53,7 +53,7 @@ export function CoworkerCard({ c, view, now, compact = false, turnNo }: { c: Cal
     <article className={cx("cw-card", compact && "compact", `st-${state.tone}`)}>
       <header className="cw-head">
         <ActorTag actor="coworker" />
-        <span className="cw-tool">ask_aep_agent</span>
+        <span className="cw-tool">{c.tool}</span>
         <span className={cx("cw-state", state.tone)}>
           {state.working && <Spinner />} {state.label}
         </span>
@@ -114,12 +114,17 @@ export function CoworkerCard({ c, view, now, compact = false, turnNo }: { c: Cal
             </div>
           )}
           <div className={cx("cw-answer", !expanded && "clamped")} data-clamp={!expanded ? "" : undefined}>
-            <Markdown text={t.answer || t.turn.response || ""} />
+            <Markdown text={t.answer || (t.artifactSummaries ? "" : (t.turn.response ?? ""))} />
           </div>
           {compact && (
             <button className="btn ghost small" onClick={() => setExpanded((e) => !e)}>
               {expanded ? "Show less" : "Show the full answer"}
             </button>
+          )}
+          {t.artifactSummaries && (
+            <Disclosure label="Coworker's summaries of its artifacts" defaultOpen={!compact}>
+              <Markdown text={t.artifactSummaries} />
+            </Disclosure>
           )}
           {t.turn.artifacts && t.turn.artifacts.length > 0 && (
             <Disclosure label={`${t.turn.artifacts.length} UI artifact(s) for widget hosts`}>
@@ -197,7 +202,7 @@ export function LookupRow({ c, view }: { c: CallView; view: RunView }) {
 export function CoworkerView({ view, now }: { view: RunView; now: number }) {
   const all = coworkerCalls(view);
   const turns = coworkerTurns(view);
-  const lookups = all.filter((c) => c.tool !== "ask_aep_agent");
+  const lookups = all.filter((c) => !isAskTool(c.tool));
   const episodes = new Map<string, CallView[]>();
   const loose: CallView[] = [];
   for (const c of turns) {

@@ -7,7 +7,7 @@ A goal-driven agent built on the Claude Agent SDK, with a live dashboard for the
 
 Adobe CX Enterprise Coworker has both, so Claude works with it like a colleague. The dashboard shows who holds the work at each moment (Claude, Coworker or a person), what Claude is trying to do, how it is using Coworker, what Coworker returns, what Claude learned, and a full trace of every call.
 
-This is the story app planned in [ai-docs/2026-12-04-intent-and-first-poc](../../ai-docs/2026-12-04-intent-and-first-poc/status-and-next.md). It builds on the [POC](../../references/poc/claude/cx-coworker-agent-sdk-poc/): the subscription-token isolation, the own OAuth client for Adobe's MCP servers and the legacy MCP handshake Coworker needs are copied from there. The storyline and use case are not fixed yet, so the agent is generic: any work item, any trigger.
+This is the story app planned in [ai-docs/2026-12-04-intent-and-first-poc](../../ai-docs/2026-12-04-intent-and-first-poc/status-and-next.md). It builds on the [POC](../../references/poc/claude/cx-coworker-agent-sdk-poc/): the subscription-token isolation, the own OAuth client for Adobe's MCP servers and the switch for the legacy MCP handshake (Coworker needed it on 2026-12-04, not on 2026-12-30) are copied from there. The storyline and use case are not fixed yet, so the agent is generic: any work item, any trigger.
 
 ## Quick start
 
@@ -47,7 +47,7 @@ Mock, live and replay go through one code path: only the `mcpServers` entry diff
 
 ## How a run works
 
-1. A trigger becomes a `RunRequest`: a goal, details, where it came from, mock or live, and the policy for `ask_aep_agent`. Triggers are the dashboard form, the sample work items in `fixtures/requests/`, `POST /api/webhooks/:name` and the CLI.
+1. A trigger becomes a `RunRequest`: a goal, details, where it came from, mock or live, and the policy for `ask_coworker`. Triggers are the dashboard form, the sample work items in `fixtures/requests/`, `POST /api/webhooks/:name` and the CLI.
 2. The engine (`src/server/engine/run-engine.ts`) starts one Agent SDK `query()`. It runs on `CLAUDE_CODE_OAUTH_TOKEN` only, with an allowlisted child env, an isolated config dir, no settings and no built-in tools. Its MCP servers are:
    - `coworker` (mock or live);
    - optionally `aem` (live, read-only, with `AEM_MCP=on`): the agent looks things up with it and checks what Coworker changed;
@@ -61,22 +61,31 @@ Decided before the run starts, shown on the Trace and Coworker tabs:
 | Tool | Policy |
 |---|---|
 | `core_list_*` (orgs, sub-orgs, sandboxes, data views, Workfront instances) | always allowed: read-only lookups |
-| `ask_aep_agent` | per run: **off** (blocked), **ask** (a person approves each call in the dashboard) or **allow** (named for this run). Each live call starts a Coworker conversation in your Adobe account. |
+| `ask_coworker` | per run: **off** (blocked), **ask** (a person approves each call in the dashboard) or **allow** (named for this run). Each live call starts a Coworker conversation in your Adobe account. |
 | `get_suspend_resolution` | always denied: Coworker says only its own UI widget may call it |
+| `ask_aep_agent` | always denied: the old name of `ask_coworker` (see below) |
 | anything with a write verb or `destructiveHint` (AEM `write-api`, `delete-api`) | always denied |
 
-Defaults: mock runs allow `ask_aep_agent`. Live runs started from the dashboard or the CLI have it off until you choose. Live webhook runs use **ask**, so a person approves each Coworker turn. `ask_aep_agent` always goes through `canUseTool`, even when allowed, so two rules hold for every call (`src/server/engine/permissions.ts`):
+Defaults: mock runs allow `ask_coworker`. Live runs started from the dashboard or the CLI have it off until you choose. Live webhook runs use **ask**, so a person approves each Coworker turn. `ask_coworker` always goes through `canUseTool`, even when allowed, so two rules hold for every call (`src/server/engine/permissions.ts`):
 
 - **The relay rule.** When Coworker answers `status: "input_required"` (a question, a plan approval, a change in Adobe, a permission, a connector sign-in), its turn is waiting for the end user. Coworker's own tool description says the caller must not answer for them.
   - The agent must call `ask_human`, and the dashboard shows Coworker's prompt word for word.
   - Live, the prompt is not all in `response`. That text opens with a line addressed to the calling agent ("Paused ... wait for the user's response."), and for a question it holds only Coworker's working notes: the questions themselves arrive in `suspend.questions`, with `suspend.context`, and the model never sees them (Coworker's text block carries only `status`, `response`, `episode_id` and `turn_id`). So the app builds the person's prompt from the structured reply, in Coworker's own words, shows the questions as a form, and tells the agent what was asked.
   - Until a person has replied, any call on that `episode_id` is refused.
-  - The next call then carries the person's reply exactly as written: the app replaces the agent's wording if it differs, and keeps the org, sandbox, sub-org and data view of the suspended turn.
+  - The next call then carries the person's reply exactly as written: the app replaces the agent's wording if it differs, and keeps the org, sandbox, sub-org, data view and Workfront instance of the suspended turn.
   - That reply is the person's consent, so it needs no second approval.
   - Only one reply can be on its way at a time.
   - The episode stays suspended until Coworker actually answers. A relayed call that fails can only be retried with the same words, and a second call in the same turn is refused.
   - Episode ids are compared as strings, whatever type the agent writes.
-- **The org pin.** In live mode with `COWORKER_ORG_ID` set, every Coworker call that takes an `org_id` runs in that org, whatever `org_id` the agent wrote. The Coworker token has no org claim. This covers `ask_aep_agent` and the read-only lookups: lookups go through `canUseTool` for this, without asking anyone, and a changed `org_id` is recorded in the trace.
+- **The org pin.** In live mode with `COWORKER_ORG_ID` set, every Coworker call that takes an `org_id` runs in that org, whatever `org_id` the agent wrote. The Coworker token has no org claim. This covers `ask_coworker` and the read-only lookups: lookups go through `canUseTool` for this, without asking anyone, and a changed `org_id` is recorded in the trace.
+
+### The ask tool was renamed
+
+Until December 2026 the live server called this tool `ask_aep_agent`. On 2026-12-30 it listed `ask_coworker` in its place. Both names are in one place, `src/shared/coworker.ts`:
+
+- **New runs use only `ask_coworker`:** the policy, the prompt, the mock, the terminal runner and the probe. `--allow ask_aep_agent` still works as an alias in the runner and the probe; the call that goes out is `ask_coworker`.
+- **Older recordings still play as they were.** Everything that reads a run accepts both names and shows the one that run used, so the recordings in `fixtures/replays/` still say `ask_aep_agent`.
+- **If the live server does not offer `ask_coworker`,** a live run fails before it starts and says what the server offers instead.
 
 ### Changes in Adobe
 
@@ -92,7 +101,7 @@ So the agent asks Coworker for its plan in the same message as the change. It ne
 
 - **Home:**
   - the inbox of sample work items, and a form to write your own;
-  - start options: mock or live, the `ask_aep_agent` policy, the model;
+  - start options: mock or live, the `ask_coworker` policy, the model;
   - setup status;
   - all runs, live and recorded;
   - a `curl` example for the webhook.
@@ -108,6 +117,7 @@ So the agent asks Coworker for its plan in the same message as the change. It ne
   - how Coworker's gateway resolved org, sub-org, sandbox and data view (`_meta["gateway/resolved_axes"]`, with the source of each);
   - Coworker's working notes, split from the front of its answer;
   - the answer as rendered markdown;
+  - Coworker's short summaries of its artifacts, when its reply has them (it puts them after the answer, under a `**Coworker artifact summaries**` line);
   - any suspension;
   - what Claude learned from it;
   - the raw input, `structuredContent` and `_meta`.
@@ -170,7 +180,7 @@ npm run agent -- --sample org-readiness --coworker live
 npm run agent -- --sample create-audience --actions ask --approve --answer approve
 ```
 
-- `--coworker mock|live` and `--actions off|ask|allow` (or `--allow ask_aep_agent`) choose the mode and the policy.
+- `--coworker mock|live` and `--actions off|ask|allow` (or `--allow ask_coworker`) choose the mode and the policy.
 - `--answer "..."` (repeatable) and `--approve` or `--deny` script the person, for tests and recordings. Scripted answers are recorded as answered "by script", never "by you".
 - Questions and approvals are asked in the terminal when it is interactive.
 - A run started here shows up in a running dashboard within a couple of seconds and is followed live, read-only (no Stop, no answer forms: answer in the terminal). A run log whose process died without finishing is shown as interrupted after five quiet minutes, in memory only; only the process that runs a run writes its file.
@@ -199,6 +209,7 @@ npm run test:e2e
   - the story tools;
   - the run store and run manager: people in the loop, timeouts, Stop, following another process's log;
   - the HTTP API: guards, remote access, SSE, webhooks, static files;
+  - the start of a live run against a stand-in server on this machine: it stops when `ask_coworker` is not offered;
   - the rule checker, the shipped fixtures, config and the child-env allowlist, the prompt, the mock and id masking.
 - **`npm run check:runs`:** checks every run log in `.runs/` and `fixtures/replays/` against the run rules in `src/shared/check.ts`. The rules: events in order; every call answered; no call that the policy denies; approvals given; Coworker's questions relayed and answered word for word; no widget-only tool; steps closed; an outcome; evidence for learnings; no secrets. The same checks are shown on the Trace tab of every run.
 - **`npm run test:e2e`:** the dashboard and the stage in a real browser (Playwright, Chromium; install it once with `npx playwright install chromium`), against its own server on port 4390 and its own run folder. Recorded runs need nothing. Six tests start real agent runs against the mock Coworker and skip without a Claude token: approvals and a plan relay answered in the UI, a brief answered in the question form, a new AEM Assets collection approved through Coworker's plan, Stop, a terminal run followed live, and a twin run followed live on the stage. Output goes to `.playwright-cli/`.
@@ -207,7 +218,7 @@ npm run test:e2e
 
 ### Live integration tests
 
-These call Adobe's real Coworker server. Each `ask_aep_agent` call starts or continues a Coworker conversation in your Adobe account, so they are opt-in. They need a Claude token, an Adobe sign-in and `COWORKER_ORG_ID`, and every call is pinned to that org. Every scripted reply refuses to change anything in Adobe.
+These call Adobe's real Coworker server. Each `ask_coworker` call starts or continues a Coworker conversation in your Adobe account, so they are opt-in. They need a Claude token, an Adobe sign-in and `COWORKER_ORG_ID`, and every call is pinned to that org. Every scripted reply refuses to change anything in Adobe.
 
 ```bash
 COWORKER_LIVE_TESTS=1 npm run test:live
@@ -219,7 +230,7 @@ E2E_LIVE=1 npx playwright test e2e/live.spec.ts
 
 - **`npm run test:live`:** the contract, called directly (tools, annotations and input fields against the mock; lookups; one turn and a follow-up in the same conversation; what the model sees), then the whole loop through the terminal runner (a readiness check, a brief whose questions are relayed, and ask mode with the call denied). Agent runs are checked for invariants, not wording: the rule checker is clean, every turn ran in the pinned org, episode ids stayed exact, and every reply matched Coworker's schema. About 3 Coworker conversations.
 - **`e2e/live.spec.ts`:** the dashboard against live Coworker: start a live brief, approve the call on its card, answer Coworker's questions in the form, check the rule checks and that no raw id is on screen. 1 conversation.
-- **`npm run probe -- tools | lookup <tool> | ask "..." --allow ask_aep_agent [--continue <capture>]`:** talk to Coworker directly, without Claude, pinned to `COWORKER_ORG_ID`. It compares the live tools with the mock, and saves raw replies to `.debug/coworker-probe/` (gitignored); the terminal shows them masked.
+- **`npm run probe -- tools | lookup <tool> | ask "..." --allow ask_coworker [--continue <capture>]`:** talk to Coworker directly, without Claude, pinned to `COWORKER_ORG_ID`. It compares the live tools with the mock, and saves raw replies to `.debug/coworker-probe/` (gitignored); the terminal shows them masked.
 
 `npm run fixture -- <run-id> <name>` turns a finished **mock** run into a public replay fixture. It masks ids, applies `REDACT_TERMS`, refuses live runs, and refuses to write if it finds anything that looks like an org id, a token or a local path. Read the file before committing it.
 
@@ -245,8 +256,15 @@ Tested on macOS on 2026-12-04 and 2026-12-05 (US Eastern), Agent SDK 0.3.337 (Cl
   - later the same day (with the v0.2.0 live browser test, 2 calls in 1 conversation, that makes 47 in 28), three more read-only calls, one conversation each: the probe (`npm run probe`), one run from the dashboard, and the digital twin's run on the stage (v0.2.0). In all three, Coworker fetched its answer from [our MCP server](../../mcp-servers/campaign-approvals/), so pattern 2 and pattern 3 chain together.
 - Live, read-only, through the SDK with the legacy handshake: the `core_list_*` lookups, and Adobe's AEM MCP server (`AEM_MCP=on`; reads only, the write tools never offered to the model).
 
+On 2026-12-30, after the ask tool was renamed (same Mac, Agent SDK 0.3.337):
+
+- `npm test`: 158 tests pass. `npm run typecheck` passes. `npm run check:runs`: 70 run logs, from before and after the rename, 0 errors.
+- `npm run test:e2e`: 33 pass, 1 skips (the opt-in live test). With a Claude token, the agent runs against the mock called `ask_coworker`, with approvals, questions and plans relayed as before.
+- Live, read only: the digital twin's run completed in 44 s with 2 Coworker questions (the first came back empty, the second had all 11 campaigns), and `npm run test:live` passes 6 of 6 without the legacy handshake. The link to the conversation now arrives in the result's `_meta`, and the app reads it there.
+
 Not tested:
 
+- **Artifact summaries in a live reply.** They are read from the tool's description; no reply to this app has carried them yet.
 - **The suspend kinds `entity_mutation`, `permission` and `needs_auth` from the live server.** Never observed; they are relayed generically, and the mock's payloads for them are invented.
 - **A live change that succeeds.** See the AEM Assets attempt above. Next: one more plan-first run, approved only if Coworker's own plan shows the two fields, and only with Jack's yes.
 - **`artifacts` from the live server.** Coworker sends them only to widget-capable hosts.

@@ -9,6 +9,7 @@ Each server gets its own folder with `package.json`, `README.md` and `.env.examp
 | Server | What | Where | State |
 |---|---|---|---|
 | [campaign-approvals](campaign-approvals/) | Campaign approval status for the made-up Trail Season brand: list and detail, read-only, from a JSON file | Cloudflare Worker at `https://campaign-mcp.jackzhaojin.com/mcp`; installed in Coworker through [plugins/campaign-approvals](../plugins/campaign-approvals/) | **working**, called by Coworker live (2026-12-05) |
+| [legal-review](legal-review/) | An agent behind one tool: it reads a made-up company's marketing policies and judges copy against them, on free OpenRouter models | For `https://legal-mcp.jackzhaojin.com/mcp`; plugin in [plugins/legal-review](../plugins/legal-review/) | built, tests pass (2026-12-30); **not deployed yet** |
 
 ## Planned
 

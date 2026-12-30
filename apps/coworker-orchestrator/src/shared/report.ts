@@ -3,8 +3,9 @@
  * learned, who approved what, and the outcome. Meant to be posted back to the ticket that
  * triggered the run, or attached to a review.
  */
+import { isAskTool } from "./coworker.js";
 import type { RunView } from "./reduce.js";
-import { coworkerCalls, elapsedMs } from "./reduce.js";
+import { askToolOf, coworkerCalls, elapsedMs } from "./reduce.js";
 
 const fence = (s: string) => s.replace(/```/g, "'''");
 const secs = (ms?: number) => (ms === undefined ? "?" : `${(ms / 1000).toFixed(1)} s`);
@@ -16,7 +17,7 @@ export function runReport(v: RunView): string {
   lines.push(`- Run: \`${v.runId}\``);
   if (r) {
     lines.push(`- Trigger: ${r.trigger.kind}${r.trigger.source ? ` (${r.trigger.source})` : ""}${r.trigger.ref ? `, ${r.trigger.ref}` : ""}${r.trigger.requester ? `, requested by ${r.trigger.requester}` : ""}`);
-    lines.push(`- Coworker: ${r.coworker}${r.coworker === "mock" ? " (made-up answers)" : ""}; ask_aep_agent policy: ${r.coworkerActions}`);
+    lines.push(`- Coworker: ${r.coworker}${r.coworker === "mock" ? " (made-up answers)" : ""}; ${askToolOf(v)} policy: ${r.coworkerActions}`);
   }
   lines.push(`- Status: ${v.status}; duration ${secs(v.finished?.durationMs ?? elapsedMs(v))}; ${v.finished?.turns ?? "?"} turns; $${v.finished?.costUsd?.toFixed(4) ?? "?"} notional`);
   if (v.init) lines.push(`- Model: ${v.init.model}; Claude Code ${v.init.claudeCodeVersion ?? "?"}`);
@@ -37,11 +38,12 @@ export function runReport(v: RunView): string {
     lines.push("## Coworker", "");
     for (const c of cw) {
       const t = c.coworker;
-      if (c.tool === "ask_aep_agent") {
-        lines.push(`### ask_aep_agent: ${t?.turn.status ?? (c.result?.denied ? "denied" : c.result ? "error" : "no reply")} (${secs(t?.durationMs ?? c.result?.durationMs)})`, "");
+      if (isAskTool(c.tool)) {
+        lines.push(`### ${c.tool}: ${t?.turn.status ?? (c.result?.denied ? "denied" : c.result ? "error" : "no reply")} (${secs(t?.durationMs ?? c.result?.durationMs)})`, "");
         lines.push(`**Asked:** ${String((t?.message ?? (c.input as { message?: string })?.message) ?? "").trim()}`, "");
         if (t?.answer) lines.push("**Coworker answered:**", "", t.answer, "");
         else if (c.result?.text) lines.push("```", fence(c.result.text.slice(0, 2000)), "```", "");
+        if (t?.artifactSummaries) lines.push("**Coworker's summaries of its artifacts:**", "", t.artifactSummaries, "");
       } else {
         lines.push(`- \`${c.tool}\` ${c.result ? (c.result.ok ? "ok" : "error") : "no reply"} (${secs(c.result?.durationMs)})`);
       }

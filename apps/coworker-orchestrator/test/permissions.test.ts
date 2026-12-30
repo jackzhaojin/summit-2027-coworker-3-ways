@@ -2,11 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Connection } from "../src/server/coworker/connect.js";
 import { MOCK_TOOLS } from "../src/server/coworker/mock.js";
+import { ASK_TOOL, LEGACY_ASK_TOOL } from "../src/shared/coworker.js";
 import { buildToolSets, CallRegistry, createCanUseTool } from "../src/server/engine/permissions.js";
 import { canUseOpts, makeCtx } from "./helpers.js";
 
 const coworker = { key: "coworker", label: "Coworker", mode: "mock", tools: MOCK_TOOLS, config: {}, legacyHandshake: false, secrets: [] } as unknown as Connection;
-const ASK = "mcp__coworker__ask_aep_agent";
+const ASK = `mcp__coworker__${ASK_TOOL}`;
 
 type Result = Awaited<ReturnType<ReturnType<typeof createCanUseTool>>>;
 /** The input an allow result sends on; fails the test on a deny. */
@@ -34,21 +35,35 @@ function suspend(ctx: ReturnType<typeof makeCtx>["ctx"], episode = "ep-1", kind 
   ctx.suspended.set(episode, { kind, prompt: "Which audience?", callId: "call-prev" });
 }
 
-test("tool sets: story and read-only tools pre-approved, ask_aep_agent gated, widget tool denied", () => {
+test("tool sets: story and read-only tools pre-approved, ask_coworker gated, widget tool denied", () => {
   const allow = buildToolSets([coworker], "allow");
   assert.ok(allow.allowed.has("mcp__story__set_plan"));
   assert.ok(allow.allowed.has(LIST));
-  assert.ok(!allow.allowed.has(ASK), "ask_aep_agent is never pre-approved: it always goes through canUseTool");
+  assert.ok(!allow.allowed.has(ASK), "ask_coworker is never pre-approved: it always goes through canUseTool");
   assert.equal(allow.routed.get(ASK), "allow");
   assert.ok(allow.denied.has("mcp__coworker__get_suspend_resolution"));
   assert.deepEqual(allow.servers[0]!.mcpPolicies, [
-    { name: "ask_aep_agent", permission_policy: "always_ask" },
+    { name: "ask_coworker", permission_policy: "always_ask" },
     { name: "get_suspend_resolution", permission_policy: "always_deny" },
   ]);
   assert.equal(buildToolSets([coworker], "ask").routed.get(ASK), "ask");
   const off = buildToolSets([coworker], "off");
   assert.ok(off.denied.has(ASK));
   assert.equal(off.routed.size, 0);
+});
+
+test("the ask tool's old name is never callable, whatever its annotations say or the run allows", async () => {
+  const LEGACY = `mcp__coworker__${LEGACY_ASK_TOOL}`;
+  // The worst case: a server that offers both names and marks the old one read-only.
+  const both = { ...coworker, tools: [...MOCK_TOOLS, { name: LEGACY_ASK_TOOL, annotations: { readOnlyHint: true } }] } as unknown as Connection;
+  for (const actions of ["off", "ask", "allow"] as const) {
+    const t = makeCtx({ approvals: ["allow"] });
+    const sets = buildToolSets([both], actions, { pinOrg: true });
+    assert.ok(sets.denied.has(LEGACY) && !sets.allowed.has(LEGACY) && !sets.routed.has(LEGACY), actions);
+    const canUse = createCanUseTool(t.ctx, sets, new CallRegistry(t.ctx), { live: true, orgId: "ORG-A" });
+    denial(await canUse(LEGACY, { message: "hi" }, canUseOpts("c1")));
+    assert.equal(t.approvalsAsked.length, 0, "nobody is asked to approve it");
+  }
 });
 
 test("a pre-approved tool is allowed and announced once", async () => {
@@ -68,7 +83,7 @@ test("a denied or unknown tool is refused and recorded", async () => {
   assert.equal(s.of("permission.decision")[1]!.note, "not on the run's allowlist");
 });
 
-test("allow: ask_aep_agent runs without asking anyone, and the decision is recorded", async () => {
+test("allow: ask_coworker runs without asking anyone, and the decision is recorded", async () => {
   const s = setup("allow");
   assert.deepEqual(sentOn(await s.canUse(ASK, { message: "hello" }, canUseOpts("c1"))), { message: "hello" });
   assert.equal(s.approvalsAsked.length, 0);
@@ -147,13 +162,14 @@ test("relay rule: numeric episode ids are guarded like strings and sent as strin
   assert.equal(sent.message, "the person's words");
 });
 
-test("relay rule: the reply keeps the suspended turn's org and sandbox", async () => {
+test("relay rule: the reply keeps the suspended turn's org, sandbox and Workfront instance", async () => {
   const s = setup("allow");
-  s.ctx.suspended.set("ep-1", { kind: "plan_approval", prompt: "Approve?", callId: "c0", axes: { org_id: "ORG-A", sandbox_name: "prod" } });
+  s.ctx.suspended.set("ep-1", { kind: "plan_approval", prompt: "Approve?", callId: "c0", axes: { org_id: "ORG-A", sandbox_name: "prod", workfront_instance_url: "https://a.example" } });
   s.ctx.relayReplies.set("ep-1", "approve");
-  const sent = sentOn(await s.canUse(ASK, { message: "approve", episode_id: "ep-1", org_id: "ORG-B", sandbox_name: "dev", dataview_id: "dv" }, canUseOpts("c1")));
+  const sent = sentOn(await s.canUse(ASK, { message: "approve", episode_id: "ep-1", org_id: "ORG-B", sandbox_name: "dev", dataview_id: "dv", workfront_instance_url: "https://b.example" }, canUseOpts("c1")));
   assert.equal(sent.org_id, "ORG-A");
   assert.equal(sent.sandbox_name, "prod");
+  assert.equal(sent.workfront_instance_url, "https://a.example");
   assert.equal("dataview_id" in sent, false);
   assert.match(s.of("permission.decision")[0]!.note ?? "", /kept as on the suspended turn/);
 });

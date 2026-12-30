@@ -5,7 +5,7 @@
  * Claude side: same isolation as the POC (allowlisted child env, isolated config dir, no
  * settings, no built-in tools), on CLAUDE_CODE_OAUTH_TOKEN only.
  * Adobe side: the "coworker" MCP server, mock or live, plus AEM read-only when enabled.
- * Policy (permissions.ts): read-only tools pre-approved by exact name; ask_aep_agent only when
+ * Policy (permissions.ts): read-only tools pre-approved by exact name; ask_coworker only when
  * the run names it, always through canUseTool (approval, relay rule, org pin); the rest denied.
  * Messages to events: message-map.ts.
  */
@@ -18,6 +18,7 @@ import { getServer } from "../coworker/servers.js";
 import type { RunContext } from "./context.js";
 import { createDurationHook, MessageMapper, toUsage } from "./message-map.js";
 import { buildToolSets, CallRegistry, createCanUseTool } from "./permissions.js";
+import { askToolProblem } from "./policy.js";
 import { systemPrompt, workItemPrompt } from "./prompt.js";
 import { createStoryServer } from "./story-tools.js";
 
@@ -71,6 +72,8 @@ export async function runAgent(p: { request: RunRequest; config: AppConfig; ctx:
   }
 
   // ------------------------------------------------------------ tool policy
+  const problem = conns.map(askToolProblem).find(Boolean);
+  if (problem) return fail(problem);
   const sets = buildToolSets(conns, request.coworkerActions, { pinOrg: live && !!config.orgId });
   const mcpServers: Record<string, McpServerConfig> = { story: createStoryServer(ctx) };
   for (const s of sets.servers) {

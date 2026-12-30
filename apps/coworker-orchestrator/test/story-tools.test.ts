@@ -83,7 +83,7 @@ test("needs_auth relays tell the agent to resume only after the person signed in
   const t = makeCtx({ answers: ["done, signed in"] });
   t.ctx.suspended.set("ep-2", { kind: "needs_auth", prompt: "Sign in: https://example.com/x", callId: "c2" });
   const r = await storyHandlers(t.ctx).ask_human({ question: "?", kind: "coworker_relay", episode_id: "ep-2" });
-  assert.match(text(r), /If they finished signing in/);
+  assert.match(text(r), /If they finished signing in, call ask_coworker again/);
 });
 
 test("finish records the outcome", async () => {

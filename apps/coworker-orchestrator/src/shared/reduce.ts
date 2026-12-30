@@ -17,6 +17,7 @@ import type {
   ToolPolicyEntry,
   Usage,
 } from "./events.js";
+import { ASK_TOOL, isAskTool } from "./coworker.js";
 import { TERMINAL_STATUSES } from "./events.js";
 
 export interface StepView extends PlanStepInput {
@@ -304,9 +305,19 @@ export function coworkerCalls(v: RunView): CallView[] {
   return v.callOrder.map((id) => v.calls[id]!).filter((c) => c.category === "coworker");
 }
 
-/** ask_aep_agent calls only: the conversation with Coworker. */
+/** Calls of the ask tool only, under either name: the conversation with Coworker. */
 export function coworkerTurns(v: RunView): CallView[] {
-  return coworkerCalls(v).filter((c) => c.tool === "ask_aep_agent");
+  return coworkerCalls(v).filter((c) => isAskTool(c.tool));
+}
+
+/**
+ * The ask tool's name as this run knew it: from the run's Coworker policy, else from its first
+ * ask. A recording made before the rename keeps the old name; a run that says nothing yet is new.
+ */
+export function askToolOf(v: RunView): string {
+  const inPolicy = v.policies.find((p) => p.server === "coworker")?.tools.map((t) => t.name).filter(isAskTool) ?? [];
+  if (inPolicy.includes(ASK_TOOL)) return ASK_TOOL;
+  return inPolicy[0] ?? coworkerTurns(v)[0]?.tool ?? ASK_TOOL;
 }
 
 /** Calls that are executing now (not finished, not waiting for an approval, not denied). */

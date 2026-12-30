@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { checkRun } from "../../shared/check";
 import type { RunEvent } from "../../shared/events";
-import { coworkerCalls, elapsedMs, type CallView, type RunView } from "../../shared/reduce";
+import { askToolOf, coworkerCalls, elapsedMs, type CallView, type RunView } from "../../shared/reduce";
 import { fmtDuration, fmtSecs, fmtTokens, useMask } from "../hooks";
 import { Card, cx, Disclosure, JsonView } from "./common";
 
@@ -326,7 +326,7 @@ function Session({ view }: { view: RunView }) {
     ["MCP servers", i ? i.mcpServers.map((s) => `${s.name}: ${s.status}`).join(", ") : "?"],
     ["Coworker", view.request ? `${view.request.coworker}${view.environment?.coworkerUrl ? ` (${view.environment.coworkerUrl})` : ""}` : "?"],
     ["Org pinned", view.request?.coworker === "live" ? (view.environment?.orgPinned ? "yes (COWORKER_ORG_ID)" : "no") : "n/a (mock)"],
-    ["ask_aep_agent", view.request?.coworkerActions ?? "?"],
+    [askToolOf(view), view.request?.coworkerActions ?? "?"],
   ];
   return (
     <Card title="Session">

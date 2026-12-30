@@ -66,6 +66,15 @@ test("a run that keeps every rule has no findings", () => {
   assert.ok(r.rules.find((x) => x.id === "relay") && !r.rules.find((x) => x.id === "relay")!.notApplicable);
 });
 
+test("a run made after the rename keeps the same rules under the new name", () => {
+  const renamed = (bodies: RunEventBody[]) => JSON.parse(JSON.stringify(bodies).replaceAll("ask_aep_agent", "ask_coworker")) as RunEventBody[];
+  assert.deepEqual(errorsOf(renamed(good)), []);
+  assert.ok(errorsOf(renamed(good.filter((b) => !(b.type === "permission.decision" && b.callId === "c1")))).includes("policy"));
+  // A Coworker turn on any other tool is still caught.
+  const other = JSON.parse(JSON.stringify(good).replaceAll("ask_aep_agent", "ask_someone")) as RunEventBody[];
+  assert.ok(errorsOf(other).includes("results-matched"));
+});
+
 test("relay: continuing without asking a person is caught", () => {
   const bad = good.filter((b) => !(b.type === "human.request" || b.type === "human.response"));
   assert.deepEqual(errorsOf(bad), ["relay"]);

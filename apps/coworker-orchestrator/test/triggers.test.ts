@@ -12,7 +12,7 @@ test("a generic ticket webhook becomes a run request", () => {
   assert.equal(r.coworkerActions, "allow"); // mock: nothing reaches Adobe
 });
 
-test("a live webhook run never pre-approves ask_aep_agent: a person approves each turn", () => {
+test("a live webhook run never pre-approves ask_coworker: a person approves each turn", () => {
   const r = webhookToRequest("tracker", { summary: "Do a thing", reporter: { displayName: "Pat" } }, { coworker: "live" });
   assert.equal(r.coworkerActions, "ask");
   assert.equal(r.trigger.requester, "Pat");

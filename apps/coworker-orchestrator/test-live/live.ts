@@ -1,6 +1,6 @@
 /**
  * Shared setup for the live integration tests (npm run test:live). They call Adobe's real
- * Coworker server, so every ask_aep_agent call starts or continues a Coworker conversation in
+ * Coworker server, so every ask_coworker call starts or continues a Coworker conversation in
  * your Adobe account. They are opt-in (COWORKER_LIVE_TESTS=1), every call is pinned to
  * COWORKER_ORG_ID, and scripted replies always refuse to change anything in Adobe.
  *
@@ -15,6 +15,7 @@ import { getServer } from "../src/server/coworker/servers.js";
 import { getAccessToken } from "../src/server/coworker/oauth.js";
 import { McpHttpSession } from "../src/server/coworker/mcp-http.js";
 import { checkRun } from "../src/shared/check.js";
+import { ASK_TOOL } from "../src/shared/coworker.js";
 import type { EventOf, RunEvent } from "../src/shared/events.js";
 
 export const LIVE = process.env.COWORKER_LIVE_TESTS === "1";
@@ -79,9 +80,10 @@ export function assertLiveInvariants(events: RunEvent[], orgId: string) {
     assert.equal(t.orgId, orgId, "the call carried the pinned org");
     assert.equal(t.resolvedAxes?.org_id?.value, orgId, "Coworker's gateway resolved the pinned org");
     assert.match(String(t.turn.episode_id), /^\d{10,}$/, "episode ids stay exact strings");
+    if (t.turn.org_id !== undefined) assert.equal(t.turn.org_id, orgId, "the reply says it ran in the pinned org");
   }
   const returned = new Set(turns.map((t) => t.turn.episode_id));
-  for (const c of of(events, "tool.call").filter((c) => c.tool === "ask_aep_agent")) {
+  for (const c of of(events, "tool.call").filter((c) => c.tool === ASK_TOOL)) {
     const sent = (c.input as { episode_id?: unknown }).episode_id;
     const ran = of(events, "tool.result").some((x) => x.callId === c.callId && !x.denied);
     if (ran && sent !== undefined && sent !== null) assert.ok(returned.has(String(sent)), `continued episode ${String(sent).length} digits long was one Coworker returned`);

@@ -1,0 +1,95 @@
+{
+  "company": "Trail Season",
+  "note": "Made-up company policies for the Adobe Summit 2027 session \"3 Ways to Use Coworker\". Trail Season is fictional. These are its house rules, not the law and not legal advice.",
+  "updatedAt": "2026-12-30T12:00:00-05:00",
+  "policies": [
+    {
+      "id": "LEG-01",
+      "title": "Environmental claims",
+      "appliesTo": "Any claim about climate, recycling, materials or impact on nature.",
+      "text": "Say only what a filed certificate or test proves, and name it. Do not use carbon neutral, zero impact, eco-friendly, 100% sustainable or similar unless the certificate is linked next to the claim. Prefer one specific fact (for example, the share of recycled nylon in the shell) over a general virtue.",
+      "severity": "blocker",
+      "patterns": ["carbon[- ]?neutral", "zero[- ](?:impact|carbon|waste)", "eco[- ]?friendly", "climate[- ]positive", "100% (?:sustainable|green|natural)"],
+      "problem": "An environmental claim with no certificate next to it.",
+      "fix": "Replace it with one specific fact we can prove, or link the certificate.",
+      "examples": { "breaks": "Our packs are 100% sustainable.", "follows": "The shell is made with 60% recycled nylon." }
+    },
+    {
+      "id": "LEG-02",
+      "title": "Promises and guarantees",
+      "appliesTo": "Any promise about a result, comfort, safety or health.",
+      "text": "Do not promise an outcome we cannot control. No guaranteed, risk-free, never, always or cure. Health and injury claims are not allowed at all. Describe what the product is built to do instead.",
+      "severity": "blocker",
+      "patterns": ["guarante(?:e|es|ed)", "risk[- ]free", "\\bcures?\\b", "injury[- ]free", "blister[- ]free", "never (?:get|slip|fall|fail)"],
+      "problem": "A promise about a result we cannot control.",
+      "fix": "Say what the product is designed to do, without promising the result.",
+      "examples": { "breaks": "Guaranteed comfort on every hike.", "follows": "Designed for all-day comfort on long hikes." }
+    },
+    {
+      "id": "LEG-03",
+      "title": "Location data and permission prompts",
+      "appliesTo": "Any screen or message that asks for location, or offers something in return for it.",
+      "text": "Say what we collect, when, and why, in the same screen as the request. Location is asked for only while the app is in use. A reward may not depend on always-on location, and the person must be able to say no and keep using the app. Link the privacy notice. Every new location prompt goes to Legal counsel for a privacy review before Brand or Marketing approves it.",
+      "severity": "counsel",
+      "patterns": ["(?:share|allow|enable|turn on|track)\\w* (?:your |my |the )?(?:precise |live |phone's )?location", "location (?:access|permission|sharing|services)", "always[- ]on location", "always allow"],
+      "problem": "It asks for location, which needs a privacy review by counsel.",
+      "fix": "Say what is collected, when and why, ask only while the app is in use, offer a no, and link the privacy notice.",
+      "examples": { "breaks": "Turn on location to earn points at every trailhead.", "follows": "Check in at a trailhead by scanning the code on the sign." }
+    },
+    {
+      "id": "LEG-04",
+      "title": "Rewards and points",
+      "appliesTo": "Any offer of points, badges, credit or gifts.",
+      "text": "Points are not money. Say where the full terms are, that points have no cash value, and when they expire. Do not call points free money, cash or a refund. Say who can join.",
+      "severity": "fix",
+      "patterns": ["free (?:money|cash|gear)", "points? (?:never expire|are cash|equals? cash)", "cash[- ]?back", "earn (?:unlimited|double|triple|\\d+)? ?points"],
+      "problem": "A rewards offer without its terms, or that treats points as money.",
+      "fix": "Add: points have no cash value, when they expire, and a link to the program terms.",
+      "examples": { "breaks": "Earn unlimited points and get free gear!", "follows": "Members collect points at trailheads. Points have no cash value and expire after 12 months. See the program terms." }
+    },
+    {
+      "id": "LEG-05",
+      "title": "Urgency and scarcity",
+      "appliesTo": "Sales, countdowns and limited offers.",
+      "text": "A deadline or a limit must be true and stated: give the end date or the quantity. No last chance, before it's gone or only a few left without the date or the number.",
+      "severity": "fix",
+      "patterns": ["last chance", "before (?:it'?s|they'?re) gone", "only a few (?:left|remain)", "act now", "hurry"],
+      "problem": "Urgency with no date or quantity behind it.",
+      "fix": "State the end date or the quantity, or drop the urgency.",
+      "examples": { "breaks": "Hurry, last chance to save!", "follows": "The sale ends on March 14, 2027 at midnight Eastern." }
+    },
+    {
+      "id": "LEG-06",
+      "title": "Best, first and only",
+      "appliesTo": "Superlatives and comparisons with other brands.",
+      "text": "Superlatives and comparisons need a source from the last 12 months, named in the copy. Do not name another brand without Legal approval.",
+      "severity": "fix",
+      "patterns": ["world'?s (?:best|lightest|toughest|first|safest|healthiest|most)", "#1\\b", "number one", "\\bthe best\\b", "better than (?:any|every|all)"],
+      "problem": "A superlative or comparison with no source.",
+      "fix": "Name the source and its date, or describe the product without ranking it.",
+      "examples": { "breaks": "The world's lightest pack.", "follows": "A 2.1 lb pack for overnight trips." }
+    },
+    {
+      "id": "LEG-07",
+      "title": "Marketing email",
+      "appliesTo": "Every marketing email, in every market.",
+      "text": "The footer carries our postal address and a working unsubscribe link. The subject line says what the email is about and never looks like a reply or a receipt. For Canada, send only to people who gave consent, and send Quebec readers a French version of equal prominence.",
+      "severity": "fix",
+      "patterns": ["^\\s*subject:\\s*(?:re|fwd?):", "your (?:receipt|invoice) (?:is )?(?:inside|attached)"],
+      "problem": "A subject line that looks like a reply or a receipt.",
+      "fix": "Say plainly what the email is about.",
+      "examples": { "breaks": "Subject: Re: your order", "follows": "Subject: New spring trails to try this month" }
+    },
+    {
+      "id": "LEG-08",
+      "title": "Safety outdoors",
+      "appliesTo": "Copy that asks people to go somewhere or do something outdoors.",
+      "text": "Never reward speed, night hiking, solo hiking or visits to closed trails. Tell people to check trail conditions first. Programs that ask for a visit are for people aged 16 and over.",
+      "severity": "blocker",
+      "patterns": ["(?:closed|off[- ]limits) trails?", "(?:fastest|first) to the (?:summit|top|peak)", "race (?:to|up)", "hike (?:alone|solo) (?:to|and) (?:win|earn)"],
+      "problem": "It rewards risky behavior outdoors.",
+      "fix": "Reward the visit, not speed or risk, and ask people to check trail conditions first.",
+      "examples": { "breaks": "Be the fastest to the summit and win.", "follows": "Check trail conditions, then visit any open trailhead this month." }
+    }
+  ]
+}

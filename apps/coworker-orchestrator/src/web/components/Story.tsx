@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { isAskTool } from "../../shared/coworker";
 import type { Actor, EventOf } from "../../shared/events";
 import { coworkerTurns, execStartTs, phaseOf, runningCalls, type CallView, type FeedItem, type RunView, type StepView } from "../../shared/reduce";
 import { fmtDuration, fmtSecs, fmtTime, useMask } from "../hooks";
@@ -351,7 +352,7 @@ function FeedRow({ f, view, now }: { f: FeedItem; view: RunView; now: number }) 
     case "call": {
       const c: CallView | undefined = view.calls[f.callId];
       if (!c) return null;
-      if (c.category === "coworker" && c.tool === "ask_aep_agent") {
+      if (c.category === "coworker" && isAskTool(c.tool)) {
         return (
           <div className="feed-row">
             {time}

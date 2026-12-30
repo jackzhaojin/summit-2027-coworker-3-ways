@@ -1,14 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { askResult, MockCoworkerBrain, MOCK_HOST_NOTICE, MOCK_TOOLS, planReply } from "../src/server/coworker/mock.js";
+import { askResult, MockCoworkerBrain, MOCK_HOST_NOTICE, MOCK_ORG_ID, MOCK_TOOLS, planReply } from "../src/server/coworker/mock.js";
 import { relayPrompt, suspendQuestions } from "../src/shared/coworker.js";
 
 test("the mock exposes the live server's tool names and annotations", () => {
   assert.deepEqual(
     MOCK_TOOLS.map((t) => t.name).sort(),
-    ["ask_aep_agent", "core_list_dataviews", "core_list_orgs", "core_list_sandboxes", "core_list_sub_orgs", "core_list_workfront_instances", "get_suspend_resolution"],
+    ["ask_coworker", "core_list_dataviews", "core_list_orgs", "core_list_sandboxes", "core_list_sub_orgs", "core_list_workfront_instances", "get_suspend_resolution"],
   );
-  const ask = MOCK_TOOLS.find((t) => t.name === "ask_aep_agent")!;
+  const ask = MOCK_TOOLS.find((t) => t.name === "ask_coworker")!;
   assert.equal(ask.annotations?.readOnlyHint, false);
 });
 
@@ -86,6 +86,8 @@ test("resolved axes say where the org came from", () => {
   const b = new MockCoworkerBrain();
   assert.equal(b.reply({ message: "help" }).axes.org_id?.source, "default");
   assert.equal(b.reply({ message: "help", org_id: "X" }).axes.org_id?.source, "argument");
+  assert.equal(b.reply({ message: "help" }).turn.org_id, MOCK_ORG_ID, "the reply says which org it ran in");
+  assert.equal(b.reply({ message: "help", org_id: "X" }).turn.org_id, "X");
 });
 
 test("asking what Coworker can do is not a brief request, even when it mentions briefs", () => {

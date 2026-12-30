@@ -4,8 +4,8 @@
  *   npm run agent -- --list
  *   npm run agent -- --sample campaign-brief                 # mock Coworker by default
  *   npm run agent -- --goal "..." --context "..."
- *   npm run agent -- --sample org-readiness --coworker live   # read-only: ask_aep_agent off
- *   npm run agent -- --sample org-readiness --coworker live --allow ask_aep_agent
+ *   npm run agent -- --sample org-readiness --coworker live   # read-only: ask_coworker off
+ *   npm run agent -- --sample org-readiness --coworker live --allow ask_coworker
  *   npm run agent -- --sample org-readiness --coworker live --actions ask
  *
  * Questions and approvals are asked in the terminal when it is interactive; otherwise
@@ -17,6 +17,7 @@
 import "./quiet-warnings.js";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
+import { ASK_TOOL, isAskTool } from "../shared/coworker.js";
 import type { CoworkerActions, RunEvent, RunRequest } from "../shared/events.js";
 import { redactClip, redactText } from "../shared/redact.js";
 import { describeClaudeToken, loadConfig } from "./config.js";
@@ -59,7 +60,7 @@ function print(e: RunEvent, quiet: boolean) {
   switch (e.type) {
     case "run.started":
       console.log(`\n${bold("Work item:")} ${m(e.request.goal)}`);
-      console.log(dim(`  coworker ${e.request.coworker}, ask_aep_agent ${e.request.coworkerActions}, run ${e.runId}`));
+      console.log(dim(`  coworker ${e.request.coworker}, ${ASK_TOOL} ${e.request.coworkerActions}, run ${e.runId}`));
       break;
     case "sdk.init":
       console.log(dim(`  model ${e.model}, Claude Code ${e.claudeCodeVersion ?? "?"}, MCP ${e.mcpServers.map((s) => `${s.name}:${s.status}`).join(" ")}`));
@@ -88,6 +89,7 @@ function print(e: RunEvent, quiet: boolean) {
       console.log(`  ${blue("<- Coworker")} ${t.status} ${secs(e.durationMs)} ${dim(`episode ${m(t.episode_id ?? "?")}${e.mock ? " (mock)" : ""}`)}`);
       for (const n of e.notes) console.log(dim(`     ${m(n)}`));
       console.log(`     ${short(e.answer, quiet ? 200 : 600)}`);
+      if (e.artifactSummaries && !quiet) console.log(dim(`     artifact summaries: ${short(e.artifactSummaries, 300)}`));
       break;
     }
     case "tool.result":
@@ -178,9 +180,10 @@ async function main() {
   if (!goal) throw new Error("Pass --sample <name> or --goal \"...\" (see --list).");
   const coworker = args.coworker === "live" ? "live" : args.coworker === "mock" ? "mock" : config.coworkerMode;
   const allowList = args.allow.split(",").map((s) => s.trim()).filter(Boolean);
-  for (const t of allowList) if (t !== "ask_aep_agent") throw new Error(`--allow ${t}: only ask_aep_agent can be allowed for a run`);
+  // The tool's old name still works here, so older commands do too. The run itself uses ASK_TOOL.
+  for (const t of allowList) if (!isAskTool(t)) throw new Error(`--allow ${t}: only ${ASK_TOOL} can be allowed for a run`);
   const actions: CoworkerActions =
-    (["off", "ask", "allow"] as const).find((a) => a === args.actions) ?? (allowList.includes("ask_aep_agent") ? "allow" : defaultActions(coworker, "cli"));
+    (["off", "ask", "allow"] as const).find((a) => a === args.actions) ?? (allowList.length ? "allow" : defaultActions(coworker, "cli"));
 
   const request: RunRequest = {
     goal,

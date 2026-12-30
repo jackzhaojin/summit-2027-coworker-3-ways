@@ -5,10 +5,10 @@
     "url": "https://github.com/jackzhaojin"
   },
   "description": "Plugins from the Adobe Summit 2027 session \"3 Ways to Use Coworker\": skills bundled with MCP servers, so Coworker or any agent can fetch data Adobe does not hold.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "metadata": {
     "description": "Plugins from the Adobe Summit 2027 session \"3 Ways to Use Coworker\": skills bundled with MCP servers, so Coworker or any agent can fetch data Adobe does not hold.",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "plugins": [
     {
@@ -26,6 +26,25 @@
         "approvals",
         "content-supply-chain",
         "mcp",
+        "demo"
+      ]
+    },
+    {
+      "name": "legal-review",
+      "displayName": "Marketing legal review",
+      "source": "./plugins/legal-review",
+      "description": "Ask the company's own legal review agent, over MCP, whether marketing copy can run: a decision, findings with the policy behind each, and a rewrite. Made-up demo company; not legal advice.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Jack Jin"
+      },
+      "category": "productivity",
+      "tags": [
+        "legal",
+        "compliance",
+        "content-supply-chain",
+        "mcp",
+        "agent",
         "demo"
       ]
     }

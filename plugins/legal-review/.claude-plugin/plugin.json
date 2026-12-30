@@ -1,0 +1,14 @@
+{
+  "name": "legal-review",
+  "displayName": "Marketing legal review",
+  "description": "Ask the company's own legal review agent about marketing copy before it runs: a skill that says when and how, and the MCP server the agent lives behind. Made-up demo company.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Jack Jin",
+    "url": "https://github.com/jackzhaojin"
+  },
+  "homepage": "https://github.com/jackzhaojin/summit-2027-coworker-3-ways/tree/main/plugins/legal-review",
+  "repository": "https://github.com/jackzhaojin/summit-2027-coworker-3-ways",
+  "license": "Apache-2.0",
+  "keywords": ["legal", "compliance", "content-supply-chain", "mcp", "agent", "coworker"]
+}

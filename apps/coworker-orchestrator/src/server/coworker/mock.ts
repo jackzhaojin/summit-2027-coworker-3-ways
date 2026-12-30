@@ -1,8 +1,8 @@
 /**
  * Mock Adobe CX Coworker: an in-process MCP server with the same server key ("coworker"),
  * the same tool names, input fields and annotations as the live server's tools/list
- * (captured 2026-12-04), and answers in the same shape as the live ask_aep_agent
- * structuredContent. Everything it says is made up: a fictional brand and org.
+ * (2026-12-30), and answers in the same shape as the live ask tool's structuredContent.
+ * Everything it says is made up: a fictional brand and org.
  *
  * Use it to build and rehearse without Adobe access and without creating Coworker
  * conversations. Its answers read like real ones on purpose (so a rehearsal flows like the
@@ -15,10 +15,11 @@
  * turns that open with a line for the calling agent; and the user_question (context, questions)
  * and plan_approval (plan_content) suspend payloads. Item fields inside the lists, sub-org
  * replies and the entity_mutation, permission and needs_auth payloads were never observed live:
- * they are invented here and may differ from the real server.
+ * they are invented here and may differ from the real server. The mock never sends artifacts.
  */
 import { createSdkMcpServer, tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
+import { ASK_TOOL } from "../../shared/coworker.js";
 import type { CoworkerTurn, ResolvedAxes } from "../../shared/events.js";
 import type { McpTool } from "./mcp-http.js";
 import { approvalsAnswer } from "./mock-approvals.js";
@@ -37,17 +38,17 @@ export const MOCK_TOOLS: McpTool[] = [
   { name: "core_list_dataviews", title: "List Dataviews", annotations: RO, description: "Lists the CJA dataviews of the current org (or org_id). Read-only." },
   { name: "core_list_workfront_instances", title: "List Workfront Instances", annotations: RO, description: "Lists the Workfront instances of the current org (or org_id). Read-only." },
   {
-    name: "ask_aep_agent",
+    name: ASK_TOOL,
     title: "CX Enterprise Coworker",
     annotations: ASK,
     description:
-      "Adobe CX Enterprise Coworker agent. Sends a message to run a full agent turn (LLM and tools) for AEP tasks: exploring data, answering questions, and driving supported workflows. Also use it to draft a campaign brief, review campaign performance, or find brand assets. Pass episode_id from the previous response to continue a conversation. A status=\"input_required\" response means the turn is suspended awaiting the end user: relay its response verbatim, do not answer it yourself, then call again with the user's own reply and the same episode_id. Never call get_suspend_resolution.",
+      "Run a turn with Adobe CX Enterprise Coworker for a specific request involving the user's Adobe data or workflows, such as a campaign brief, a brand asset search, or performance insights. Pass the user's request as message in their own words. Pass episode_id from the previous response to continue a conversation. `response` is Coworker's answer; when there are artifacts, their short summaries follow it under a `**Coworker artifact summaries**` line. A status=\"input_required\" response means the turn is suspended awaiting the end user: relay its response verbatim, do not answer it yourself, then call again with the user's own reply and the same episode_id. Never call get_suspend_resolution.",
   },
   {
     name: "get_suspend_resolution",
     title: "Suspend widget internal",
     annotations: RO,
-    description: "Widget-internal: you must not call this. To continue a suspended turn, call ask_aep_agent with the user's reply and the same episode_id.",
+    description: "Widget-internal: you must not call this. To continue a suspended turn, call the CX Enterprise Coworker agent tool with the user's reply and the same episode_id.",
   },
 ];
 
@@ -62,7 +63,7 @@ export const MOCK_INPUTS = {
   core_list_sandboxes: { org_id: orgArg, force: forceArg },
   core_list_dataviews: { org_id: orgArg, force: forceArg },
   core_list_workfront_instances: { org_id: orgArg, force: forceArg },
-  ask_aep_agent: {
+  [ASK_TOOL]: {
     message: z.string().min(1).describe("The message to send to the agent"),
     bot_id: z.string().nullable().optional(),
     episode_id: z.string().nullable().optional().describe("Conversation thread id, as a string. Set it to continue a conversation."),
@@ -70,6 +71,7 @@ export const MOCK_INPUTS = {
     sandbox_name: z.string().optional(),
     dataview_id: z.string().optional(),
     sub_org_id: z.string().optional(),
+    workfront_instance_url: z.string().optional(),
   },
   get_suspend_resolution: {
     episode_id: z.string(),
@@ -81,6 +83,7 @@ export const MOCK_INPUTS = {
     sandbox_name: z.string().optional(),
     dataview_id: z.string().optional(),
     sub_org_id: z.string().optional(),
+    workfront_instance_url: z.string().optional(),
   },
 } satisfies Record<string, Record<string, z.ZodType>>;
 
@@ -164,7 +167,7 @@ export class MockCoworkerBrain {
       this.episodes.set(ep.id, ep);
     }
     ep.turns++;
-    const base = { episode_id: ep.id, coworker_url: null, turn_id: null } as const;
+    const base = { episode_id: ep.id, turn_id: null, org_id: input.org_id ?? MOCK_ORG_ID } as const;
     const ax = axes(input.org_id, input.sandbox_name);
     const done = (response: string): Reply => ({ turn: { status: "completed", response, ...base }, axes: ax });
     const suspend = (kind: string, topic: string, response: string, extra: Record<string, unknown>, data?: Record<string, string>): Reply => {
@@ -434,7 +437,7 @@ const sleep = (ms: number, signal?: AbortSignal) =>
 
 const json = (v: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(v) }] });
 
-/** The MCP result for one mock ask_aep_agent turn, shaped like the live server's. */
+/** The MCP result for one mock ask_coworker turn, shaped like the live server's. */
 export function askResult({ turn, axes: ax }: Reply) {
   const structured = Object.fromEntries(Object.entries(turn).filter(([, v]) => v !== undefined));
   // Like live: the text the model sees holds only these four keys, never `suspend`.
@@ -478,9 +481,9 @@ export function createMockCoworker(opts: { latency: number }) {
         return json({ workfrontInstances: [{ name: "Kestrel & Fern", url: "https://kestrel-fern-demo.my.workfront.com" }] });
       }, { annotations: RO }),
       tool(
-        "ask_aep_agent",
-        desc("ask_aep_agent"),
-        MOCK_INPUTS.ask_aep_agent,
+        ASK_TOOL,
+        desc(ASK_TOOL),
+        MOCK_INPUTS[ASK_TOOL],
         async (a, extra) => {
           await wait(2500, 3500, extra);
           return askResult(brain.reply(a));

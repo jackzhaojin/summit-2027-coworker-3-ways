@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Connection } from "../src/server/coworker/connect.js";
 import { MOCK_TOOLS } from "../src/server/coworker/mock.js";
-import { decideTools, fqName, parseFq } from "../src/server/engine/policy.js";
+import { askToolProblem, decideTools, fqName, parseFq } from "../src/server/engine/policy.js";
+import { LEGACY_ASK_TOOL } from "../src/shared/coworker.js";
 
 const coworker = { key: "coworker", tools: MOCK_TOOLS } as unknown as Connection;
 const decisions = (actions: "off" | "ask" | "allow") => Object.fromEntries(decideTools(coworker, actions).map((t) => [t.name, t.decision]));
@@ -16,14 +17,26 @@ test("read-only Coworker lookups are always allowed", () => {
   }
 });
 
-test("ask_aep_agent follows the run's policy", () => {
-  assert.equal(decisions("off").ask_aep_agent, "deny");
-  assert.equal(decisions("ask").ask_aep_agent, "ask");
-  assert.equal(decisions("allow").ask_aep_agent, "allow");
+test("ask_coworker follows the run's policy", () => {
+  assert.equal(decisions("off").ask_coworker, "deny");
+  assert.equal(decisions("ask").ask_coworker, "ask");
+  assert.equal(decisions("allow").ask_coworker, "allow");
 });
 
 test("get_suspend_resolution is never allowed, even though it is marked read-only", () => {
   for (const a of ["off", "ask", "allow"] as const) assert.equal(decisions(a).get_suspend_resolution, "deny");
+});
+
+test("a server that does not offer ask_coworker stops the run, with the reason", () => {
+  const conn = (key: string, names: string[]) => ({ key, label: "Adobe CX Enterprise Coworker", tools: names.map((name) => ({ name })) }) as unknown as Connection;
+  assert.equal(askToolProblem({ ...coworker, label: "mock" } as Connection), undefined);
+  const old = askToolProblem(conn("coworker", ["core_list_orgs", LEGACY_ASK_TOOL]));
+  assert.match(old ?? "", /does not offer ask_coworker/);
+  assert.match(old ?? "", /offers ask_aep_agent, the old name/);
+  // Another rename, or an empty list, is just as clear.
+  assert.match(askToolProblem(conn("coworker", ["core_list_orgs", "ask_next"])) ?? "", /It offers: core_list_orgs, ask_next\./);
+  assert.match(askToolProblem(conn("coworker", [])) ?? "", /no tools/);
+  assert.equal(askToolProblem(conn("aem", ["read-api"])), undefined, "only Coworker has an ask tool");
 });
 
 test("AEM write and destructive tools are denied; reads are allowed", () => {
@@ -42,8 +55,10 @@ test("AEM write and destructive tools are denied; reads are allowed", () => {
 });
 
 test("fully qualified names round-trip", () => {
-  assert.equal(fqName("coworker", "ask_aep_agent"), "mcp__coworker__ask_aep_agent");
-  assert.deepEqual(parseFq("mcp__coworker__ask_aep_agent"), { server: "coworker", tool: "ask_aep_agent" });
+  for (const name of ["ask_coworker", "ask_aep_agent"]) {
+    assert.equal(fqName("coworker", name), `mcp__coworker__${name}`);
+    assert.deepEqual(parseFq(`mcp__coworker__${name}`), { server: "coworker", tool: name });
+  }
   assert.deepEqual(parseFq("mcp__aem__list-aem-environments"), { server: "aem", tool: "list-aem-environments" });
   assert.deepEqual(parseFq("Bash"), { server: null, tool: "Bash" });
 });

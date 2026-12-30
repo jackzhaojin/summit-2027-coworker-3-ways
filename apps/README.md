@@ -9,4 +9,4 @@ Runnable programs. Each app has its own folder with `package.json`, `README.md` 
 
 Both wear one look, `packages/theme/` (an Adobe-inspired dark theme and the stage frame); see its README.
 
-The story app builds on what the [POC](../references/poc/claude/cx-coworker-agent-sdk-poc/) proved: running on a Claude subscription token, signing in to Adobe's MCP servers with its own OAuth client, and the legacy MCP handshake Coworker needs.
+The story app builds on what the [POC](../references/poc/claude/cx-coworker-agent-sdk-poc/) proved: running on a Claude subscription token, signing in to Adobe's MCP servers with its own OAuth client, and reading Coworker's replies.

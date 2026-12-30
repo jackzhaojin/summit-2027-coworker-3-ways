@@ -80,6 +80,53 @@ test("a recorded brief: Coworker's questions from its structured reply, and the 
   await expect(page.getByText("This is your reply to Coworker, sent word for word.")).toBeVisible();
 });
 
+test("the ask tool under the name the run used, and Coworker's artifact summaries apart from its answer", async ({ page }) => {
+  // A recording from before Adobe renamed the tool keeps the old name.
+  await page.goto("/#/runs/replay-campaign-brief/coworker");
+  await expect(page.locator(".cw-card .cw-tool").first()).toHaveText("ask_aep_agent");
+  await expect(page.locator(".cw-view")).not.toContainText("ask_coworker");
+
+  mkdirSync(RUNS_DIR, { recursive: true });
+  const t0 = Date.now();
+  const runId = `run-e2e-renamed-${t0}`;
+  const answer = "# Campaign brief\n\nReady for review.";
+  const artifactSummaries = "- Brief: spring re-engagement, email and web";
+  const response = `${answer}\n\n**Coworker artifact summaries**\n\n${artifactSummaries}`;
+  const turn = { status: "completed", response, episode_id: "mock-ep-0001", artifacts: [{ type: "brief" }] };
+  const ev = (i: number, body: Record<string, unknown>) => JSON.stringify({ ...body, v: 1, runId, seq: i, ts: new Date(t0 + i * 1000).toISOString() });
+  writeFileSync(
+    resolve(RUNS_DIR, `${runId}.jsonl`),
+    [
+      ev(0, { type: "run.started", request: { goal: "Renamed tool", trigger: { kind: "manual" }, coworker: "mock", coworkerActions: "allow" }, app: { name: "t", version: "0" }, environment: {} }),
+      ev(1, { type: "policy.tools", server: "coworker", label: "Coworker", mode: "mock", tools: [{ name: "ask_coworker", decision: "allow", why: "named for this run" }] }),
+      ev(2, { type: "tool.call", callId: "c1", fq: "mcp__coworker__ask_coworker", server: "coworker", tool: "ask_coworker", category: "coworker", input: { message: "Draft the brief" } }),
+      ev(3, { type: "permission.decision", callId: "c1", tool: "ask_coworker", decision: "allow", by: "policy" }),
+      ev(4, { type: "tool.result", callId: "c1", ok: true, durationMs: 4000, text: "{}", textChars: 2, structured: turn }),
+      ev(5, { type: "coworker.turn", callId: "c1", message: "Draft the brief", continuing: false, turn, notes: [], answer, artifactSummaries, durationMs: 4000, mock: true }),
+      ev(6, { type: "outcome", status: "done", summary: "Done.", deliverable: "# Brief", nextActions: [], openQuestions: [] }),
+      ev(7, { type: "run.finished", status: "completed", ok: true, durationMs: 7000 }),
+    ].join("\n") + "\n",
+  );
+  await expect.poll(async () => (await page.request.get(`/api/runs/${runId}`)).status(), { timeout: 15_000 }).toBe(200);
+  await page.goto(`/#/runs/${runId}/coworker`);
+  const card = page.locator(".cw-card").first();
+  await expect(card.locator(".cw-tool")).toHaveText("ask_coworker");
+  await expect(card.locator(".cw-answer")).toContainText("Ready for review.");
+  await expect(card.locator(".cw-answer")).not.toContainText("spring re-engagement");
+  await expect(card.getByText("Coworker's summaries of its artifacts")).toBeVisible();
+  await expect(card.getByText("Brief: spring re-engagement, email and web")).toBeVisible();
+  expect(await auditLayout(page, { floor: 11, capsFloor: 10 })).toEqual([]);
+  // The Story feed draws it as a Coworker card too, and the trace names the tool and keeps its rules.
+  await page.goto(`/#/runs/${runId}/story`);
+  await expect(page.locator(".cw-card .cw-tool")).toHaveText("ask_coworker");
+  await page.goto(`/#/runs/${runId}/trace`);
+  await expect(page.locator("table.kv th", { hasText: "ask_coworker" })).toBeVisible();
+  await expect(page.locator(".checks li.bad")).toHaveCount(0);
+  await page.goto(`/#/runs/${runId}/report`);
+  await expect(page.locator(".report")).toContainText("ask_coworker: completed");
+  await expect(page.locator("body")).not.toContainText("ask_aep_agent");
+});
+
 test("masking: ids, emails, the ticket ref and REDACT_TERMS never show, not even before the terms arrive", async ({ page }) => {
   mkdirSync(RUNS_DIR, { recursive: true });
   const t0 = Date.now();

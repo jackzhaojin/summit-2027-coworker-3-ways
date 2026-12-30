@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkRun } from "../src/shared/check.js";
-import { suspendQuestions } from "../src/shared/coworker.js";
+import { ASK_TOOL, suspendQuestions } from "../src/shared/coworker.js";
 import { assertLiveInvariants, NO_CHANGES, pinnedOrg, runLive, skip } from "./live.js";
 
 if (!skip) console.log("Live agent tests: about 2 Coworker conversations will be created in your Adobe account, one run at a time.");
@@ -46,7 +46,7 @@ test("ask mode, approval denied: no Coworker conversation starts", { skip, timeo
   const { events } = await runLive(["--sample", "org-readiness", "--actions", "ask", "--deny"]);
   const r = checkRun(events);
   assert.equal(r.errors, 0);
-  const asks = events.filter((e) => e.type === "tool.call" && e.tool === "ask_aep_agent");
+  const asks = events.filter((e) => e.type === "tool.call" && e.tool === ASK_TOOL);
   const ran = events.filter((e) => e.type === "coworker.turn");
   assert.equal(ran.length, 0, "no Coworker turn ran");
   for (const c of asks) assert.ok(events.some((e) => e.type === "permission.decision" && e.callId === (c as { callId: string }).callId && e.decision === "deny"));

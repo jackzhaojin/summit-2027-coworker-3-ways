@@ -2,22 +2,40 @@
  * Which tools a run may call, decided before the run starts and shown in the dashboard.
  *
  *   allow  pre-approved by exact name (read-only tools, story tools)
- *   ask    a person approves each call in the dashboard (ask_aep_agent with coworkerActions=ask)
- *   deny   never called: write tools, destructive tools, widget-internal tools, and
- *          ask_aep_agent unless the run names it
+ *   ask    a person approves each call in the dashboard (ask_coworker with coworkerActions=ask)
+ *   deny   never called: write tools, destructive tools, widget-internal tools, the ask tool's
+ *          old name, and ask_coworker unless the run names it
  *
- * ask_aep_agent always goes through canUseTool, even when allowed, so the Coworker relay rule
+ * ask_coworker always goes through canUseTool, even when allowed, so the Coworker relay rule
  * (an input_required turn is answered by a person, verbatim) and the org pin are enforced in
  * code for every call.
  */
+import { ASK_TOOL, LEGACY_ASK_TOOL } from "../../shared/coworker.js";
 import type { CoworkerActions, ToolPolicyEntry } from "../../shared/events.js";
 import type { Connection } from "../coworker/connect.js";
 import { classify } from "./readonly.js";
 
 /** Tools that start work inside Adobe and run only when the run names them. */
-export const COWORKER_ACTION_TOOLS = new Set(["ask_aep_agent"]);
+export const COWORKER_ACTION_TOOLS = new Set([ASK_TOOL]);
 /** Tools the model must never call. */
-const NEVER = new Map([["get_suspend_resolution", "widget-internal: Coworker says only its own UI widget calls it"]]);
+const NEVER = new Map([
+  ["get_suspend_resolution", "widget-internal: Coworker says only its own UI widget calls it"],
+  // Named here so that no annotation could ever get it classified as a read-only tool.
+  [LEGACY_ASK_TOOL, `the old name of ${ASK_TOOL}; new runs never call it`],
+]);
+
+/**
+ * Why a run may not start on this connection: Coworker does not offer the ask tool under the
+ * name this app's policy, relay rule and org pin are written for. Adobe renamed it once, and a
+ * run that went on would lose Coworker, or its guards, without saying so.
+ */
+export function askToolProblem(conn: Pick<Connection, "key" | "label" | "tools">): string | undefined {
+  if (conn.key !== "coworker") return undefined;
+  const names = conn.tools.map((t) => t.name);
+  if (names.includes(ASK_TOOL)) return undefined;
+  const offers = names.includes(LEGACY_ASK_TOOL) ? `It offers ${LEGACY_ASK_TOOL}, the old name of that tool.` : `It offers: ${names.join(", ") || "no tools"}.`;
+  return `${conn.label} does not offer ${ASK_TOOL}, the tool this app asks Coworker with. ${offers} The run did not start and nothing was asked. Check the server with \`npm run probe -- tools\`, then update ASK_TOOL in src/shared/coworker.ts.`;
+}
 
 export function decideTools(conn: Connection, actions: CoworkerActions): ToolPolicyEntry[] {
   return conn.tools.map((t) => {

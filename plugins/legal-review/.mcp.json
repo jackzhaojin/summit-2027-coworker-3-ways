@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "legal-review": {
+      "type": "http",
+      "url": "https://legal-mcp.jackzhaojin.com/mcp"
+    }
+  },
+  "mcp_servers": {
+    "servers": [
+      {
+        "name": "legal-review",
+        "source": "https://legal-mcp.jackzhaojin.com/mcp",
+        "transport": "streamable_http",
+        "tool_timeout_seconds": 60
+      }
+    ]
+  }
+}

@@ -13,7 +13,7 @@ It does not use the Adobe connector built into claude.ai. Built and tested on ma
 |---|---|
 | 1. Agent SDK on `CLAUDE_CODE_OAUTH_TOKEN` | **PASS** 2026-12-04: positive run and negative control both pass |
 | 2. AEM MCP server via own OAuth | **PASS** 2026-12-04: own DCR client + PKCE sign-in, refresh, SDK lists tools and reads a trial org |
-| Extra: CX Coworker MCP server | **PASS** 2026-12-04: own-OAuth sign-in, 7 tools; the SDK asked `ask_aep_agent` about the org and got an answer (needs the CLI's legacy MCP handshake) |
+| Extra: CX Coworker MCP server | **PASS** 2026-12-04: own-OAuth sign-in, 7 tools; the SDK asked `ask_aep_agent` about the org and got an answer (it needed the CLI's legacy MCP handshake that day; not on 2026-12-30, when the tool was named `ask_coworker`) |
 | claude.ai Coworker connector | **Would not connect** for the author; error text not captured yet. See [docs/2026-12-04-claudeai-coworker-connector.md](docs/2026-12-04-claudeai-coworker-connector.md) |
 
 ## Quick start
@@ -71,7 +71,13 @@ npm run adobe:login -- --server coworker
 npm run agent -- --server coworker --prompt "List my Adobe orgs."
 ```
 
-`ask_aep_agent` is not marked read-only and each call creates a Coworker conversation in your account, so it runs only when you name it: `--allow ask_aep_agent`.
+`ask_coworker` is not marked read-only and each call creates a Coworker conversation in your account, so it runs only when you name it:
+
+```bash
+npm run agent -- --server coworker --allow ask_coworker --prompt "..."
+```
+
+Adobe called this tool `ask_aep_agent` until December 2026; the results below from 2026-12-04 use that name.
 
 ### Sign-in options
 
@@ -213,15 +219,17 @@ The claude.ai "Adobe CX Enterprise Coworker" plugin points at `https://mcp.cowor
 | `ask_aep_agent` | readOnlyHint false, openWorldHint | runs a full Coworker agent turn (LLM + tools) for AEP tasks |
 | `get_suspend_resolution` | readOnlyHint | widget-internal; the model must not call it |
 
+That is the list of 2026-12-04. On 2026-12-30 it had `ask_coworker` in place of `ask_aep_agent`, and the other six names were the same.
+
 The claude.ai plugin page lists a different set for the same URL: `ask_aep_agent`, `core_set_sandbox`, `core_set_dataview`, `core_set_sub_org`, `core_switch_org`, `core_list_sandboxes`, `core_list_dataviews`, `core_list_orgs`, `core_list_sub_orgs`. The four `core_set_*` / `core_switch_org` tools are missing from the POC's live list, and `core_list_workfront_instances` and `get_suspend_resolution` are missing from claude.ai's. The likely causes are that the plugin page shows a stored manifest rather than a live `tools/list`, or that the server varies tools by client (the POC declares no UI capabilities). Neither is confirmed.
 
 **SDK run against Coworker.** `ask_aep_agent` was approved for one run with `--allow`. The question asked for a read-only overview, and the agent pinned the org first with `core_list_orgs`, because the Coworker token has no org claim and the user belongs to two orgs.
 
 ```bash
-npm run agent -- --server coworker --allow ask_aep_agent --prompt "..."
+npm run agent -- --server coworker --allow ask_coworker --prompt "..."   # ask_aep_agent on 2026-12-04
 ```
 
-- **First attempts saw 0 tools.** With its default "modern" MCP negotiation (protocol `2026-07-28`), the CLI inside the SDK got a different answer from Coworker: server `CXCoworker`, `hasTools: false`, only prompts and resources. A plain client asking for `2025-06-18`, `2025-11-25` or even `2026-07-28` gets `CXCoworker - cx_coworker` and 7 tools, so the cause is the CLI's new handshake, not the version number. The CLI's undocumented `MCP_PROTOCOL_NEGOTIATION=legacy` switch restores the old handshake. `servers.ts` turns it on for Coworker only (`legacyMcpHandshake`), and the SDK then sees all 7 tools. `npm run agent -- --debug` writes the CLI debug log (with the `Connection established with capabilities` line) to `.debug/`.
+- **First attempts saw 0 tools (2026-12-04; fixed by 2026-12-30).** With its default "modern" MCP negotiation (protocol `2026-07-28`), the CLI inside the SDK got a different answer from Coworker: server `CXCoworker`, `hasTools: false`, only prompts and resources. A plain client asking for `2025-06-18`, `2025-11-25` or even `2026-07-28` gets `CXCoworker - cx_coworker` and 7 tools, so the cause is the CLI's new handshake, not the version number. The CLI's undocumented `MCP_PROTOCOL_NEGOTIATION=legacy` switch restores the old handshake. With it on for Coworker (`legacyMcpHandshake` in `servers.ts`), the SDK saw all 7 tools. On 2026-12-30 the default handshake saw all 7 too (CLI 2.1.337 and 2.1.353), so the switch is now off; the option is still there. `npm run agent -- --debug` writes the CLI debug log (with the `Connection established with capabilities` line) to `.debug/`.
 - **Result (3 turns, $0.019 notional):** `core_list_orgs`, then one `ask_aep_agent` call with `org_id` set to the trial org. It returned `completed` with no follow-up question. Coworker reported the org's sandbox (`prod`), one Adobe Experience Platform sub-org, an empty AEP sandbox list, access denied for Customer Journey Analytics data views, and no Workfront instances. It had no entitlement inventory tool, so it inferred AEM Sites from the org name. It said it changed nothing. It did not see AEM programs; the AEM MCP server is the one that sees AEM environments.
 - **Side effect:** each `ask_aep_agent` call creates a Coworker conversation ("episode") in your account, viewable at `https://experience.adobe.com/coworker/<episode_id>`. That is one reason the tool is not marked read-only.
 

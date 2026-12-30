@@ -15,8 +15,10 @@ export interface AdobeMcpServer {
   scopePolicy: "read-only" | "advertised";
   /**
    * Force the Claude Code CLI's legacy MCP handshake (MCP_PROTOCOL_NEGOTIATION=legacy).
-   * Needed for Coworker: under the CLI's default "modern" negotiation (protocol 2026-07-28)
-   * the server answers as "CXCoworker" with no tools capability (seen 2026-12-04).
+   * No server needs it today, so none sets it. Coworker did on 2026-12-04: under the CLI's
+   * default "modern" negotiation (protocol 2026-07-28) it answered as "CXCoworker" with no tools
+   * capability. On 2026-12-30 the default negotiation saw all 7 tools (CLI 2.1.337 and 2.1.353).
+   * Set it on a server's entry if its tools go missing again.
    */
   legacyMcpHandshake?: boolean;
   docs: string;
@@ -37,7 +39,6 @@ export const SERVERS: Record<string, AdobeMcpServer> = {
     // Same URL as the claude.ai "Adobe CX Enterprise Coworker" plugin's connector (and Adobe's ai-platforms doc).
     mcpUrl: "https://mcp.coworker.experience.adobe.io",
     scopePolicy: "advertised",
-    legacyMcpHandshake: true,
     docs: "https://experienceleague.adobe.com/en/docs/coworker/content/ai-platforms",
     note: "Same URL as the claude.ai plugin's connector. Adobe's docs list the supported AI platforms; check them before relying on a custom client.",
   },

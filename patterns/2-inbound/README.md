@@ -2,6 +2,13 @@
 
 An external enterprise AI orchestrates the work and calls Coworker as an MCP or A2A endpoint. Examples: Copilot, or a Palantir- or Snowflake-style digital twin. It borrows Adobe's procedural know-how for the content supply chain while company knowledge stays outside Adobe.
 
+## Two ways in
+
+- **2A, a person's AI.** Someone asks in **ChatGPT**, which uses Coworker through Adobe's own plugin. No code. **Works live** (2026-12-30), all the way through Coworker to our approvals server.
+- **2B, the company's AI.** The **digital twin** below. An event starts it, nobody asks, and Coworker is its coworker.
+
+The [demo script](demo-script.md) shows both in about 5 minutes. What was tested: [what works today](../../docs/2026-12-30-what-works-today.md).
+
 ## The vision (v0.2.0)
 
 Jack, 2026-12-05: the intelligence does not have to be a person's agent. It can be "a digital twin or Palantir", a large agentic system that understands how the firm operates (its semantic and procedural memory), while marketing still works in Adobe's tools. That system uses Coworker for the Adobe part. The firm's memory lives in the twin; Adobe's lives in Coworker.
@@ -16,6 +23,7 @@ The campaign is planned by the company's own AI, which knows the business. When 
 
 | Piece | Where | State |
 |---|---|---|
+| ChatGPT with Adobe's **Adobe CX Enterprise Coworker** plugin (2A): set-up steps and the flow | [demo-script.md](demo-script.md) | **working** live (2026-12-30) |
 | Proof that an external agent can sign in to Coworker's MCP server and call it | [references/poc/claude/cx-coworker-agent-sdk-poc](../../references/poc/claude/cx-coworker-agent-sdk-poc/) | **working** (2026-12-04) |
 | Story app: a Claude Agent SDK agent that owns a work item, uses Coworker as its coworker, and narrates each step on a live dashboard (plan, what it is doing, how it uses Coworker, what Coworker returns, what it learned, full trace) | [apps/coworker-orchestrator](../../apps/coworker-orchestrator/) | **working** with mock and live Coworker (2026-12-05): live questions and plans relayed to a person, and one approved change attempted in AEM Assets (AEM rejected it); storyline not fixed yet |
 | The digital twin stage: the run full screen, the twin's memory (calendar, people, playbooks) outside Adobe, Coworker inside, every lit thing from the run's own events | [apps/coworker-orchestrator](../../apps/coworker-orchestrator/), `#/stage/<run-id>` | **working** live and recorded (2026-12-05) |
@@ -24,8 +32,8 @@ The campaign is planned by the company's own AI, which knows the business. When 
 ## What the POC already shows
 
 - Coworker's MCP server (`https://mcp.coworker.experience.adobe.io`) accepts a self-registered OAuth client with a localhost callback, and the user signs in with their own Adobe ID.
-- Through the Claude Agent SDK, the agent lists orgs and hands a question to Coworker's `ask_aep_agent`, which answers.
-- The SDK needs `MCP_PROTOCOL_NEGOTIATION=legacy` to see Coworker's tools.
+- Through the Claude Agent SDK, the agent lists orgs and hands a question to Coworker's main tool, which answers. The tool was `ask_aep_agent` then and is `ask_coworker` since late December.
+- On 2026-12-04 the SDK needed `MCP_PROTOCOL_NEGOTIATION=legacy` to see Coworker's tools. On 2026-12-30 it does not.
 - Adobe's docs say Coworker cannot be connected to custom agentic harnesses outside the supported AI platforms, so this is an observation, not a supported path. Check with Adobe before the talk.
 
 ## What the story app adds

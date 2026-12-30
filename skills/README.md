@@ -8,5 +8,5 @@ A skill that belongs to a plugin lives in that plugin's folder, so the plugin in
 
 ## Planned
 
-- How to use Coworker well from an external agent: picking the org, when to hand a task to `ask_aep_agent`, what to read back.
+- How to use Coworker well from an external agent: picking the org, when to hand a task to `ask_coworker`, what to read back.
 - Campaign steps across the content supply chain, mapped to the three patterns.

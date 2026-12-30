@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ASK_TOOL } from "../../shared/coworker";
 import type { CoworkerActions, CoworkerMode, RunSummary } from "../../shared/events";
 import { api, type Health, type Sample } from "../api";
 import { fmtAgo, fmtDuration, go, useMask, useRuns } from "../hooks";
@@ -127,7 +128,7 @@ export function Home({ health }: { health?: Health }) {
                   <small className="muted">{mode === "mock" ? "Made-up answers from a local mock. Nothing reaches Adobe." : "Adobe's CX Coworker MCP server, as you."}</small>
                 </fieldset>
                 <fieldset>
-                  <legend>ask_aep_agent</legend>
+                  <legend>{ASK_TOOL}</legend>
                   <select value={actions} onChange={(e) => setActions(e.target.value as CoworkerActions)}>
                     {(["off", "ask", "allow"] as const).map((a) => (
                       <option key={a} value={a}>

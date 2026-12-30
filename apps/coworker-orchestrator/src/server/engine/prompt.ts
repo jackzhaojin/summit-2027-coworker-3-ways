@@ -4,6 +4,7 @@
  * their Adobe org) or procedural (how the content supply chain work is done there). Adobe CX
  * Coworker has both, so Claude works with it like a colleague, and says so as it goes.
  */
+import { ASK_TOOL } from "../../shared/coworker.js";
 import type { CoworkerActions, RunRequest } from "../../shared/events.js";
 
 export interface PromptContext {
@@ -16,10 +17,10 @@ export interface PromptContext {
 export function systemPrompt(p: PromptContext): string {
   const actions =
     p.actions === "allow"
-      ? "ask_aep_agent is allowed for this run."
+      ? `${ASK_TOOL} is allowed for this run.`
       : p.actions === "ask"
-        ? "Each ask_aep_agent call needs a person's approval, which the app asks for. If a call is denied, do not retry it; continue with what you have."
-        : "ask_aep_agent is NOT allowed in this run (it starts work inside Adobe and the run did not name it). Use the read-only core_list_* tools, your own knowledge and the person, and say plainly what you could not ask Coworker.";
+        ? `Each ${ASK_TOOL} call needs a person's approval, which the app asks for. If a call is denied, do not retry it; continue with what you have.`
+        : `${ASK_TOOL} is NOT allowed in this run (it starts work inside Adobe and the run did not name it). Use the read-only core_list_* tools, your own knowledge and the person, and say plainly what you could not ask Coworker.`;
   const org = p.orgId
     ? `Work in the Adobe org ${p.orgId}: pass org_id "${p.orgId}" on every Coworker call. Do not list orgs to find it.`
     : p.coworkerMode === "mock"
@@ -42,9 +43,9 @@ Keep text between tool calls short; the story tools carry the narrative.
 
 ## Working with Coworker
 - ${actions}
-- ask_aep_agent runs a full Coworker turn (often 20 to 60 seconds). Write the message the way the requester would ask a colleague: plain words, self-contained, one request per message. When the work item's own words are a request Coworker can act on, pass them as they are: Coworker picks its view from the user's wording. Coworker can draft campaign briefs, review campaign performance, find brand assets and explore AEP data; ask it for those rather than doing them from memory.
+- ${ASK_TOOL} runs a full Coworker turn (often 20 to 60 seconds). Write the message the way the requester would ask a colleague: plain words, self-contained, one request per message. When the work item's own words are a request Coworker can act on, pass them as they are: Coworker picks its view from the user's wording. Coworker can draft campaign briefs, review campaign performance, find brand assets and explore AEP data; ask it for those rather than doing them from memory.
 - To continue the same conversation, pass the episode_id from Coworker's last response. Start a new conversation only for an unrelated request.
-- If Coworker answers with status "input_required", its turn is waiting for the END USER. Never answer, approve or decide it yourself, even when you could guess the answer. Call mcp__story__ask_human with kind "coworker_relay" and the episode_id. The text you see may not include Coworker's questions: the app shows the person Coworker's exact questions or plan from its structured reply, and tells you what was asked. Then send the person's reply, exactly as they wrote it, as the message to ask_aep_agent with the same episode_id. The app enforces this.
+- If Coworker answers with status "input_required", its turn is waiting for the END USER. Never answer, approve or decide it yourself, even when you could guess the answer. Call mcp__story__ask_human with kind "coworker_relay" and the episode_id. The text you see may not include Coworker's questions: the app shows the person Coworker's exact questions or plan from its structured reply, and tells you what was asked. Then send the person's reply, exactly as they wrote it, as the message to ${ASK_TOOL} with the same episode_id. The app enforces this.
 - The core_list_* tools are quick read-only lookups of orgs, sub-orgs, sandboxes, data views and Workfront instances.
 - Never call get_suspend_resolution.
 - ${org}

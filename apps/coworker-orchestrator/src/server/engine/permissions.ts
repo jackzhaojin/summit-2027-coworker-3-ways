@@ -19,7 +19,7 @@
  */
 import type { CanUseTool, PermissionResult } from "@anthropic-ai/claude-agent-sdk";
 import type { CoworkerActions, ToolCategory, ToolPolicyEntry } from "../../shared/events.js";
-import { isRecord } from "../../shared/coworker.js";
+import { ASK_TOOL, isRecord } from "../../shared/coworker.js";
 import type { Connection } from "../coworker/connect.js";
 import type { McpTool } from "../coworker/mcp-http.js";
 import { COWORKER_AXES, episodeKey, type RunContext } from "./context.js";
@@ -39,9 +39,9 @@ export interface ToolSets {
   servers: Array<{ conn: Connection; entries: ToolPolicyEntry[]; mcpPolicies: Array<{ name: string; permission_policy: "always_ask" | "always_deny" }> }>;
 }
 
-/** Does the tool take an org_id? From its input schema; ask_aep_agent always does. */
+/** Does the tool take an org_id? From its input schema; ask_coworker always does. */
 export function takesOrgId(t: McpTool | undefined, name: string): boolean {
-  if (name === "ask_aep_agent") return true;
+  if (name === ASK_TOOL) return true;
   const props = isRecord(t?.inputSchema) && isRecord((t!.inputSchema as Record<string, unknown>).properties) ? ((t!.inputSchema as Record<string, unknown>).properties as Record<string, unknown>) : undefined;
   return !!props && "org_id" in props;
 }
@@ -95,7 +95,7 @@ export interface CallInfo {
 /** Tool calls as the model made them, announced once as tool.call events. */
 export class CallRegistry {
   readonly calls = new Map<string, CallInfo>();
-  /** ask_aep_agent calls that carried a person's reply to a suspended Coworker turn: call id -> episode. */
+  /** ask_coworker calls that carried a person's reply to a suspended Coworker turn: call id -> episode. */
   readonly relayCalls = new Map<string, string>();
 
   constructor(private readonly ctx: RunContext) {}
@@ -130,7 +130,7 @@ export function createCanUseTool(ctx: RunContext, sets: ToolSets, reg: CallRegis
     const notes: string[] = [];
     const isAction = COWORKER_ACTION_TOOLS.has(tool);
 
-    // Relay rule (ask_aep_agent on a suspended episode).
+    // Relay rule (ask_coworker on a suspended episode).
     const episode = isAction ? episodeKey(input.episode_id) : undefined;
     if (episode && ctx.relayInFlight.has(episode)) {
       return deny(
@@ -190,7 +190,7 @@ export function createCanUseTool(ctx: RunContext, sets: ToolSets, reg: CallRegis
     // A relay carries the person's own reply: that reply is their consent, so no second approval.
     if (route === "ask" && !relay) {
       const requestId = ctx.newId("perm");
-      ctx.emit({ type: "permission.request", requestId, callId, tool, input: sent, reason: "ask_aep_agent starts a Coworker conversation in Adobe. Approve this call?" });
+      ctx.emit({ type: "permission.request", requestId, callId, tool, input: sent, reason: `${tool} starts a Coworker conversation in Adobe. Approve this call?` });
       const res = await ctx.waitOnPerson("Waiting for your approval", () => ctx.people.approve({ runId: ctx.runId, requestId, tool, input: sent }, o.signal));
       decision = res.decision;
       by = res.by;

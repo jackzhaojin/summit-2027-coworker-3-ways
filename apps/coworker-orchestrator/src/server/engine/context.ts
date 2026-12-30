@@ -17,7 +17,7 @@ export interface PeopleGate {
 }
 
 /** Context fields of a Coworker call that a relayed reply must keep. */
-export const COWORKER_AXES = ["org_id", "sandbox_name", "sub_org_id", "dataview_id", "bot_id"] as const;
+export const COWORKER_AXES = ["org_id", "sandbox_name", "sub_org_id", "dataview_id", "workfront_instance_url", "bot_id"] as const;
 
 export interface SuspendedTurn {
   kind: string;

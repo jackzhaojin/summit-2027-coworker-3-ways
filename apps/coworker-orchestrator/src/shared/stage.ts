@@ -6,7 +6,7 @@
  * playbooks) carries no approval status, so before Coworker answers every campaign is uncoloured,
  * and an id Coworker's reply does not clearly place stays uncoloured too. Nothing is guessed.
  */
-import { suspendQuestions } from "./coworker.js";
+import { isAskTool, suspendQuestions } from "./coworker.js";
 import type { CallView, RunView } from "./reduce.js";
 
 // ---------------------------------------------------------------- the twin's memory (from /api/twin)
@@ -226,6 +226,14 @@ function stageCall(view: RunView, c: CallView): StageCall {
   };
 }
 
+/** Days to a launch, in words. A demo data file ages, so a launch date can be behind the run. */
+export function launchWhen(days: number): string {
+  if (days === 0) return "today";
+  const n = Math.abs(days);
+  const span = `${n} day${n === 1 ? "" : "s"}`;
+  return days > 0 ? `in ${span}` : `${span} ago`;
+}
+
 const secs = (ms?: number) => (ms === undefined ? "" : `${(ms / 1000).toFixed(1)} s`);
 const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1).replace(/[\s.,;:!?]+$/, "")}...` : s);
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -233,7 +241,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 export function stageModel(view: RunView, twin: TwinMemory | undefined): StageModel {
   const calls = view.callOrder
     .map((id) => view.calls[id]!)
-    .filter((c) => c.tool === "ask_aep_agent")
+    .filter((c) => isAskTool(c.tool))
     .map((c) => stageCall(view, c));
   const last = calls[calls.length - 1];
   const answered = calls.filter((c) => c.answer !== undefined && !c.suspended);
@@ -297,7 +305,7 @@ export function stageModel(view: RunView, twin: TwinMemory | undefined): StageMo
   switch (current) {
     case "signal":
       say = focus?.signal
-        ? [`${focus.campaign.name} launches in `, { em: plural(focus.days, "day") }, ". The twin starts its launch readiness playbook."]
+        ? [`${focus.campaign.name} ${focus.days < 0 ? "was due to launch" : "launches"} `, { em: launchWhen(focus.days) }, ". The twin starts its launch readiness playbook."]
         : ["Work arrived: ", { em: clip(goal, 90) }];
       break;
     case "plan": {

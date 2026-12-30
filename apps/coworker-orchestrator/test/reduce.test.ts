@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { RunEvent, RunEventBody } from "../src/shared/events.js";
-import { coworkerTurns, pendingHumans, pendingPermissions, phaseOf, reduceRun, runningCalls, summarize } from "../src/shared/reduce.js";
+import { askToolOf, coworkerTurns, pendingHumans, pendingPermissions, phaseOf, reduceRun, runningCalls, summarize } from "../src/shared/reduce.js";
 import { runReport } from "../src/shared/report.js";
 
 function events(bodies: RunEventBody[]): RunEvent[] {
@@ -77,6 +77,29 @@ test("a full Coworker turn, a relay and the outcome reduce to the right summary 
   assert.match(md, /Lapsed runners/);
   assert.match(md, /\(semantic, from coworker\) Four audiences exist/);
   assert.match(md, /## Outcome: done/);
+});
+
+test("a run is shown under the ask tool's name it used: old recordings keep the old one", () => {
+  const policy = (name: string): RunEventBody => ({ type: "policy.tools", server: "coworker", label: "Coworker", mode: "mock", tools: [{ name: "core_list_orgs", decision: "allow", why: "w" }, { name, decision: "ask", why: "w" }] });
+  const rename = (bodies: RunEventBody[], name: string) => JSON.parse(JSON.stringify(bodies).replaceAll("ask_aep_agent", name)) as RunEventBody[];
+  for (const [name, other] of [["ask_aep_agent", "ask_coworker"], ["ask_coworker", "ask_aep_agent"]] as const) {
+    // From the policy alone (a run with the tool off), from the calls alone, and from both.
+    for (const bodies of [[base[0]!, policy(name)], rename(base, name), [...rename(base, name), policy(name)]]) {
+      const v = reduceRun("run-test-0001", events(bodies));
+      assert.equal(askToolOf(v), name);
+      assert.ok(runReport(v).includes(`; ${name} policy: ask`));
+      assert.ok(!runReport(v).includes(other));
+    }
+    assert.equal(coworkerTurns(reduceRun("run-test-0001", events(rename(base, name)))).length, 1);
+    assert.match(runReport(reduceRun("run-test-0001", events(rename(base, name)))), new RegExp(`### ${name}: no reply`));
+  }
+  assert.equal(askToolOf(reduceRun("run-test-0001", events([base[0]!]))), "ask_coworker", "a run that says nothing yet is new");
+});
+
+test("the report keeps Coworker's artifact summaries, after its answer", () => {
+  const turn: RunEventBody = { type: "coworker.turn", callId: "c1", message: "hi", continuing: false, turn: { status: "completed" }, notes: [], answer: "The answer.", artifactSummaries: "- Brief: spring", mock: true };
+  const md = runReport(reduceRun("run-test-0001", events([...base, turn])));
+  assert.match(md, /The answer\.\n\n\*\*Coworker's summaries of its artifacts:\*\*\n\n- Brief: spring/);
 });
 
 test("when a run ends, open questions, approvals and calls close, and a late status cannot reopen it", () => {

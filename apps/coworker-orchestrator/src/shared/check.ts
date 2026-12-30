@@ -3,6 +3,7 @@
  * the trace alone. Used by the tests, by `npm run check:runs` over every log, and by the
  * dashboard's Trace tab, so anyone can see the run kept its rules.
  */
+import { isAskTool } from "./coworker.js";
 import type { EventOf, RunEvent, ToolPolicyEntry } from "./events.js";
 
 export interface CheckFinding {
@@ -74,7 +75,7 @@ export function checkRun(events: RunEvent[]): CheckResult {
   for (const t of of("coworker.turn")) {
     const r = results.get(t.callId);
     if (!r || r.seq > t.seq) matched.findings.push({ level: "error", seq: t.seq, message: `Coworker turn without an earlier result for ${t.callId}` });
-    if (calls.get(t.callId)?.tool !== "ask_aep_agent") matched.findings.push({ level: "error", seq: t.seq, message: `Coworker turn for a call that is not ask_aep_agent` });
+    if (!isAskTool(calls.get(t.callId)?.tool)) matched.findings.push({ level: "error", seq: t.seq, message: "Coworker turn for a call that is not the ask tool (ask_coworker, or ask_aep_agent in older runs)" });
   }
   for (const p of of("permission.request")) {
     const c = calls.get(p.callId);

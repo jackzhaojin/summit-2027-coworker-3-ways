@@ -18,7 +18,7 @@ export interface Connection {
   url?: string;
   tools: McpTool[];
   config: McpServerConfig;
-  /** Needs MCP_PROTOCOL_NEGOTIATION=legacy in the CLI env (Coworker under SDK 0.3.337). */
+  /** Run the CLI with MCP_PROTOCOL_NEGOTIATION=legacy (servers.ts legacyMcpHandshake; off since 2026-12-30). */
   legacyHandshake: boolean;
   tokenExpiresAt?: string;
   /** Secret values to scrub from anything logged. Never emitted. */

@@ -1,12 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  ASK_TOOL,
   composeReply,
+  isAskTool,
+  LEGACY_ASK_TOOL,
   metaFrom,
   parseCoworkerTurn,
   quickReplies,
   relayPrompt,
   resolvedAxesFrom,
+  splitArtifactSummaries,
   splitHostNotice,
   splitNotes,
   structuredFrom,
@@ -15,7 +19,29 @@ import {
   toolResultText,
 } from "../src/shared/coworker.js";
 
-// Shaped like the live ask_aep_agent reply seen on 2026-12-04, with made-up content.
+test("both names of the ask tool are read as a Coworker turn, and nothing else is", () => {
+  assert.deepEqual([ASK_TOOL, LEGACY_ASK_TOOL], ["ask_coworker", "ask_aep_agent"]);
+  assert.ok(isAskTool("ask_coworker") && isAskTool("ask_aep_agent"));
+  for (const n of ["get_suspend_resolution", "core_list_orgs", "ask_human", "ask_coworker_2", "", undefined, null]) assert.equal(isAskTool(n), false, String(n));
+});
+
+test("artifact summaries are split off after the answer, on their own line only", () => {
+  const response = "Checked it.Here is the brief.\n\n# Brief\n\nBody.\n\n**Coworker artifact summaries**\n\n- Brief: spring\n- Dashboard: 3 KPIs\n";
+  assert.deepEqual(splitArtifactSummaries(response), { text: "Checked it.Here is the brief.\n\n# Brief\n\nBody.", artifactSummaries: "- Brief: spring\n- Dashboard: 3 KPIs" });
+  assert.deepEqual(splitNotes(response), { notes: ["Checked it."], answer: "Here is the brief.\n\n# Brief\n\nBody.", artifactSummaries: "- Brief: spring\n- Dashboard: 3 KPIs" });
+  assert.deepEqual(splitArtifactSummaries("A\r\n**Coworker artifact summaries**  \r\nB"), { text: "A", artifactSummaries: "B" });
+  // No such line, or only a mention of it in a sentence: the response is all answer.
+  for (const text of ["# Answer\n\nBody", "See **Coworker artifact summaries** below."]) assert.deepEqual(splitArtifactSummaries(text), { text });
+  assert.deepEqual(splitArtifactSummaries("Answer\n**Coworker artifact summaries**\n"), { text: "Answer" }, "an empty section is no summary");
+  assert.deepEqual(splitArtifactSummaries(null), { text: "" });
+});
+
+test("a suspended turn that carries artifact summaries is relayed whole", () => {
+  const response = "Approve renaming the audience?\n\n**Coworker artifact summaries**\n\n- Change: name only";
+  assert.equal(relayPrompt({ response, suspend: { kind: "entity_mutation" } }), response);
+});
+
+// Shaped like the live reply seen on 2026-12-04 (the tool was ask_aep_agent then), with made-up content.
 const LIVE_LIKE_RESPONSE =
   "I'll gather the org inventory using read-only listing tools.I'll pull the org inventory now.Now calling them with schemas loaded.# Read-only overview\n\nThis is the **Demo** org.\n\n## Sandboxes\n| Name | Type |\n|---|---|\n| prod | production |";
 
@@ -120,6 +146,12 @@ test("parseCoworkerTurn reads the published output schema", () => {
   assert.equal(turn?.status, "completed");
   assert.equal(turn?.episode_id, "7534"); // ids become strings
   assert.equal(turn?.turn_id, null);
+  assert.equal(turn?.org_id, undefined, "replies before 2026-12-30 do not say");
+  assert.equal(parseCoworkerTurn({ status: "completed", org_id: "ORG" })?.org_id, "ORG");
+  // The link to the conversation moved from the structured reply to _meta in December 2026.
+  const inMeta = parseCoworkerTurn({ status: "completed", org_id: "ORG" }, { coworker_url: "https://example.com/meta" });
+  assert.equal(inMeta?.coworker_url, "https://example.com/meta");
+  assert.equal(parseCoworkerTurn({ status: "completed" }, { "gateway/resolved_axes": {} })?.coworker_url, null);
   assert.equal(parseCoworkerTurn({ response: "no status" }), undefined);
   assert.equal(parseCoworkerTurn("text"), undefined);
 });

@@ -1,0 +1,60 @@
+# Demo 2 script: your AI uses Coworker
+
+About 5 minutes, in two halves of the same idea. **Why it matters:** people already work in an AI. With Coworker connected, Adobe's marketing know-how becomes something that AI can use, and nobody has to learn another screen.
+
+- **2A, a person's AI:** a marketer asks in **ChatGPT**, and ChatGPT asks Coworker.
+- **2B, the company's AI:** the **digital twin** notices a launch is close and asks Coworker by itself. Coworker is the twin's coworker too.
+
+State on 2026-12-30: 2A **ran live** end to end. 2B **ran live** the same day, on Adobe's renamed tool. See [what works today](../../docs/2026-12-30-what-works-today.md).
+
+## Set up ChatGPT once
+
+1. In ChatGPT, open **Plugins** and search for **Adobe**.
+2. Open **Adobe CX Enterprise Coworker**. Check that it says **By Adobe Inc.**
+3. Click **Connect**, and sign in with the Adobe ID that has Coworker.
+4. When it says it is ready, close the setup message or let it open Coworker's home panel.
+5. Ask once, **off camera**: "Which Adobe organizations can Coworker see for me, and which one will it use by default?" The answer shows org ids and your email, so never ask it on a recording.
+
+ChatGPT says it may share relevant chats and memories with the plugin. For a recording, use an account whose history you are happy to have on screen, or turn memory off first.
+
+On a Team or Enterprise plan an administrator must approve the plugin first. In **Claude** the steps are Customize > Connectors > Adobe CX Enterprise Coworker > Connect; we have not completed that one.
+
+## 2A: the flow in ChatGPT (about 2.5 minutes)
+
+| # | Say | Do | You should see | State |
+|---|---|---|---|---|
+| 1 | "I'm in ChatGPT, like every morning. I'm not opening Adobe." | New chat, sidebar closed. Type `@Adobe CX` and pick **Adobe CX Enterprise Coworker** | The plugin's name in the message box | **run** |
+| 2 | "I want to know if I can launch." | "is our Trailhead Check-in Rewards campaign ready to launch? If not, what is holding it up and who do I need to talk to? Read only, please don't change anything." | "Opened CX Enterprise Coworker", then the answer: not ready, the open privacy blocker, and the three people to talk to | **run**: 37 s |
+| 3 | "Three systems just worked together. ChatGPT asked Coworker, and Coworker asked our own approvals system, which is not Adobe's." | Show the call board, or `npm run tail` in `mcp-servers/campaign-approvals` | Coworker's two calls: a search, then the campaign | **run** |
+| 4 | "And I can work with what's in Adobe without leaving." | "find approved coffee lifestyle images in our AEM asset library that would work for a spring launch email. Show me the best five. Read only, please don't change anything." | Adobe's own asset panel opens inside ChatGPT, with five approved images to tick | **run**: 1 min 24 s, so record it |
+
+Typing `@` also lists files from your ChatGPT library. Type the full `@Adobe CX` quickly, or clear the library first.
+
+## 2B: the flow with the digital twin (about 2.5 minutes)
+
+| # | Say | Do | You should see |
+|---|---|---|---|
+| 1 | "Now nobody asks. This is the company's own AI. It knows the calendar, the people and the playbooks, and it sees a launch is a week away." | Open the stage: `http://127.0.0.1:4280/#/stage/<run-id>`, first beat | The firm on the left, Adobe on the right, nothing coloured yet |
+| 2 | "It doesn't know what's approved. So it asks its coworker." | Next beats | The call crosses the gate |
+| 3 | "Only now does it know." | Next beat | The calendar coloured from Coworker's answer |
+| 4 | "And in Adobe, it looks like any other chat." | **Open the same chat in Coworker** | The twin's question in Coworker's own screen |
+
+Start the app with `npm start` in `apps/coworker-orchestrator`. The recorded run needs no sign-in. A live run needs `npm run adobe:login -- --server coworker` on the day (the sign-in had expired after 26 days), and `AEM_MCP=off` unless you also sign in to AEM.
+
+**Before recording:** give the made-up campaigns new dates in `mcp-servers/campaign-approvals/data/campaigns.json`, so the first beat says a launch is about a week away. With today's data it says "18 days ago".
+
+## The difference to land
+
+| | 2A, ChatGPT | 2B, the digital twin |
+|---|---|---|
+| Who starts | a person | an event, such as a launch date |
+| Setup | a plugin, a few minutes | your own agent, built and run by you |
+| Good for | questions, checks, one-off help | watching many campaigns all the time |
+| Supported by Adobe | **yes**, listed on Adobe's setup page | **no**: their page says a custom agent cannot be connected outside the listed platforms. It works in our tests; ask Adobe before relying on it |
+
+## If something goes wrong
+
+- **ChatGPT answers without Coworker:** the plugin was not picked. Start a new chat and pick it from the list.
+- **It uses the wrong org:** start a new chat; Coworker cannot switch orgs in the middle of one.
+- **Do not ask for a brand check here.** From ChatGPT it timed out 2 of 2 times. It belongs in demo 1.
+- **Slow:** answers took 37 to 46 s, and images 1 min 24 s. Record it and trim the wait, or say step 3 while it runs.

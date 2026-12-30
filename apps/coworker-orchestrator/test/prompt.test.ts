@@ -3,9 +3,17 @@ import assert from "node:assert/strict";
 import { systemPrompt, workItemPrompt } from "../src/server/engine/prompt.js";
 
 test("the system prompt follows the run's Coworker policy", () => {
-  assert.match(systemPrompt({ coworkerMode: "mock", actions: "allow", aem: false }), /ask_aep_agent is allowed for this run/);
+  assert.match(systemPrompt({ coworkerMode: "mock", actions: "allow", aem: false }), /ask_coworker is allowed for this run/);
   assert.match(systemPrompt({ coworkerMode: "live", actions: "ask", aem: false }), /needs a person's approval/);
-  assert.match(systemPrompt({ coworkerMode: "live", actions: "off", aem: false }), /ask_aep_agent is NOT allowed/);
+  assert.match(systemPrompt({ coworkerMode: "live", actions: "off", aem: false }), /ask_coworker is NOT allowed/);
+});
+
+test("the prompt names only the ask tool the run can call", () => {
+  for (const actions of ["off", "ask", "allow"] as const) {
+    const p = systemPrompt({ coworkerMode: "live", actions, aem: false });
+    assert.match(p, /as the message to ask_coworker with the same episode_id/);
+    assert.doesNotMatch(p, /ask_aep_agent|ASK_TOOL/);
+  }
 });
 
 test("the org: pinned, single mock org, or ask", () => {

@@ -4,7 +4,7 @@
  */
 import type { HookCallback, SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import type { Usage } from "../../shared/events.js";
-import { isRecord, metaFrom, parseCoworkerTurn, relayPrompt, resolvedAxesFrom, splitNotes, structuredFrom, suspendKind, toolResultText } from "../../shared/coworker.js";
+import { isAskTool, isRecord, metaFrom, parseCoworkerTurn, relayPrompt, resolvedAxesFrom, splitNotes, structuredFrom, suspendKind, toolResultText } from "../../shared/coworker.js";
 import { COWORKER_AXES, episodeKey, type RunContext } from "./context.js";
 import type { CallRegistry } from "./permissions.js";
 
@@ -132,15 +132,15 @@ export class MessageMapper {
       if (relayEp !== undefined && ctx.relayInFlight.get(relayEp) === callId) ctx.relayInFlight.delete(relayEp);
       if (!call || call.server !== "coworker" || wasDenied) continue;
       ctx.lastCoworkerCallId = callId;
-      if (call.tool !== "ask_aep_agent" || b.is_error) continue;
-      const turn = parseCoworkerTurn(structured);
+      if (!isAskTool(call.tool) || b.is_error) continue;
+      const turn = parseCoworkerTurn(structured, meta);
       if (relayEp !== undefined) ctx.relayReplies.delete(relayEp); // Coworker received the reply
       if (!turn) {
         ctx.emit({ type: "log", level: "warn", message: `Coworker reply to ${callId} did not match the published output schema` });
         continue;
       }
       const sent = ctx.sentInputs.get(callId) ?? call.input;
-      const { notice, notes, answer } = splitNotes(turn.response);
+      const { notice, notes, answer, artifactSummaries } = splitNotes(turn.response);
       ctx.emit({
         type: "coworker.turn",
         callId,
@@ -151,6 +151,7 @@ export class MessageMapper {
         notice,
         notes,
         answer,
+        artifactSummaries,
         resolvedAxes: resolvedAxesFrom(meta),
         durationMs: ctx.durations.get(callId),
         mock: !this.opts.live,
