@@ -26,3 +26,11 @@ The scripts named here are with the films, on Jack's Drive (`films/2026-12-30-de
 - **Crop once, at an empty line.** A camera move into a screenshot cuts sentences at the window's edge. `clean.py` moves each edge of a crop to the nearest empty row or column.
 - **A part opener that shows the whole map** beats a strip of thumbnails: full frame, complete from the first frame, one thing moves.
 - **When an owner says a transition is bad and cannot say why, look at it frame by frame** before changing anything. The faults were plain at 0.2 s steps and invisible in settled snapshots.
+
+## From the recording day
+
+- **Read the text off the takes.** `ocr.swift` and `private.py` read every frame of a take or a film with the Mac's own text recognition and name what is private. `index.py` keeps that text, and says when a phrase is on the screen and where: that is what outlines and marks are placed with. Before, this was done by eye.
+- **A line may need several marks.** One moment at the start of a line is not enough when a click has to land on a word. `marks` in `take.json` ties any second of a line to any second of the recording, and `when.py` says when each clause is spoken.
+- **Two recorders cannot run at once.** The second one ends the first.
+- **Give the watcher time to read.** The voice is faster than reading a dense screen. A plan has one number for the air between lines and one for how long a part stays.
+- **Cover text from where it was read** (`cover-text.py`), and pictures from the first frame that shows them (`cover-photos.py`).

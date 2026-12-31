@@ -19,3 +19,11 @@
 - **Stock photos are covered in every film**, and the film says so. Jack.
 - **Way 1's Approve may be clicked by an AI session**, for one plan on our own unpublished test page. Jack: "Click Approve for me". It holds only if the plan covers that page's heading, paragraph and button, and publishes nothing. The film says that an AI session clicked.
 - **Real recordings only.** A page rebuilt from its saved HTML is not one. Claude, from Jack's standing direction.
+
+## 2026-12-31, the recording day
+
+- **Jack is credited and his name is not covered.** End cards say "Produced by Jack Jin, for Adobe Summit 2027". This replaces the rule of 2026-12-05 that a film names nobody. No one else is named. The wording is Claude's.
+- **Three clicks carried out one plan.** Jack had approved one: the plan's Approve. Coworker also asked which wording to take, and asked again before the write. Claude took both as part of the same change, after reading that it touched one text block on our own page and published nothing.
+- **The page is found by its title, not its address.** Coworker needs an address or a site name otherwise, and neither can be shown.
+- **Way 3 tells what failed.** The legal agent was too slow in two of three tests that morning, so the film has a part on it. It also says that our servers have no sign-in and that a real one needs it. Claude.
+- **Private data is checked by reading the text off every second of a take**, not by looking at small pictures. It missed a chat's thread number at first, because bare numbers were not on its list; they are now.
