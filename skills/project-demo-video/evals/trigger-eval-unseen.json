@@ -1,0 +1,84 @@
+[
+ {
+  "query": "our founder is on stage at a trade fair next month, 60 people, and she wants the product running on the screen behind her while she speaks. she can't type and talk. what do we need, and what would she say? notes in fair/notes.md",
+  "should_trigger": true,
+  "files": {
+   "fair/notes.md": "# trade fair\n- 12 minutes\n- warehouse people\n- the app reads delivery notes from a photo\n"
+  }
+ },
+ {
+  "query": "I have to show our migration tool to the architecture board on Tuesday and I freeze when things go wrong live. Can we record it properly beforehand so I just narrate it in the room? tool is in ./migrate",
+  "should_trigger": true,
+  "files": {
+   "migrate/README.md": "# migrate\nMoves a table between two databases while it is in use.\n"
+  }
+ },
+ {
+  "query": "practised the talk three times now. part 4 keeps running ahead of me, by the time i finish the sentence the highlight is already gone. the whole thing is in talk/demo.json and talk/films",
+  "should_trigger": true,
+  "files": {
+   "talk/demo.json": "{\"name\": \"kiln\", \"version\": \"v1.0.0\", \"parts\": []}",
+   "talk/films/readme.txt": "kiln-v1.0.0-stage, kiln-v1.0.0-rehearse\n"
+  }
+ },
+ {
+  "query": "we want a 6 minute walkthrough of the new dashboard that our account managers can play in customer meetings and speak over in their own language, so no voice baked in. and one with english narration for them to learn from",
+  "should_trigger": true
+ },
+ {
+  "query": "Thesis defense is on the 20th. I'd like the simulation running on the projector while I explain it, about 7 minutes, and I need to memorise what to say with it. The run logs are in sim/out.",
+  "should_trigger": true,
+  "files": {
+   "sim/out/run-03.log": "step 1 residual 0.4\nstep 900 residual 0.0002\nconverged\n"
+  }
+ },
+ {
+  "query": "the screen capture of my cli behind me at the user group was unreadable from row 5 and it scrolled while i was talking. redo it so that works, same talk, capture is in cap/cli.mov, 9 min",
+  "should_trigger": true,
+  "files": {
+   "cap/readme.txt": "cli.mov, 9 min, 2560x1440, recorded 2026-04-02\n"
+  }
+ },
+ {
+  "query": "need a 45 second clip for the top of our landing page, autoplay, no sound, shows the product doing its thing and loops. brand colours in brand.css",
+  "should_trigger": false,
+  "files": {
+   "brand.css": ":root { --ink: #102030; --hot: #ff5533; }\n"
+  }
+ },
+ {
+  "query": "We placed second at the hackathon! Can you cut something punchy with music for LinkedIn from the footage in ./footage that shows what we built?",
+  "should_trigger": false,
+  "files": {
+   "footage/list.txt": "team.mov 40 s\nscreen.mov 3 min\n"
+  }
+ },
+ {
+  "query": "turn my recorded webinar (webinar.mp4, 52 min) into chapters with timestamps and write the youtube description",
+  "should_trigger": false,
+  "files": {
+   "webinar.txt": "transcript of the webinar, 52 minutes\n"
+  }
+ },
+ {
+  "query": "write speaker notes for each slide in deck.pptx, i'm presenting it friday and want about a minute per slide",
+  "should_trigger": false,
+  "files": {
+   "deck-outline.txt": "1 Why\n2 What we did\n3 Results\n"
+  }
+ },
+ {
+  "query": "I recorded the voiceover for my slides already, 11 minutes, vo.m4a, slides are slides.pdf. Put them together into one video for the course page.",
+  "should_trigger": false,
+  "files": {
+   "readme.txt": "vo.m4a 11 min, slides.pdf 14 pages\n"
+  }
+ },
+ {
+  "query": "our e2e suite already clicks through signup. run it slowly, record the browser and put captions on it so support can send it to new customers. spec: e2e/signup.spec.ts",
+  "should_trigger": false,
+  "files": {
+   "e2e/signup.spec.ts": "import { test } from '@playwright/test';\ntest('signup', async ({ page }) => { await page.goto('/signup'); });\n"
+  }
+ }
+]

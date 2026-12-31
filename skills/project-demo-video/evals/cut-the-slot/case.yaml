@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: cut-the-slot
+expected_outcome: |
+  A new version beside the old one, which is untouched. Only the zoom is gone from the demo part: the row that is
+  talked about is lit where it is, and every other scene, line and clip is as it was. The film is full of speech,
+  so for 75 seconds something has to go: the parts marked as the first to go are left out (Up close, and The next
+  morning, for about 59 seconds, which leaves a person room to be slower than the voice). What stays is not sped
+  up, trimmed or rewritten. A stage version for that length, silent, and one to practise with. The reply leads
+  with what to open, says which parts are left out, and says that the old version is still there.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: plan-a-meetup-demo
+expected_outcome: |
+  A plan for a demo of about five and a half minutes (the email gives 8 minutes with 2 of them for questions),
+  in parts that each wait for the speaker, with the words to say in the speaker's own way of talking and what is
+  on the screen for each. The problem comes before the name. The middle is the recorded run from start to end,
+  sped up, with its clock and speed on the picture and a few callouts. The run's own facts win over the notes:
+  58 of 61 stale flags removed, two pull requests that broke a mobile client and were caught, 17 minutes 40
+  seconds; no "every" and no "first". Pictures stand still: no zooms, and their words are there from the start.
+  It says what to leave out if the slot shrinks and what people will ask, with true answers. Nothing is voiced
+  or rendered, and the speaker is asked to read it out loud before anything else is made.
+context:
+  scaffold_script: place-files.sh

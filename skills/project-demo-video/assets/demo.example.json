@@ -1,0 +1,137 @@
+{
+  "name": "logwren-demo",
+  "product": "Logwren",
+  "date": "2026-03-14",
+  "version": "v1.0.0",
+  "slot": 120,
+  "voice": {
+    "voice_name": "the speaker's own clone, or a stock voice",
+    "model": "eleven_v4",
+    "settings": {"stability": 0.5, "similarity_boost": 0.75, "style": 0, "use_speaker_boost": true},
+    "tempo": 1.1,
+    "lead_in": "Okay, here is the next part.",
+    "respell": {}
+  },
+  "music": {"file": "audio/music.mp3", "under": 7.5},
+  "honest": {
+    "ran": "the search on screen, on a full copy of the index, on 2026-03-10",
+    "made_up": "the outage: it is an old one, replayed from its logs",
+    "line": "end1"
+  },
+  "numbers": [
+    {"say": "forty services", "is": "40 rows in services.yaml", "from": "config/services.yaml"},
+    {"say": "eleven minutes", "is": "661 s from first query to fix", "from": "runs/2026-03-10-outage/run.log"},
+    {"say": "six thousand lines", "is": "6,012 lines matched", "from": "runs/2026-03-10-outage/run.log"}
+  ],
+  "measured": ["what1", "run4"],
+  "parts": [
+    {
+      "id": "problem",
+      "name": "The problem",
+      "keep": 1,
+      "point": "The answer is already in the logs, and nobody can get to it in time.",
+      "question": {"ask": "Doesn't your log vendor already do this?", "answer": "It searches one service at a time. We had forty, and we didn't know which one to look in."},
+      "scenes": [
+        {
+          "id": "night",
+          "name": "Two in the morning",
+          "shows": "forty small log windows, one phone ringing, and the words: Which one?",
+          "moves": "one small light goes from window to window and never finds the right one",
+          "lines": [
+            {"id": "why1", "say": "It's two in the morning and the shop is down. The answer is already in your logs. You just have forty services, and you don't know which one to open."},
+            {"id": "why2", "do": "hands: who has done that this year?", "say": "So you open them one at a time. That's the problem."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "name": "The idea",
+      "keep": 1,
+      "point": "One question goes to all the logs, and one line comes back.",
+      "question": {"ask": "Where does the data go?", "answer": "Nowhere. It reads the logs where they are and keeps an index on your own machine."},
+      "scenes": [
+        {
+          "id": "one-window",
+          "draw": "flow",
+          "name": "One window",
+          "shows": "the same forty windows, one search box in front of them, one line of text in it",
+          "moves": "the same light goes into the box and out to the one window that has it, which stays lit",
+          "lines": [
+            {"id": "what1", "say": "I built Logwren for that. You ask in plain words, it looks in all of them, and it shows you the line that matters."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "demo",
+      "name": "The demo",
+      "keep": 1,
+      "point": "From a question to the cause, on a real index, while I'm talking.",
+      "question": {"ask": "Is that really how fast it is?", "answer": "No, it's sped up. The clock at the bottom is the real one: eleven minutes, start to finish."},
+      "scenes": [
+        {
+          "id": "run",
+          "name": "One outage, sped up",
+          "shows": "Logwren's own screen for the whole run, its steps along the top, the run's clock and speed along the bottom",
+          "moves": "the run itself. The rest goes darker while one thing is called out, and that thing gets an outline where it is",
+          "replay": {
+            "from": "recordings/2026-03-10-outage.mp4",
+            "cut": [[0, 150, 15], [150, 661, 25]],
+            "speed_on_screen": true,
+            "callouts": [
+              {"title": "It asks all forty", "line": "run2", "text": "One question, every service", "box": [80, 232, 900, 72]},
+              {"title": "This one is wrong", "line": "run3", "text": "It blamed payments", "box": [80, 416, 900, 72]},
+              {"title": "The cause", "line": "run4", "text": "An expired certificate", "box": [80, 692, 1040, 72]}
+            ]
+          },
+          "lines": [
+            {"id": "run1", "say": "This is one real search, from the question to the answer. It took eleven minutes, and I sped it up."},
+            {"id": "run2", "say": "I type what I'd ask a colleague. Why did checkout stop? It finds six thousand lines, and it keeps three.", "before": 2.0},
+            {"id": "run3", "wait": true, "do": "stop, let them read it", "say": "Now look at the first one. That's wrong. It blamed the payment service, and payments was fine.", "before": 4.0},
+            {"id": "run4", "say": "I tell it so, it looks again, and there's the cause. A certificate ran out. Nobody else had to wake up.", "before": 3.0}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inside",
+      "name": "One answer, up close",
+      "keep": 3,
+      "point": "You can always get from the answer back to the line it came from.",
+      "question": {"ask": "What if it makes something up?", "answer": "Then there's no line under it, and it says so. It can still pick the wrong line, like you just saw."},
+      "scenes": [
+        {
+          "id": "answer",
+          "name": "The answer and its line",
+          "shows": "one answer, the log line under it, and the service it came from",
+          "moves": "a light goes from the answer down to the line, and from the line to its service",
+          "lines": [
+            {"id": "in1", "say": "Take that last answer. Under it is the log line it came from, and under that is the service. You click, and you're there."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "name": "The end",
+      "keep": 1,
+      "point": "It's open source, and here is what was real.",
+      "question": {"ask": "Would you run it in production?", "answer": "We do, for one team. I haven't tested it past sixty services."},
+      "scenes": [
+        {
+          "id": "honest",
+          "draw": "honest",
+          "name": "What ran",
+          "shows": "two columns, already filled in: ran, and replayed. The name, the address and a QR code beside them",
+          "moves": "nothing",
+          "min": 14,
+          "lines": [
+            {"id": "end1", "say": "What ran here, and what didn't? The search ran on our full index. The outage is an old one, played back from its logs."},
+            {"id": "end2", "say": "It's called Logwren and it's open source. The address stays up while you ask me things."}
+          ]
+        }
+      ]
+    }
+  ]
+}

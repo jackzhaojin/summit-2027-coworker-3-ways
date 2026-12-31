@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: stage-and-rehearse
+expected_outcome: |
+  Three things, clearly told apart: a silent version in six parts that the space bar starts and that waits at
+  the end of each part; the same with the voice in it to practise with; and one MP4 with voice and music. The
+  page and its clips work from a folder with no network. The music keeps one level from start to end and can be
+  heard under the voice. The film it was given is unchanged. The reply says which to open for what, and that the
+  sound was measured and not listened to.
+context:
+  scaffold_script: place-files.sh

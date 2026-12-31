@@ -6,6 +6,10 @@ A skill that belongs to a plugin lives in that plugin's folder, so the plugin in
 
 - [campaign-approval-status](../plugins/campaign-approvals/skills/campaign-approval-status/SKILL.md), in the campaign-approvals plugin: when to fetch campaign approval status from the approvals system, and how to answer from it.
 
+## Copied in, with credit
+
+- [project-demo-video](project-demo-video/SKILL.md): make the demo a person talks over live, with a real run on screen, nothing zooming, and one thing lit up at a time. The demos for this talk are made with it. It comes from [ai-builder-kit](https://github.com/jackzhaojin/ai-builder-kit) v3.4.0 by Jack Jin (Apache 2.0), unchanged; [SOURCE.md](project-demo-video/SOURCE.md) says which version and how to get a newer one.
+
 ## Planned
 
 - How to use Coworker well from an external agent: picking the org, when to hand a task to `ask_coworker`, what to read back.

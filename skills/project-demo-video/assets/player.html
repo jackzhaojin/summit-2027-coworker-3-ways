@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body.quiet { cursor: none; }
+  #stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #000; overflow: hidden; font-family: "Helvetica Neue", Arial, sans-serif; }
+  video { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #line { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; align-items: flex-end; gap: 14px; z-index: 1000001; cursor: pointer; touch-action: none; }
+  body.quiet #line { cursor: none; }
+  #line div, #line i { display: flex; align-items: flex-end; height: 100%; }
+  #line div { gap: 3px; }
+  #line u { flex: 1; height: 6px; background: #ffffff1f; transition: height .15s; }
+  body:not(.quiet) #line u { height: 20px; }
+  #line i:hover u { background: #ffffff4d; }
+  #line b { display: block; height: 100%; width: 0; background: #8fa0b8; }
+  #line i.now b { background: #fff; }
+  /* The picture is waiting for the speaker: one small dot, for the speaker only. */
+  #line.waiting::after { content: ""; position: absolute; right: 22px; bottom: 34px; width: 13px; height: 13px; border-radius: 50%; background: #ffd27a; opacity: .8; }
+  .box { position: absolute; z-index: 1000002; border-radius: 10px; background: #000d; color: #fff; display: none; }
+  #name { bottom: 40px; padding: 9px 18px; font-weight: 600; font-size: 24px; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+  #words { left: 50%; bottom: 84px; transform: translateX(-50%); max-width: 1500px; padding: 16px 28px; font-size: 38px; line-height: 1.35; text-align: center; }
+  #clock { right: 24px; top: 24px; padding: 8px 18px; font-weight: 600; font-size: 28px; font-variant-numeric: tabular-nums; }
+  #keys { left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 30px 44px; font: 24px/1.8 Menlo, Consolas, monospace; white-space: pre; }
+  #hint { position: absolute; left: 0; right: 0; bottom: 64px; z-index: 1000002; text-align: center; color: #d5deea; font-weight: 600; font-size: 30px; text-shadow: 0 0 12px #000; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="line"></div><div id="name" class="box"></div><div id="words" class="box"></div><div id="keys" class="box"></div><div id="clock" class="box"></div><div id="hint"></div></div>
+<!--CLIPS--><script>
+// A demo in parts: one MP4 for each press of the space bar, and, for a part that has one, a short loop that goes
+// round while the picture waits. Everything it needs is in this folder, so it opens from a disk with no server.
+"use strict";
+const DEMO = /*DEMO*/ null;
+const KEYS = [
+  "Space           start this part, stop it, go on; at its end, the next part",
+  "N               on to what comes next, now: the next stop in this part, or the next part (a clicker's next)",
+  "1 to 9          straight to a part",
+  "R               this part again",
+  "Left, right     the picture before, the next one",
+  "Shift + arrow   5 seconds back or on",
+  ...(DEMO.voice ? ["V               the voice off and on; with it off, a clock has your time from part 1", "T               the words as they are said; again, only their first letters; again, off"] : []),
+  "F               full screen",
+  "L               the line along the bottom, off and on",
+  "",
+  "A clicker's back is the end of the part before.",
+  "Click or drag on the line along the bottom to go anywhere.",
+].join("\n");
+
+const $ = (id) => document.getElementById(id);
+const stage = $("stage"), clips = DEMO.clips, [W, H] = [DEMO.width, DEMO.height];
+document.title = `${DEMO.voice ? "REHEARSE, with the voice" : "STAGE, silent"}: ${DEMO.title} ${DEMO.version}`;
+stage.style.width = `${W}px`;
+stage.style.height = `${H}px`;
+const fit = () => {
+  const k = Math.min(innerWidth / W, innerHeight / H);
+  stage.style.transform = `translate(${(innerWidth - W * k) / 2}px, ${(innerHeight - H * k) / 2}px) scale(${k})`;
+};
+addEventListener("resize", fit);
+fit();
+
+// ── the films, a few at a time ─────────────────────────────────────────────
+
+let began = 0, took = 0, held = false, last = 0;
+const films = new Map(), errors = [];
+// With --one-file the clips are in this page, as text. All of them are unpacked now, before the first press, so that
+// nothing stutters later. Without it they are files beside the page.
+const inside = new Map();
+for (const tag of document.querySelectorAll("script[data-clip]")) {
+  const text = atob(tag.textContent), bytes = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+  inside.set(tag.dataset.clip, URL.createObjectURL(new Blob([bytes], { type: "video/mp4" })));
+  tag.remove();
+}
+let voice = DEMO.voice;
+function film(file) {
+  let v = films.get(file);
+  if (v) return v;
+  v = document.createElement("video");
+  v.playsInline = true;
+  v.muted = !voice;
+  v.preload = "auto";
+  v.loop = file.includes("-hold");
+  v.style.zIndex = "0";
+  v.style.visibility = "hidden";
+  v.addEventListener("error", () => v.getAttribute("src") && errors.push(`${file}: ${v.error?.message || v.error?.code}`));
+  v.src = inside.get(file) ?? file;
+  stage.append(v);
+  films.set(file, v);
+  return v;
+}
+/** Have the parts next to this one ready, and let go of the rest. */
+function keep(n) {
+  const near = new Set();
+  for (let i = n - 1; i <= n + 1; i++) for (const f of [clips[i]?.play, clips[i]?.hold]) if (f) near.add(f);
+  for (const [f, v] of films) if (!near.has(f) && v !== up) {
+    v.remove();
+    v.removeAttribute("src");
+    v.load();
+    films.delete(f);
+  }
+  for (const f of near) film(f);
+}
+
+let up = null;  // the film on the screen
+let top_ = 1;
+let turn = 0;   // which request is the last one: an older film that is ready too late is not shown
+/** Put a film on the screen once it has a picture; until then the one before it stays, so nothing ever goes black. */
+function show(v, ready) {
+  const mine = ++turn;
+  return () => {
+    if (mine !== turn) return;
+    v.style.zIndex = String(++top_);
+    v.style.visibility = "visible";
+    const old = up;
+    up = v;
+    if (old && old !== v) requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (up === old) return;
+      old.style.visibility = "hidden";
+      old.pause();
+    }));
+    ready?.();
+  };
+}
+/** Run something when a film has its picture at a time. */
+function at(v, time, fn) {
+  const there = () => {
+    if (Math.abs(v.currentTime - time) < 0.02 && v.readyState >= 2 && !v.seeking) return fn();
+    v.addEventListener("seeked", fn, { once: true });
+    v.currentTime = time;
+  };
+  if (v.readyState >= 1) there();
+  else v.addEventListener("loadeddata", there, { once: true });
+}
+const run = (v) => v.play().catch((e) => e.name !== "AbortError" && errors.push(String(e)));
+
+// ── one press, one part ────────────────────────────────────────────────────
+
+let n = -1;           // the part that is on; -1 before the first press
+let playing = false;  // in the middle of it, moving or stopped; false when it is over and waits
+let stopped = false;
+let started = false;
+let wanted = 0;       // where in its clip it was sent, until the film is there
+
+/** Play a part from so many seconds in; `still` puts that moment up and waits there. */
+function play(i, from = 0, still = false) {
+  if (i === 0 && !from && !still) began = performance.now();
+  took = 0;
+  held = false;
+  last = from + 0.05;       // so that a stop somebody jumps to is one they have already had
+  n = i;
+  playing = true;
+  stopped = still;
+  wanted = from;
+  keep(i);
+  const v = film(clips[i].play);
+  v.pause();
+  v.onended = () => i === n && playing && !stopped && settle();
+  at(v, from, show(v, () => still || run(v)));
+  line();
+}
+/** The part is over: its last picture stands, or its loop goes round, for as long as the speaker likes. */
+function settle() {
+  playing = stopped = false;
+  if (n === clips.length - 1 && began) took = performance.now() - began;
+  keep(n);
+  const c = clips[n], v = film(c.hold ?? c.play);
+  const go = show(v, () => c.hold && run(v));
+  if (!c.hold) v.pause();
+  at(v, c.hold ? 0 : c.seconds - 0.5 / DEMO.fps, go);
+  line();
+}
+function next() {
+  if (playing) {
+    const v = film(clips[n].play);
+    // All but over: the press was for the next part, not to stop this one.
+    if (!stopped && up === v && clips[n].seconds - v.currentTime <= 0.4 && n < clips.length - 1) play(n + 1);
+    else {
+      stopped = !stopped;
+      held = false;
+      if (stopped) v.pause();
+      else run(v);
+      line();
+    }
+  } else if (n < clips.length - 1) play(n + 1);
+}
+/** The stops inside a part, for a person who is talking. A voice that is talking needs none. */
+const stops = () => (voice ? [] : clips[n]?.waits ?? []);
+/** On to what comes next, now: for whoever has said it all before the picture is through. In a part with stops of its
+ *  own that is the next stop, or on from this one, so that somebody with only a clicker never jumps over the rest. */
+function onward() {
+  const ahead = playing && stops().find((t) => t > time() + 0.1);
+  if (playing && held) next();
+  else if (ahead) play(n, ahead);
+  else if (n < clips.length - 1) play(n + 1);
+  else if (playing) settle();
+}
+function back() {
+  if (n > 0) {
+    n--;
+    settle();
+  } else begin();
+}
+function begin() {
+  n = -1;
+  playing = stopped = false;
+  keep(0);
+  const v = film(clips[0].play);
+  v.pause();
+  at(v, 0, show(v));
+  line();
+}
+
+// ── the line along the bottom: a block for each picture ────────────────────
+
+const sections = clips.flatMap((c, clip) => c.sections.map((s, k) => ({ ...s, clip, to: c.sections[k + 1]?.from ?? c.seconds })));
+/** How far into its part it is. */
+const time = () => (n < 0 ? 0 : !playing ? clips[n].seconds : up === films.get(clips[n].play) && !up.seeking ? up.currentTime : wanted);
+const section = (t = time() + 0.05) => (n < 0 ? -1 : sections.findLastIndex((x) => x.clip === n && x.from <= t));
+$("line").innerHTML = clips.map((c, k) => `<div style="flex:${c.seconds} 1 0">${sections.map((x, i) => (x.clip === k ? `<i data-i="${i}" style="flex:${x.to - x.from} 1 0"><u><b></b></u></i>` : "")).join("")}</div>`).join("");
+function line() {
+  const now = section(), t = time();
+  for (const e of $("line").querySelectorAll("i")) {
+    const i = Number(e.dataset.i), x = sections[i];
+    e.classList.toggle("now", i === now);
+    e.querySelector("b").style.width = `${i < now ? 100 : i > now ? 0 : 100 * Math.min(1, Math.max(0, (t - x.from) / (x.to - x.from)))}%`;
+  }
+  $("line").classList.toggle("waiting", (!playing || stopped) && n >= 0);
+  say();
+}
+let reading = 0;        // 0 no words, 1 the words, 2 their first letters, for whoever nearly knows them
+function say() {
+  const l = reading && n >= 0 && clips[n].lines?.findLast((x) => x.at - 0.2 <= time());
+  $("words").style.display = l ? "block" : "none";
+  if (l) $("words").textContent = reading === 1 ? l.say : l.say.replace(/([\p{L}\p{N}])[\p{L}\p{N}'\u2019-]*/gu, "$1");
+}
+// The speaker saying it alone: how long they have been at it, against the slot. It never shows on the stage.
+function stopwatch() {
+  const on = DEMO.voice && !voice && began;
+  $("clock").style.display = on ? "block" : "none";
+  if (on) $("clock").textContent = `${took ? "you took " : ""}${clock((took || performance.now() - began) / 1000)} of ${clock(DEMO.slot)}`;
+}
+setInterval(() => {
+  stopwatch();
+  if (!playing) return;
+  // A moment the picture waits at, in the middle of a part: it stops there by itself and goes on with the next press.
+  const now = time(), v = films.get(clips[n].play);
+  if (!stopped && up === v && now > last && now - last < 1 && stops().some((t) => last < t && t <= now)) {
+    stopped = held = true;
+    v.pause();
+  }
+  last = now;
+  line();
+}, 50);
+
+/** The next picture, or back to the start of this one, and from there to the one before. */
+function step(by) {
+  const i = section();
+  const to = by > 0 ? i + 1 : i > 0 && time() - sections[i].from < 1.5 ? i - 1 : Math.max(0, i);
+  if (sections[to]) play(sections[to].clip, sections[to].from);
+}
+function skip(by) {
+  if (n < 0) return;
+  const t = Math.max(0, time() + by);
+  if (t >= clips[n].seconds - 0.2) playing && settle();
+  else play(n, t, stopped);
+}
+const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+/** The block under the pointer, and the moment of the part there. */
+function pointed(ev) {
+  const far = (e) => { const r = e.getBoundingClientRect(); return Math.max(r.left - ev.clientX, ev.clientX - r.right, 0); };
+  const e = [...$("line").querySelectorAll("i")].reduce((a, b) => (far(b) < far(a) ? b : a));
+  const r = e.getBoundingClientRect(), s = stage.getBoundingClientRect(), x = sections[Number(e.dataset.i)];
+  const share = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
+  return { x, t: Math.min(clips[x.clip].seconds - 0.2, x.from + share * (x.to - x.from)), mid: ((r.left + r.right) / 2 - s.left) / (s.width / W) };
+}
+let dragging = false;
+$("line").addEventListener("pointerdown", (ev) => {
+  dragging = started = true;
+  $("line").setPointerCapture(ev.pointerId);
+  const { x, t } = pointed(ev);
+  play(x.clip, t, true);
+  hint();
+});
+$("line").addEventListener("pointermove", (ev) => {
+  const { x, t, mid } = pointed(ev);
+  $("name").textContent = `${x.name}  ${clock(clips.slice(0, x.clip).reduce((sum, c) => sum + c.seconds, 0) + t)}`;
+  $("name").style.display = "block";
+  const half = $("name").offsetWidth / 2 + 12;
+  $("name").style.left = `${Math.min(W - half, Math.max(half, mid))}px`;
+  if (dragging) play(x.clip, t, true);
+});
+// Let go, and it plays from there.
+for (const e of ["pointerup", "pointercancel"]) $("line").addEventListener(e, (ev) => {
+  if (!dragging) return;
+  dragging = false;
+  const { x, t } = pointed(ev);
+  play(x.clip, t);
+});
+$("line").addEventListener("pointerleave", () => ($("name").style.display = "none"));
+
+// ── keys ───────────────────────────────────────────────────────────────────
+
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement) || (innerWidth >= screen.width && innerHeight >= screen.height - 1);
+const full = () => {
+  const e = document.documentElement;
+  (e.requestFullscreen || e.webkitRequestFullscreen)?.call(e)?.catch?.(() => {});
+};
+function hint() {
+  $("hint").textContent = started ? "" : `${isFull() ? "Space starts" : "Space for full screen, then space again to start"} · ${DEMO.voice ? (voice ? "WITH THE VOICE, to rehearse" : "voice off") : "SILENT, to talk over"} · ? for the keys`;
+}
+for (const e of ["fullscreenchange", "webkitfullscreenchange"]) addEventListener(e, hint);
+addEventListener("resize", hint);
+const list = (on = $("keys").style.display !== "block") => ($("keys").style.display = on ? "block" : "none");
+$("keys").textContent = KEYS;
+
+let asked = false;
+addEventListener("keydown", (ev) => {
+  if (ev.metaKey || ev.ctrlKey || ev.altKey || ev.repeat) return;
+  const k = ev.key.toLowerCase();
+  if (k === "?" || k === "h") list();
+  else if ((k === "pagedown" || k === "n") && started) onward();
+  else if (k === " " || k === "pagedown" || k === "n" || k === "enter" || (k === "arrowright" && !started && !ev.shiftKey)) {
+    list(false);
+    // The first press is for the screen; a browser that will not is asked only once.
+    if (!started && !asked && !isFull()) {
+      asked = true;
+      full();
+    } else {
+      started = true;
+      next();
+    }
+  } else if (k === "arrowleft" || k === "arrowright") (ev.shiftKey ? skip : step)((ev.shiftKey ? 5 : 1) * (k === "arrowleft" ? -1 : 1));
+  else if (k === "pageup") back();
+  else if (k === "r") n >= 0 && play(n);
+  else if (k === "home") begin();
+  else if (/^[1-9]$/.test(k)) clips[k - 1] && ((started = true), play(Number(k) - 1));
+  else if (k === "v" && DEMO.voice) {
+    voice = !voice;
+    for (const v of films.values()) v.muted = !voice;
+  } else if (k === "t" && DEMO.voice) {
+    reading = (reading + 1) % 3;
+    say();
+  } else if (k === "l") $("line").style.visibility = $("line").style.visibility === "hidden" ? "" : "hidden";
+  else if (k === "f") isFull() && document.exitFullscreen ? document.exitFullscreen().catch(full) : full();
+  else return;
+  hint();
+  ev.preventDefault();
+});
+let still;
+function moved() {
+  document.body.classList.remove("quiet");
+  clearTimeout(still);
+  still = setTimeout(() => document.body.classList.add("quiet"), 1800);
+}
+addEventListener("mousemove", moved);
+moved();
+begin();
+hint();
+globalThis.demo = { state: () => ({ part: n + 1, playing, stopped, time: time(), section: sections[section()]?.name, running: !!up && !up.paused, up: [...films].find(([, v]) => v === up)?.[0], voice, words: $("words").style.display === "block" ? $("words").textContent : null }), errors, clips, sections };
+</script>
+</body>
+</html>

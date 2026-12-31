@@ -1,0 +1,24 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #10151d; color: #fff; font-family: "Inter", sans-serif; overflow: hidden; }
+    .ho-c { position: absolute; top: 150px; width: 560px; height: 620px; border-radius: 20px; padding: 44px; }
+    #ho-ran { left: 110px; background: #16202c; box-shadow: 0 0 0 3px #7fd6a4; }
+    #ho-not { left: 710px; border: 3px dashed #7c8aa0; }
+    .ho-c h2 { font-size: 64px; }
+    .ho-c p { margin-top: 40px; font-size: 42px; line-height: 1.35; color: #d5deea; }
+    #ho-qr { position: absolute; left: 1360px; top: 150px; width: 440px; height: 440px; background: #fff; border-radius: 14px; }
+    #ho-name { position: absolute; left: 1360px; top: 630px; width: 440px; text-align: center; font-size: 60px; font-weight: 800; }
+    #ho-at { position: absolute; left: 1310px; top: 716px; width: 540px; text-align: center; font-size: 28px; color: #d5deea; }
+  </style>
+  <!-- THE LAST PICTURE: WHAT RAN, WHAT DID NOT, AND WHERE TO GET IT. Nothing moves: people read it, photograph it, and it stays up
+       through the questions. Solid ran, dashed did not. Put a real QR code in assets/qr.svg (an <img> in #ho-qr) and scan it from the
+       back of a room before the day. The copy is a made-up example. -->
+  <div id="root" data-hold data-composition-id="honest" data-width="1920" data-height="1080">
+    <div id="ho-ran" class="ho-c"><h2>Ran</h2><p>The search, on the full index</p></div>
+    <div id="ho-not" class="ho-c"><h2>Replayed</h2><p>The outage, from its own logs</p></div>
+    <div id="ho-qr"></div>
+    <div id="ho-name">Logwren</div>
+    <div id="ho-at">example.com/logwren</div>
+  </div>
+  <script>window.__timelines["honest"] = gsap.timeline({ paused: true });</script>
+</template>

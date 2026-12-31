@@ -1,0 +1,110 @@
+[
+  {
+    "query": "I'm speaking at a platform engineering meetup on the 28th, 8 minute slot. I want a demo of my flag cleaner playing on the big screen behind me while I talk over it, I'm not clicking around live again after last time. Notes are in talks/sieve/notes.md, can you plan it and write what I say?",
+    "should_trigger": true,
+    "files": {
+      "talks/sieve/notes.md": "# sieve talk\n- feature flags nobody removes\n- it finds stale ones and opens PRs\n"
+    }
+  },
+  {
+    "query": "ok so the conference just cut us from 10 min to 5. i have the demo film in talks/plover/renders and the script in the same folder, what do i drop and can you make me a version for 5 that i run with my clicker",
+    "should_trigger": true,
+    "files": {
+      "talks/plover/demo.json": "{\"name\": \"plover-demo\", \"version\": \"v1.0.0\", \"slot\": 600, \"parts\": [{\"id\": \"problem\"}, {\"id\": \"idea\"}, {\"id\": \"demo\"}, {\"id\": \"inside\"}, {\"id\": \"change\"}, {\"id\": \"end\"}]}",
+      "talks/plover/script.md": "# Plover demo, six parts\n1. The problem\n2. The idea\n3. The demo\n4. Up close\n5. A change\n6. The end\n",
+      "talks/plover/renders/plover-demo-v1.0.0.mp4": ""
+    }
+  },
+  {
+    "query": "i rehearsed with the demo last night and the zooming in the middle part is really disorienting when i'm trying to talk, can you make it stay still and just highlight things instead",
+    "should_trigger": true,
+    "files": {
+      "./demo.json": "{\"name\": \"plover-demo\", \"version\": \"v1.0.0\", \"slot\": 600, \"parts\": [{\"id\": \"problem\"}, {\"id\": \"idea\"}, {\"id\": \"demo\"}, {\"id\": \"inside\"}, {\"id\": \"change\"}, {\"id\": \"end\"}]}",
+      "./script.md": "# Plover demo, six parts\n1. The problem\n2. The idea\n3. The demo\n4. Up close\n5. A change\n6. The end\n",
+      "./renders/plover-demo-v1.0.0.mp4": ""
+    }
+  },
+  {
+    "query": "Our CEO presents the product walkthrough to the board next Thursday. She needs a silent screen video she can narrate herself, plus the same thing with a voice reading the script so she can learn it on the plane.",
+    "should_trigger": true
+  },
+  {
+    "query": "help me learn my talk track for the demo, one section at a time. it's the 6 part one in demos/2026-05-logwren, tell me what to say, when to press space and what they'll ask me",
+    "should_trigger": true,
+    "files": {
+      "demos/2026-05-logwren/demo.json": "{\"name\": \"plover-demo\", \"version\": \"v1.0.0\", \"slot\": 600, \"parts\": [{\"id\": \"problem\"}, {\"id\": \"idea\"}, {\"id\": \"demo\"}, {\"id\": \"inside\"}, {\"id\": \"change\"}, {\"id\": \"end\"}]}",
+      "demos/2026-05-logwren/script.md": "# Plover demo, six parts\n1. The problem\n2. The idea\n3. The demo\n4. Up close\n5. A change\n6. The end\n",
+      "demos/2026-05-logwren/renders/plover-demo-v1.0.0.mp4": ""
+    }
+  },
+  {
+    "query": "need a backup in case the live demo dies on stage: a recording of one real run of our deploy tool (it takes 25 minutes) sped up so i can talk over it for about 2 minutes",
+    "should_trigger": true
+  },
+  {
+    "query": "can you make a demo video for my sales calls? i share my screen and talk through how our invoicing agent works, about 7 minutes, i want to hit space to go to the next bit",
+    "should_trigger": true
+  },
+  {
+    "query": "please check my demo before monday, talks/demo-v3.mp4. i'm standing next to it talking the whole time. does anything flash or move too much, is the text readable from the back, is the music on the narrated copy ok",
+    "should_trigger": true,
+    "files": {
+      "talks/demo-v3.mp4": ""
+    }
+  },
+  {
+    "query": "I recorded my agent doing a full run, 40 min screen recording. I'm giving a lightning talk about it and want it playing behind me with a few callouts for the interesting moments and the clock showing. where do we start",
+    "should_trigger": true
+  },
+  {
+    "query": "my cofounder is presenting our project at demo day but might be stuck in transit. can we do one demo that works both ways, either she talks over it live or it plays by itself with a voice",
+    "should_trigger": true
+  },
+  {
+    "query": "make a hype video for my open source log viewer, repo is ~/dev/logwren, 90 seconds, something punchy with music i can post on hacker news and linkedin for the launch",
+    "should_trigger": false
+  },
+  {
+    "query": "we're submitting to a hackathon and need a 3 minute submission video that tells the story of the project to judges who've never seen it. screen recordings are in ./recordings",
+    "should_trigger": false
+  },
+  {
+    "query": "generate a demo video from our playwright spec e2e/checkout.spec.ts with captions and an elevenlabs voiceover, the test is called 'guest checkout happy path'",
+    "should_trigger": false,
+    "files": {
+      "e2e/checkout.spec.ts": "import { test } from '@playwright/test';\ntest('guest checkout happy path', async ({ page }) => { await page.goto('/'); });\n"
+    }
+  },
+  {
+    "query": "i've got a notebooklm audio overview of my talk (14 min m4a) and the deck as pdf, can you put the slides to the audio so i can upload it to youtube",
+    "should_trigger": false
+  },
+  {
+    "query": "build me a 12 slide deck for my conference talk about feature flags, pptx, use our brand template in ~/templates/brand.pptx",
+    "should_trigger": false
+  },
+  {
+    "query": "write me a 5 minute talk about burnout in engineering teams for our all hands, no slides no video, just the speech",
+    "should_trigger": false
+  },
+  {
+    "query": "trim the first 40 seconds off ~/Movies/standup-2026-05-02.mov and compress it so it fits in slack, under 50 MB",
+    "should_trigger": false
+  },
+  {
+    "query": "set up a demo environment for the sales team: seed data, a staging url, and a reset script so every call starts clean",
+    "should_trigger": false
+  },
+  {
+    "query": "the music in our launch teaser is too loud under the voiceover in the second half, it's the 60 second one for linkedin in films/launch. fix the mix and add a progress bar",
+    "should_trigger": false,
+    "files": {
+      "films/launch/film.json": "{\"name\": \"launch-teaser\", \"main\": \"60\"}",
+      "films/launch/renders/launch-teaser.mp4": ""
+    }
+  },
+  {
+    "query": "auto-discover the features in this next.js app and record a walkthrough of each page for the docs site, with captions",
+    "should_trigger": false
+  }
+]

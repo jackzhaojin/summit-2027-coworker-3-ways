@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: plan-for-somebody-else
+expected_outcome: |
+  A plan for a talk of 7 minutes at most (10 with 3 kept for questions), given by somebody who is not a developer and
+  whose own way of talking is in the transcript. It opens on the note that was typed in wrong, not on the product. The
+  real day wins over the notes: 131 of 140 booked with nobody touching them, 7 sent to a person, 2 read wrong and held
+  by the scale; no "every", no "first", no "3 hours", which nobody measured. There is no recording of that day: the plan
+  says so, asks for a real one, or says that the pictures are redrawn. The customer is not named. Pictures stand still,
+  have few words, and wait for a clicker. It says what goes if the slot becomes 7 minutes in all, and asks for Maria
+  to say it out loud before anything is made.
+context:
+  scaffold_script: place-files.sh

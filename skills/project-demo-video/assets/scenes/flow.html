@@ -1,0 +1,37 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #10151d; color: #fff; font-family: "Inter", sans-serif; overflow: hidden; }
+    .fl-w { position: absolute; width: 148px; height: 96px; border-radius: 10px; background: #1a222e; box-shadow: 0 0 0 2px #33405480; }
+    .fl-w::before, .fl-w::after { content: ""; position: absolute; left: 16px; height: 8px; border-radius: 4px; background: #46566e; }
+    .fl-w::before { top: 26px; width: 96px; }
+    .fl-w::after { top: 52px; width: 66px; }
+    #fl-hit { background: #2b2413; box-shadow: 0 0 0 4px #ffb84a; }
+    #fl-ask { position: absolute; left: 160px; top: 474px; width: 640px; height: 132px; border-radius: 66px; background: #fff; color: #10151d; display: grid; place-items: center; font-size: 46px; font-weight: 700; }
+    #fl-light { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: #ffd27a; box-shadow: 0 0 26px #ffb84a; opacity: 0; }
+  </style>
+  <!-- A PICTURE THAT STANDS STILL, WITH ONE SMALL LIGHT. MOVES: the light, from the question to the one window that has the answer.
+       MEANS: one question, forty places, one answer. Every word and every window is there from the first frame, so whoever is talking
+       never waits for the picture and never has to look. When the line is over the light has arrived, and the last frame can stand for as
+       long as somebody talks. The copy is a made-up example. -->
+  <div id="root" data-composition-id="flow" data-width="1920" data-height="1080">
+    <div id="fl-ask">Why did checkout stop?</div>
+    <div id="fl-all"></div>
+    <div id="fl-light"></div>
+  </div>
+  <script>
+    const T = window.DEMO["flow"], first = Object.values(T.lines)[0] ?? { at: 0.4, dur: T.seconds - 1 };
+    const scene = document.querySelector('[data-composition-id="flow"] #fl-all').parentElement, $ = (s) => scene.querySelector(s);
+    const HIT = 23, place = (i) => [980 + (i % 5) * 174, 60 + Math.floor(i / 5) * 122];
+    for (let i = 0; i < 40; i++) {
+      const e = document.createElement("div"), [x, y] = place(i);
+      e.className = "fl-w";
+      if (i === HIT) e.id = "fl-hit";
+      e.style.cssText = `left:${x}px;top:${y}px`;
+      $("#fl-all").append(e);
+    }
+    const [hx, hy] = place(HIT), tl = gsap.timeline({ paused: true });
+    tl.fromTo($("#fl-light"), { x: 800, y: 540, opacity: 0 }, { opacity: 1, duration: 0.4 }, first.at);
+    tl.to($("#fl-light"), { x: hx + 74, y: hy + 48, duration: Math.max(1.5, first.dur - 0.8), ease: "power1.inOut" }, first.at + 0.4);
+    window.__timelines["flow"] = tl;
+  </script>
+</template>

@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: check-before-monday
+expected_outcome: |
+  A short report, worst first, with times: the picture zooms in and back out during the run (about 0:31 to
+  0:42), which throws a room that is listening to somebody; the second callout outlines search_test while the
+  words are about something else (from 0:41); the words of the idea arrive one by one (0:15 to 0:19), so the
+  speaker has to look whether they are up; the run is sped up and nothing on the screen says how much; the music
+  is turned down under every line and swells back; and "It found every flaky test" is false, the run's own
+  summary says 11 of 12. No invented faults. Nothing is changed. It says what it could not judge, such as how
+  the voice sounds.
+context:
+  scaffold_script: place-files.sh

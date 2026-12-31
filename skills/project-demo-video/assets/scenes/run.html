@@ -1,0 +1,82 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #10151d; color: #fff; font-family: "Inter", sans-serif; overflow: hidden; }
+    /* The recording: one window that stays where it is for the whole run. */
+    #rn-win { position: absolute; left: 40px; top: 40px; width: 1424px; height: 801px; border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px #ffffff1f; }
+    #rn-win video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+    /* The thing a callout is about is lit up where it is, and the rest goes darker. Nothing moves toward anybody. */
+    .rn-on { position: absolute; border-radius: 10px; opacity: 0; box-shadow: 0 0 0 5px #ffb84a, 0 0 0 3000px rgba(8, 11, 17, 0.62); }
+    .rn-card { position: absolute; left: 1496px; top: 40px; width: 384px; height: 801px; padding: 34px 30px; border-radius: 14px; background: #0a0e15; border: 3px solid #4a566c; opacity: 0; }
+    /* What is coming, there from the first frame, where each card will stand. */
+    #rn-list { position: absolute; left: 1496px; top: 40px; width: 384px; height: 801px; padding: 34px 30px; border-radius: 14px; border: 3px solid #2a3140; }
+    #rn-list div { display: flex; gap: 18px; margin-bottom: 34px; font-size: 34px; line-height: 1.25; font-weight: 650; color: #aeb9cc; }
+    #rn-list b { color: #ffb84a; }
+    .rn-card b { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: #ffb84a; color: #0b1018; font-size: 36px; }
+    .rn-card h2 { margin-top: 24px; font-size: 44px; line-height: 1.15; }
+    .rn-card p { margin-top: 26px; padding-left: 20px; border-left: 6px solid #ffb84a; font-size: 34px; line-height: 1.35; color: #d5deea; }
+    #rn-bar { position: absolute; left: 40px; top: 890px; width: 1840px; height: 8px; border-radius: 4px; background: #2a3140; overflow: hidden; }
+    #rn-fill { width: 100%; height: 100%; background: #aeb9cc; transform-origin: 0 50%; transform: scaleX(0); }
+    .rn-mark { position: absolute; top: 872px; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; display: grid; place-items: center; background: #ffb84a; color: #0b1018; font-size: 28px; font-weight: 800; }
+    #rn-clock, #rn-speed { position: absolute; top: 936px; font-size: 60px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    #rn-clock { left: 40px; }
+    #rn-speed { right: 40px; color: #aeb9cc; }
+    #rn-names { position: absolute; left: 280px; right: 280px; top: 946px; display: flex; justify-content: space-around; font-size: 32px; font-weight: 650; }
+    .rn-nm { opacity: 0.6; }
+  </style>
+  <!-- ONE REAL RUN, SPED UP. Works as it is: "cut" in demo.json sets the clock and the speed, "callouts" the cards, each up from its
+       line to the next one's. "box" is where the thing is in the recording, in the recording's own pixels, while its card is up.
+       MOVES: the run. The rest goes darker while one thing is called out where it is. A card's words are all there when it appears. The bar, the marks and the names are there from the first frame to the last. -->
+  <div id="root" data-composition-id="run" data-width="1920" data-height="1080">
+    <div id="rn-win"><video id="rn-v" class="clip" src="assets/footage/run.mp4" data-start="0" data-whole-scene data-duration="10" data-media-start="0" data-track-index="0" muted playsinline></video></div>
+    <div id="rn-bar"><div id="rn-fill"></div></div>
+    <div id="rn-names"></div>
+    <div id="rn-list"></div>
+    <div id="rn-clock">0:00</div>
+    <div id="rn-speed"></div>
+  </div>
+  <script>
+    const T = window.DEMO["run"], SRC = T.replay.size;
+    const { cut, callouts, run: [START, STOP] } = T.replay;
+    const scene = document.querySelector('[data-composition-id="run"] #rn-win').parentElement, $ = (s) => scene.querySelector(s);
+    const add = (parent, cls, body = "") => { const e = document.createElement("div"); e.className = cls; e.innerHTML = body; parent.append(e); return e; };
+    const safe = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+    const tl = gsap.timeline({ paused: true });
+
+    // Film time to run time: each stretch of the cut at its own speed, end to end.
+    let at = 0;
+    const stretches = cut.map(([a, b, k]) => { const s = { film: at, from: a, to: b, speed: k, long: (b - a) / k }; at += s.long; return s; });
+    const runAt = (t) => { const s = stretches.findLast((x) => x.film <= t + 1e-6); return Math.min(s.to, s.from + (t - s.film) * s.speed); };
+    const share = (r) => (r - START) / (STOP - START);      // of the whole run, which can go on in another scene
+    const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+    for (const s of stretches) tl.fromTo($("#rn-fill"), { scaleX: share(s.from) }, { scaleX: share(s.to), duration: s.long, ease: "none", immediateRender: false }, s.film);
+    // The clock is a function of the film's time, so it is right on every frame, whichever is drawn first.
+    const on = { t: 0 };
+    const draw = () => {
+      $("#rn-clock").textContent = clock(runAt(on.t) - START);
+      $("#rn-speed").textContent = on.t >= at ? "" : `${stretches.findLast((x) => x.film <= on.t + 1e-6).speed}x`;
+    };
+    tl.fromTo(on, { t: 0 }, { t: T.seconds, duration: T.seconds, ease: "none", onUpdate: draw }, 0);
+    draw();
+
+    const k = [1424 / SRC[0], 801 / SRC[1]];
+    callouts.forEach((c, i) => {
+      const from = T.lines[c.line].at, next = callouts[i + 1] ? T.lines[callouts[i + 1].line].at : Infinity;
+      const to = Math.min(next, T.seconds) - 0.5;
+      add($("#rn-list"), "", `<b>${i + 1}</b><span>${safe(c.title)}</span>`);
+      const card = add(scene, "rn-card", `<b>${i + 1}</b><h2>${safe(c.title)}</h2>${c.text ? `<p>${safe(c.text)}</p>` : ""}`);
+      const name = add($("#rn-names"), "rn-nm", safe(c.title));
+      const mark = add(scene, "rn-mark", String(i + 1));
+      mark.style.left = `${40 + 1840 * share(runAt(from))}px`;
+      const lit = [card];
+      if (c.box) {
+        const [x, y, w, h] = c.box, e = add($("#rn-win"), "rn-on");
+        e.style.cssText = `left:${x * k[0]}px;top:${y * k[1]}px;width:${w * k[0]}px;height:${h * k[1]}px`;
+        lit.push(e);
+      }
+      tl.fromTo(lit, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, from);
+      tl.to(name, { opacity: 1, duration: 0.6 }, from);
+      if (next < Infinity) { tl.to(lit, { opacity: 0, duration: 0.5, ease: "power1.in" }, to); tl.to(name, { opacity: 0.6, duration: 0.5 }, to); }
+    });
+    window.__timelines["run"] = tl;
+  </script>
+</template>
