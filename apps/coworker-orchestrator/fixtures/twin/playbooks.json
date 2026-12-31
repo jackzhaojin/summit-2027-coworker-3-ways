@@ -6,7 +6,7 @@
       "name": "Launch readiness",
       "steps": ["Approvals complete", "Assets final", "Pages published", "Audience ready", "Go or no-go"],
       "needsApprovalStatus": 0,
-      "checks": { "twin:pages": 2 }
+      "checks": { "twin:pages": 2, "sample:twin-page-check": 2 }
     },
     {
       "id": "campaign-intake",

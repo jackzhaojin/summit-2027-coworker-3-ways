@@ -396,10 +396,11 @@ test("a page check on the stage: one yes or no step, read from Coworker's openin
   await page.goto("/");
   test.skip(!(await hasClaudeToken(page)), "needs a Claude token");
   const sample = (await (await page.request.get("/api/samples")).json()).find((s: { trigger: { source?: string } }) => s.trigger.source === "twin:pages");
-  const { runId } = await (
-    await page.request.post("/api/runs", { data: { goal: sample.goal, context: sample.context, trigger: sample.trigger, coworker: "mock", coworkerActions: "allow" } })
-  ).json();
-  await openStage(page, runId);
+  // Started the way a person does it, from the home page.
+  await page.locator("button.ticket", { hasText: sample.goal }).click();
+  await page.getByRole("button", { name: /Start the run/ }).click();
+  await page.waitForURL(/#\/runs\//);
+  await openStage(page, page.url().split("/").pop()!);
   await expect(page.locator(".st-viewport")).toHaveAttribute("data-beat", "done", { timeout: 180_000 });
   // The step this work item is about is marked as not done, and no other step is.
   await expect(page.locator('[data-step="gate"]')).toHaveClass(/blocked/);
