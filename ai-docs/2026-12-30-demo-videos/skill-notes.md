@@ -18,3 +18,11 @@ What worked as written: no zoom, one real run with its clock on the picture, "ho
 One bug in ai-builder-kit itself: two of the skill's eval files are `.log` files, which that repo's `.gitignore` leaves out, so those two evals cannot run from a fresh clone.
 
 The scripts named here are with the films, on Jack's Drive (`films/2026-12-30-demo-drafts/source/tools/`).
+
+## From 2026-12-31
+
+- **Check that the page stands still under every outline**, on the rendered film. Two drafts in a row had an outline riding over a scroll, and every other check passed. `still.py` compares ten frames a second while an outline is up.
+- **Check for empty screens.** Five scenes of the hype film opened on almost nothing, and the gate passed. The owner saw it at once. `blank.py` measures how much of each frame has anything on it. Better: draw everything from the first frame, dimmed, and light it when it is named.
+- **Crop once, at an empty line.** A camera move into a screenshot cuts sentences at the window's edge. `clean.py` moves each edge of a crop to the nearest empty row or column.
+- **A part opener that shows the whole map** beats a strip of thumbnails: full frame, complete from the first frame, one thing moves.
+- **When an owner says a transition is bad and cannot say why, look at it frame by frame** before changing anything. The faults were plain at 0.2 s steps and invisible in settled snapshots.

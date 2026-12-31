@@ -5,7 +5,7 @@ About 5 minutes, in two halves of the same idea. **Why it matters:** people alre
 - **2A, a person's AI:** a marketer asks in **ChatGPT**, and ChatGPT asks Coworker.
 - **2B, the company's AI:** the **digital twin** notices a launch is close and asks Coworker by itself whether the page is ready. Coworker is the twin's coworker too.
 
-State on 2026-12-30: 2A **ran live** end to end. 2B **ran live** the same day, on Adobe's renamed tool. See [what works today](../../docs/2026-12-30-what-works-today.md).
+State on 2026-12-31: 2A **ran live** end to end on 2026-12-30. 2B **ran live** with the page question on 2026-12-31. See [what works today](../../docs/2026-12-30-what-works-today.md).
 
 ## Set up ChatGPT once
 
@@ -21,14 +21,17 @@ On a Team or Enterprise plan an administrator must approve the plugin first. In 
 
 ## 2A: the flow in ChatGPT (about 2.5 minutes)
 
+One question, shown slowly from start to finish. ChatGPT asks Coworker, Coworker looks in Adobe, and nothing else takes part. (Jack, 2026-12-31: ChatGPT using Adobe, "not do more than that ... we need to go slow on it.")
+
 | # | Say | Do | You should see | State |
 |---|---|---|---|---|
-| 1 | "I'm in ChatGPT, like every morning. I'm not opening Adobe." | New chat, sidebar closed. Type `@Adobe CX` and pick **Adobe CX Enterprise Coworker** | The plugin's name in the message box | **run** |
-| 2 | "I want to know if I can launch." | "is our Trailhead Check-in Rewards campaign ready to launch? Check its approval status with the campaign approvals tools. If not, what is holding it up and who do I need to talk to? Read only, please don't change anything." | "Opened CX Enterprise Coworker", then the answer: not ready, the open privacy blocker, and the three people to talk to | **run** twice: 37 s |
-| 3 | "Three systems just worked together. ChatGPT asked Coworker, and Coworker asked our own approvals system, which is not Adobe's." | Show the call board, or `npm run tail` in `mcp-servers/campaign-approvals` | Coworker's two calls: a search, then the campaign | **run** |
-| 4 | "And I can work with what's in Adobe without leaving." | "find approved coffee lifestyle images in our AEM asset library that would work for a spring launch email. Show me the best five. Read only, please don't change anything." | Adobe's own asset panel opens inside ChatGPT, with five approved images to tick | **run**: 1 min 24 s, so record it |
+| 1 | "I'm in ChatGPT, like every morning. This is Adobe's own plugin, and I connected it once." | Show the plugin's page | **By Adobe Inc.**, and that it is connected | **run** |
+| 2 | "I need pictures for a spring email. I'm not opening Adobe, I just pick the plugin." | New chat, sidebar closed. Type `@Adobe CX` and pick **Adobe CX Enterprise Coworker** | The plugin's name in the message box | **run** |
+| 3 | "And I ask in my own words." | "find approved coffee lifestyle images in our AEM asset library that would work for a spring launch email. Show me the best five. Read only, please don't change anything." | "Opened CX Enterprise Coworker" | **run** |
+| 4 | "Coworker is searching our library now. It knows what approved means there. ChatGPT doesn't." | Wait. It took 1 min 24 s, so in a recording show the clock and say how fast it plays | The answer starts | **run** |
+| 5 | "Five approved images, in Adobe's own panel, inside the chat. I tick the ones I want and keep going." | Point at the panel | Five images to tick, and "Nothing was changed" | **run** |
 
-**Keep "with the campaign approvals tools" in the question.** Without it, Coworker came back empty 2 of 4 times that day; with it, never in 4.
+The images are stock photos from the trial, one with a person. In a recording, cover the pictures and say so.
 
 Typing `@` also lists files from your ChatGPT library. Type the full `@Adobe CX` quickly, or clear the library first.
 
@@ -46,7 +49,7 @@ The twin asks about something that is **in Adobe**: a page. Coworker answers it 
 
 Start the app with `npm start` in `apps/coworker-orchestrator`. The recorded run needs no sign-in. A live run needs `npm run adobe:login -- --server coworker` on the day (the sign-in had expired after 26 days), and `AEM_MCP=off` unless you also sign in to AEM.
 
-**Before recording:** check the first beat. The made-up campaigns were dated so that a launch was 7 days away on December 30; after January 6 it says "was due to launch". New dates go in `mcp-servers/campaign-approvals/data/campaigns.json`, then `npm run deploy` there.
+**Before recording:** check the first beat. The made-up campaigns are dated so that a launch is 6 days away on December 31; after January 6 it says "was due to launch". New dates go in `mcp-servers/campaign-approvals/data/campaigns.json`, then `npm run deploy` there.
 
 ## The difference to land
 
@@ -61,6 +64,6 @@ Start the app with `npm start` in `apps/coworker-orchestrator`. The recorded run
 
 - **ChatGPT answers without Coworker:** the plugin was not picked. Start a new chat and pick it from the list.
 - **It uses the wrong org:** start a new chat; Coworker cannot switch orgs in the middle of one.
-- **It comes back empty:** ask again in a new chat, naming the campaign approvals tools.
+- **It comes back empty:** ask again in a new chat.
 - **Do not ask for a brand check here.** From ChatGPT it timed out 2 of 2 times. It belongs in demo 1.
-- **Slow:** answers took 37 to 46 s, and images 1 min 24 s. Record it and trim the wait, or say step 3 while it runs.
+- **Slow:** the images took 1 min 24 s. Record it and speed up the wait, or say step 4 while it runs.
