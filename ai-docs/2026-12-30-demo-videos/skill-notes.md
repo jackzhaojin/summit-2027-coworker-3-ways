@@ -34,3 +34,5 @@ The scripts named here are with the films, on Jack's Drive (`films/2026-12-30-de
 - **Two recorders cannot run at once.** The second one ends the first.
 - **Give the watcher time to read.** The voice is faster than reading a dense screen. A plan has one number for the air between lines and one for how long a part stays.
 - **Cover text from where it was read** (`cover-text.py`), and pictures from the first frame that shows them (`cover-photos.py`).
+- **Look at every outline before rendering.** `outlines-before.py` draws each one on the cut footage at its start, middle and end; three of eighteen were on the wrong lines. `outlines.py` does the same on the finished film, and `seams.py` shows how each part opens and ends: one opened on a loading spinner.
+- **On a white page the dimming itself is a big change.** `still.py` called twelve good outlines moving until it stopped looking before the fade.

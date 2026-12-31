@@ -1,17 +1,22 @@
 # Status and next: the demo videos
 
-As of 2026-12-31, about 11 AM, US Eastern.
+As of 2026-12-31, about 11:20 AM, US Eastern.
 
 ## Done and verified
 
 | What | Evidence |
 |---|---|
-| **Way 2B, the digital twin: v1.0.0 draft 2**, 3:38, one live run, Adobe only | the skill's checks: silent 4 of 4, voiced 7 of 7 (the word check was skipped, it needs a tool we do not have). Every outline checked against page movement; the one still flagged (0:58) is text scrolling inside the outlined box, looked at frame by frame. Our two servers' logs show no call from Coworker during the take |
-| **Hype film v0.3.1**, 3:36: way 2 on its own, new chapter map, no camera moves | the film skill's gate: 37 of 37, after these were allowed in `film.json`: one 2.8 s pause between lines, two spellings the transcript hears ("webpage 25", "chat gpt"), and 44 words on the map (22, drawn dimmed and lit). Run with ai-builder-kit's own scripts, newer than the installed ones. Every chapter change looked at frame by frame. The empty-screen scan still names two moments of half a second or less (2:51 and 3:10); the picture is there in both, but small or dimmed |
+| **Way 1, Coworker on its own: v1.0.0 draft 3**, 5:14 | the skill's checks: silent 4 of 4, voiced 7 of 7 (the word check is skipped, it needs a tool we do not have). All 23 outlines looked at close up, none with the page moving under it |
+| **Way 2A, ChatGPT asks Coworker: v1.0.0 draft 2**, 2:11 | the same checks passed; 6 outlines, one with a "Loading..." line that goes away under it, harmless |
+| **Way 2B, the digital twin: v1.0.0 draft 3**, 3:38 | draft 2 with the credit on its end card, nothing else changed; the same checks passed |
+| **Way 3, Coworker asks your company: v1.0.0 draft 2**, 5:01 | the same checks passed; 18 outlines, none moving |
+| **Hype film v0.3.2**, 3:36 | v0.3.1 with the credit on its end card. The film skill's gate: 37 of 37, after the end card was allowed four more words for the credit. Compared with v0.3.1 twice a second: only the end card differs. The empty-screen scan still names two short moments (2:51 and 3:10), the picture is there in both |
+| Every voice clip | transcribed and compared with its line: no wrong word, only spellings |
+| Private data | the text of every second of the five finished films was read: nothing |
 | The twin's page check in the story app | 158 tests and 19 browser tests before the first commit; the changed browser test again before the second |
 | The Coworker setup, written down | [the public guide](../../patterns/1-out-of-the-box/coworker-setup.md) |
 
-Films stay out of git. They are on Jack's Drive with the talk: `films/2026-12-30-demo-drafts/` and `films/2026-12-31-v0.3.1-drafts/`.
+Films stay out of git. They are on Jack's Drive with the talk: `films/2026-12-30-demo-drafts/` (one folder for each demo) and `films/2026-12-31-v0.3.2-drafts/`.
 
 ## Recorded on 2026-12-31, in the morning
 
@@ -25,7 +30,8 @@ Every take was read by text recognition, a frame a second, for the brand, ids, h
 
 ## Next
 
-1. Jack watches the films. He has not seen the wording, the credit line, or the two parts of Way 3 about what goes wrong and who may call a server.
+0. The hype film still shows the earlier runs, where nothing was approved and nothing in Adobe changed. That is true of those runs. It could now show the approved change: Jack decides.
+1. Jack watches the films: nobody has watched or listened to any of the five. The checks measure; they do not hear. He has not seen the wording, the credit line, or the two parts of Way 3 about what goes wrong and who may call a server.
 2. The takes cannot be made again after the trial ends, around January 3. Anything else that has to show this org is recorded before that. The recordings are on Jack's Drive, `films/2026-12-30-demo-drafts/source/recordings-2026-12-31/`.
 3. Give what was learned back to the skills: [skill-notes.md](skill-notes.md).
 
