@@ -10,7 +10,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { askToolOf, reduceRun } from "../../shared/reduce";
-import { BEATS, STATUS_WORDS, launchWhen, stageModel, type BeatKey, type ReadStatus, type SayPart, type StageModel, type TwinMemory } from "../../shared/stage";
+import { BEATS, STATUS_WORDS, launchWhen, sentences, stageModel, type BeatKey, type ReadStatus, type SayPart, type StageModel, type TwinMemory } from "../../shared/stage";
 import type { RunEvent, RunSummary } from "../../shared/events";
 import { api } from "../api";
 import { go, useMask, useRunEvents, useRuns } from "../hooks";
@@ -383,7 +383,7 @@ function Firm({ twin, model, askTool, runId, runs, startedTs }: { twin: TwinMemo
 
   // ---- playbooks, lower middle
   const pb = twin.playbooks[0];
-  const gate = pb?.needsApprovalStatus ?? -1;
+  const gate = model.check?.step ?? -1;
   const focusStatus = focusId ? model.statuses[focusId] : undefined;
   // The playbook runs only for a work item that names its campaign (a signal); for any other run
   // it is drawn as the twin's knowledge and nothing on it moves.
@@ -392,6 +392,8 @@ function Firm({ twin, model, askTool, runId, runs, startedTs }: { twin: TwinMemo
     ? "todo"
     : !answered
       ? "on"
+      : model.check?.yesNo
+        ? model.check.read === "yes" ? "done" : model.check.read === "no" ? "blocked" : "unknown"
       : focusStatus === "ready" || focusStatus === "live"
         ? "done"
         : focusStatus
@@ -764,8 +766,8 @@ function AdobeSide({ model, mock, twin }: { model: StageModel; mock: boolean; tw
             </>
           ) : (
             <div className="tw-text">
-              {answerLines.slice(1, 5).map((l, i) => (
-                <p key={i}>{mask.clip(l, 120)}</p>
+              {(model.check?.yesNo ? sentences(last.answer ?? "").slice(1, 4) : answerLines.slice(1, 5)).map((l, i) => (
+                <p key={i}>{mask.clip(l, model.check?.yesNo ? 170 : 120)}</p>
               ))}
             </div>
           )}

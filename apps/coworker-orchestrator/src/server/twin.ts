@@ -27,6 +27,8 @@ export interface TwinPlaybook {
   steps: string[];
   /** The step that needs approval status, which the twin gets from Coworker. */
   needsApprovalStatus?: number;
+  /** Steps a run checks with a yes or no from Coworker: the work item's trigger source, and the step. */
+  checks?: Record<string, number>;
 }
 export interface TwinMemory {
   firm: string;

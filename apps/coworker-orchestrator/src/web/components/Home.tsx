@@ -80,10 +80,10 @@ export function Home({ health }: { health?: Health }) {
           <Card title="1. Pick a work item" right={<span className="muted small">a trigger: ticket, webhook or form</span>}>
             <div className="inbox">
               {samples.map((s) => (
-                <button key={s.name} className={cx("ticket", picked === s.name && "selected", s.trigger.source === "twin:calendar" && "twin")} onClick={() => pick(s)}>
+                <button key={s.name} className={cx("ticket", picked === s.name && "selected", !!s.trigger.source?.startsWith("twin:") && "twin")} onClick={() => pick(s)}>
                   <span className="ticket-ref">
                     {s.trigger.ref ?? s.name}
-                    {s.trigger.source === "twin:calendar" && <span className="ticket-tag">digital twin</span>}
+                    {!!s.trigger.source?.startsWith("twin:") && <span className="ticket-tag">digital twin</span>}
                   </span>
                   <span className="ticket-title">{s.goal}</span>
                   <span className="ticket-meta">{s.trigger.requester ?? "sample"}</span>

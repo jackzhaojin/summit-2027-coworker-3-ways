@@ -25,6 +25,8 @@ export interface TwinPlaybook {
   name: string;
   steps: string[];
   needsApprovalStatus?: number;
+  /** Steps a run checks with a yes or no from Coworker: the work item's trigger source, and the step. */
+  checks?: Record<string, number>;
 }
 export interface TwinMemory {
   firm: string;
@@ -116,6 +118,29 @@ export function readyCountClaimed(text: string): number | undefined {
   return undefined;
 }
 
+/** The sentences of an answer, without markdown, headings and tables, in order. */
+export function sentences(text: string): string[] {
+  return plain(text)
+    .split(/\r?\n/)
+    .filter((l) => l.trim() && !/^\s*(#|\|)/.test(l))
+    .map((l) => l.replace(/\*\*|`|^\s*[-*]\s+/g, "").trim())
+    .flatMap((l) => l.split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/))
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+/**
+ * What an answer says to a yes or no question, from its opening sentence only. "Yes, but it is not
+ * published" is a no: the step is not done. Anything that does not open with a clear yes or no is
+ * left undefined, and nothing on the stage is ticked or coloured from it.
+ */
+export function yesOrNo(text: string): "yes" | "no" | undefined {
+  const first = (sentences(text)[0] ?? "").toLowerCase();
+  if (/^(no\b|not yet\b|there is no\b|there isn't\b|there's no\b)/.test(first)) return "no";
+  if (/^yes\b/.test(first)) return /\bnot (yet )?published\b|\bunpublished\b|\bdraft\b/.test(first) ? "no" : "yes";
+  return undefined;
+}
+
 /** People named in a text, by their full name. */
 export function namedPeople(text: string, people: TwinPerson[]): string[] {
   const t = plain(text);
@@ -182,6 +207,8 @@ export interface StageModel {
   readyIds: string[];
   headline?: string;
   litPeople: string[];
+  /** The playbook step this run is about. A yes or no step also has what Coworker's answer says. */
+  check?: { step: number; name: string; yesNo: boolean; read?: "yes" | "no" };
   learned?: string;
   failed?: string;
 }
@@ -254,12 +281,21 @@ export function stageModel(view: RunView, twin: TwinMemory | undefined): StageMo
   const claimed = answered.length ? readyCountClaimed(answered[answered.length - 1]!.answer!) : undefined;
   const readCount = Object.values(statuses).filter((s) => s === "ready").length;
   if (claimed !== undefined && claimed !== readCount) statuses = {};
+  const focus = focusOf(view, twin);
+  // Which step of the playbook this run is about, by the work item's source. A yes or no step is
+  // read from the opening of Coworker's last answer, and can only hold back the campaign it is about.
+  const pb = twin?.playbooks[0];
+  const yesNoStep = pb?.checks?.[view.request?.trigger.source ?? ""];
+  const step = yesNoStep ?? pb?.needsApprovalStatus;
+  const read = yesNoStep !== undefined && answered.length ? yesOrNo(answered[answered.length - 1]!.answer!) : undefined;
+  const check: StageModel["check"] = pb && step !== undefined ? { step, name: pb.steps[step] ?? "", yesNo: yesNoStep !== undefined, read } : undefined;
+  if (check?.yesNo) statuses = focus && read === "no" ? { [focus.campaign.id]: "blocked" } : {};
   const allRead = ids.length > 0 && ids.every((id) => statuses[id]);
   const readyIds = (twin?.calendar ?? []).filter((c) => statuses[c.id] === "ready").map((c) => c.id);
   const answerText = calls.map((c) => c.answer ?? "").join("\n");
-  const litPeople = twin ? namedPeople(answerText, twin.people) : [];
+  // On a yes or no step the twin itself says whom to tell: it knows the people, Coworker does not.
+  const litPeople = twin ? namedPeople(check?.yesNo ? (view.outcome?.summary ?? "") : answerText, twin.people) : [];
   const learned = view.memory.filter((m) => m.source === "coworker").at(-1)?.fact;
-  const focus = focusOf(view, twin);
   const failed = view.finished && !view.finished.ok ? view.statusDetail ?? `The run ended: ${view.finished.status}` : undefined;
 
   const firstLine = (s: string) =>
@@ -269,6 +305,8 @@ export function stageModel(view: RunView, twin: TwinMemory | undefined): StageMo
       .find((l) => l && !/^\|/.test(l)) ?? "";
   const headline = allRead
     ? `${readyIds.length} of ${ids.length} campaigns ${readyIds.length === 1 ? "is" : "are"} ready to launch`
+    : answered.length && check?.yesNo
+      ? clip(sentences(answered[answered.length - 1]!.answer!)[0] ?? "", 96)
     : answered.length
       ? clip(firstLine(answered[answered.length - 1]!.answer!), 70)
       : undefined;
@@ -333,6 +371,8 @@ export function stageModel(view: RunView, twin: TwinMemory | undefined): StageMo
         ? [{ em: "Coworker is working", tone: "red" }, " inside Adobe, with its own skills and tools."]
         : last?.suspended
           ? ["Coworker has a question ", { em: "only a person can answer" }, ". The twin passes it on, word for word."]
+          : check?.read
+            ? [`Coworker answered in ${secs(last?.durationMs)}. ${check.name}: `, { em: check.read === "yes" ? "yes" : "not yet" }, "."]
           : allRead
             ? [`Coworker answered in ${secs(last?.durationMs)}. `, { em: `${readyIds.length} of ${ids.length}` }, " campaigns are ready to launch."]
             : [`Coworker answered${last?.durationMs !== undefined ? ` in ${secs(last.durationMs)}` : ""}. `, { em: "The twin reads the answer." }];
@@ -360,6 +400,7 @@ export function stageModel(view: RunView, twin: TwinMemory | undefined): StageMo
     readyIds,
     headline,
     litPeople,
+    check,
     learned,
     failed,
   };

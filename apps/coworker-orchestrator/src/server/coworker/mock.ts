@@ -233,6 +233,10 @@ export class MockCoworkerBrain {
       return done(glue("Thanks, continuing with your answer.") + "# Noted\n\nI used your answer and finished the request.");
     }
 
+    // Is a page there, and is it published: a yes or no from AEM, opened with the no.
+    if (/\bpage\b[^.]*\bpublished\b/.test(msg)) {
+      return done(glue("I'll look through the site's pages.") + "No. Your site has no page for that campaign, as a draft or published. I searched all 24 pages of the site by title and name, and nothing matched.");
+    }
     // Campaign approval status, as Coworker answers it through the campaign-approvals plugin.
     if (has(msg, "campaign approval", "approved and ready", "ready to launch", "approval status")) {
       return done(glue("I'll check the campaign approvals plugin.", "Reading the status of every campaign, read only.") + approvalsAnswer());

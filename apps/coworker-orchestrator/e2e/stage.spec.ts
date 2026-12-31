@@ -391,3 +391,22 @@ test("a live mock run on the stage: followed live, waits for a person, then stay
   const read = Object.fromEntries(await page.locator(".tw-camp").evaluateAll((els) => els.map((e) => [e.getAttribute("data-id"), e.getAttribute("data-status")])));
   expect(read).toEqual(EXPECTED);
 });
+
+test("a page check on the stage: one yes or no step, read from Coworker's opening words, and only its campaign is held back", async ({ page }) => {
+  await page.goto("/");
+  test.skip(!(await hasClaudeToken(page)), "needs a Claude token");
+  const sample = (await (await page.request.get("/api/samples")).json()).find((s: { trigger: { source?: string } }) => s.trigger.source === "twin:pages");
+  const { runId } = await (
+    await page.request.post("/api/runs", { data: { goal: sample.goal, context: sample.context, trigger: sample.trigger, coworker: "mock", coworkerActions: "allow" } })
+  ).json();
+  await openStage(page, runId);
+  await expect(page.locator(".st-viewport")).toHaveAttribute("data-beat", "done", { timeout: 180_000 });
+  // The step this work item is about is marked as not done, and no other step is.
+  await expect(page.locator('[data-step="gate"]')).toHaveClass(/blocked/);
+  await expect(page.locator('[data-step="gate"]')).toContainText("Pages published");
+  await expect(page.locator(".tw-step.done")).toHaveCount(0);
+  await expect(page.getByTestId("answer").locator("h3")).toHaveText(/^No\b/);
+  // Coworker spoke about one campaign, so one is coloured.
+  const read = await page.locator(".tw-camp").evaluateAll((els) => els.filter((e) => e.getAttribute("data-status")).map((e) => `${e.getAttribute("data-id")} ${e.getAttribute("data-status")}`));
+  expect(read).toEqual([`${sample.trigger.ref} blocked`]);
+});

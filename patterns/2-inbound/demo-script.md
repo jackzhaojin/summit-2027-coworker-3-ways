@@ -3,7 +3,7 @@
 About 5 minutes, in two halves of the same idea. **Why it matters:** people already work in an AI. With Coworker connected, Adobe's marketing know-how becomes something that AI can use, and nobody has to learn another screen.
 
 - **2A, a person's AI:** a marketer asks in **ChatGPT**, and ChatGPT asks Coworker.
-- **2B, the company's AI:** the **digital twin** notices a launch is close and asks Coworker by itself. Coworker is the twin's coworker too.
+- **2B, the company's AI:** the **digital twin** notices a launch is close and asks Coworker by itself whether the page is ready. Coworker is the twin's coworker too.
 
 State on 2026-12-30: 2A **ran live** end to end. 2B **ran live** the same day, on Adobe's renamed tool. See [what works today](../../docs/2026-12-30-what-works-today.md).
 
@@ -34,12 +34,15 @@ Typing `@` also lists files from your ChatGPT library. Type the full `@Adobe CX`
 
 ## 2B: the flow with the digital twin (about 2.5 minutes)
 
+The twin asks about something that is **in Adobe**: a page. Coworker answers it with its own skills. None of our MCP servers take part; that story belongs to [demo 3](../3-outbound/demo-script.md). (Jack, 2026-12-31: "we really wanna separate that out.")
+
 | # | Say | Do | You should see |
 |---|---|---|---|
-| 1 | "Now nobody asks. This is the company's own AI. It knows the calendar, the people and the playbooks, and it sees a launch is a week away." | Open the stage: `http://127.0.0.1:4280/#/stage/<run-id>`, first beat | The firm on the left, Adobe on the right, nothing coloured yet |
-| 2 | "It doesn't know what's approved. So it asks its coworker." | Next beats | The call crosses the gate |
-| 3 | "Only now does it know." | Next beat | The calendar coloured from Coworker's answer |
-| 4 | "And in Adobe, it looks like any other chat." | **Open the same chat in Coworker** | The twin's question in Coworker's own screen |
+| 1 | "This is the company's own AI. It knows the calendar, the people and the playbooks. A launch is days away, so there's a job waiting." | On the home page pick **TS-102, Check the launch page** | The work item, with the twin's playbook in Details |
+| 2 | "I read what it's been told, I set it to ask me first, and I start it." | **Live**, **Ask me before each Coworker turn**, **Start the run** | The run page, planning |
+| 3 | "It can't see Adobe. So it asks its coworker, and I see the exact question first." | Read it, then **Approve this call** | The question, word for word |
+| 4 | "Now Coworker looks through the site. That's its job, and it knows how." | **Open on the stage** | The call crosses to Adobe; about a minute |
+| 5 | "No page. Six days to go. And the twin knows who to tell." | Wait for the answer | Step 3 of the playbook marked, the campaign held back, the owner's name lit |
 
 Start the app with `npm start` in `apps/coworker-orchestrator`. The recorded run needs no sign-in. A live run needs `npm run adobe:login -- --server coworker` on the day (the sign-in had expired after 26 days), and `AEM_MCP=off` unless you also sign in to AEM.
 

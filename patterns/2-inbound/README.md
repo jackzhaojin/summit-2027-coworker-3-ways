@@ -7,6 +7,8 @@ An external enterprise AI orchestrates the work and calls Coworker as an MCP or 
 - **2A, a person's AI.** Someone asks in **ChatGPT**, which uses Coworker through Adobe's own plugin. No code. **Works live** (2026-12-30), all the way through Coworker to our approvals server.
 - **2B, the company's AI.** The **digital twin** below. An event starts it, nobody asks, and Coworker is its coworker.
 
+Pattern 2 stops at Coworker: it answers from what is in Adobe. Coworker reaching out to systems outside Adobe is [pattern 3](../3-outbound/README.md), and the demos keep the two apart.
+
 The [demo script](demo-script.md) shows both in about 5 minutes. What was tested: [what works today](../../docs/2026-12-30-what-works-today.md).
 
 ## The vision (v0.2.0)
