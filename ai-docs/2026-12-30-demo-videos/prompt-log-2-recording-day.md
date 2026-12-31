@@ -10,3 +10,5 @@
 6. **What was written is not word for word what the plan showed.** Coworker moved a few words of the paragraph because the plan's sentence failed one more check. It said so without being asked, and the film says it.
 7. **Did anything else change?** A read-only question in a fresh chat: one page changed in 24 hours, ours. The same answer called the page published. It is not: AEM's pages API has no publish record for it, its public address answers 404, and the "Activate" stamp is dated December 5 and came with the page it was copied from.
 8. **2A** was one temporary chat in ChatGPT: 1 min 14 s, five approved pictures.
+9. **Five films by 11:20 AM.** Asked whether the hype film should show the approved change, Jack said: "Show the change".
+10. **No uploads for now.** Jack turned the Drive sync off and asked for nothing to be uploaded until he says so. The new version was made on his Mac alone.

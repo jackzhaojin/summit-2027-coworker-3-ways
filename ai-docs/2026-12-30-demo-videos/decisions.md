@@ -27,3 +27,5 @@
 - **The page is found by its title, not its address.** Coworker needs an address or a site name otherwise, and neither can be shown.
 - **Way 3 tells what failed.** The legal agent was too slow in two of three tests that morning, so the film has a part on it. It also says that our servers have no sign-in and that a real one needs it. Claude.
 - **Private data is checked by reading the text off every second of a take**, not by looking at small pictures. It missed a chat's thread number at first, because bare numbers were not on its list; they are now.
+- **The hype film shows the change** (v0.3.3). Jack: "Show the change". Way 1's page beat is now our own test page, from the check to the change to the check again, and not the sample homepage, so that one page tells the whole story. "I say yes" is Jack's yes; the proof scene says a Claude session typed and clicked.
+- **Pictures in the hype film replace each other in one step.** A dissolve laid one screen of text over another for a third of a second. Claude, from Jack's earlier note on transitions.
