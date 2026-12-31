@@ -1,11 +1,11 @@
 # Demo 2 script: your AI uses Coworker
 
-About 5 minutes, in two halves of the same idea. **Why it matters:** people already work in an AI. With Coworker connected, Adobe's marketing know-how becomes something that AI can use, and nobody has to learn another screen.
+About 6 minutes, in two halves of the same idea. **Why it matters:** people already work in an AI. With Coworker connected, Adobe's marketing know-how becomes something that AI can use, and nobody has to learn another screen.
 
-- **2A, a person's AI:** a marketer asks in **ChatGPT**, and ChatGPT asks Coworker.
+- **2A, a person's AI:** a marketer asks in **ChatGPT**. ChatGPT reads the brief on their calendar, asks Coworker for approved pictures, and leaves a draft in their Gmail.
 - **2B, the company's AI:** the **digital twin** notices a launch is close and asks Coworker by itself whether the page is ready. Coworker is the twin's coworker too.
 
-State on 2026-12-31: 2A **ran live** end to end on 2026-12-30. 2B **ran live** with the page question on 2026-12-31. See [what works today](../../docs/2026-12-30-what-works-today.md).
+State on 2026-12-31: 2A **ran live** end to end, with the calendar and Gmail, on 2026-12-31. 2B **ran live** with the page question on 2026-12-31. See [what works today](../../docs/2026-12-30-what-works-today.md).
 
 ## Set up ChatGPT once
 
@@ -19,21 +19,35 @@ ChatGPT says it may share relevant chats and memories with the plugin. For a rec
 
 On a Team or Enterprise plan an administrator must approve the plugin first. In **Claude** the steps are Customize > Connectors > Adobe CX Enterprise Coworker > Connect; we have not completed that one.
 
-## 2A: the flow in ChatGPT (about 2.5 minutes)
+## 2A: the flow in ChatGPT (about 2 minutes)
 
-One question, shown slowly from start to finish. ChatGPT asks Coworker, Coworker looks in Adobe, and nothing else takes part. (Jack, 2026-12-31: ChatGPT using Adobe, "not do more than that ... we need to go slow on it.")
+One request, and three plugins: **Google Calendar** has the brief, **Adobe CX Enterprise Coworker** has the approved pictures, **Gmail** gets the draft. It shows what an AI you already have open is good for: it brings your own things and Adobe's together. (Jack, 2026-12-31: "demonstrate some value in doing work in chat gpt", "in my case maybe use my email or calendar". This replaces the shorter flow that only asked for pictures.)
+
+Connect Gmail and Google Calendar in ChatGPT's Plugins page first. Then put one event on the calendar, next week, private, with no guests, and this in its description:
+
+```text
+The brief
+- For: newsletter subscribers
+- Say: our new spring roast is here. A bright, balanced cup for a quiet morning.
+- Pictures: two approved ones from our Adobe library. One for the top, one smaller.
+- No discount in this one. Nothing in the pictures may promise one.
+- Tone: warm and short, under 80 words.
+- Button: Shop the spring roast
+```
 
 | # | Say | Do | You should see | State |
 |---|---|---|---|---|
-| 1 | "I'm in ChatGPT, like every morning. This is Adobe's own plugin, and I connected it once." | Show the plugin's page | **By Adobe Inc.**, and that it is connected | **run** |
-| 2 | "I need pictures for a spring email. I'm not opening Adobe, I just pick the plugin." | New chat, sidebar closed. Type `@Adobe CX` and pick **Adobe CX Enterprise Coworker** | The plugin's name in the message box | **run** |
-| 3 | "And I ask in my own words." | "find approved coffee lifestyle images in our AEM asset library that would work for a spring launch email. Show me the best five. Read only, please don't change anything." | "Opened CX Enterprise Coworker" | **run** |
-| 4 | "Coworker is searching our library now. It knows what approved means there. ChatGPT doesn't." | Wait. It took 1 min 24 s, so in a recording show the clock and say how fast it plays | The answer starts | **run** |
-| 5 | "Five approved images, in Adobe's own panel, inside the chat. I tick the ones I want and keep going." | Point at the panel | Five images to tick, and "Nothing was changed" | **run** |
+| 1 | "The launch is on my calendar, and the brief is in the event." | Open that one event | The brief | **run** |
+| 2 | "I pick three things. My calendar, Adobe's Coworker, and my Gmail." | New chat. Type `@Google Calendar`, `@Adobe CX` and `@Gmail`, and pick each | Three plugin names in the message box | **run** |
+| 3 | "Then I just say what I want." | "Our spring roast launch is on my calendar next week, with the brief in it. Read that one event. Ask Coworker for approved coffee pictures in our AEM library that fit it, read only, and pick two. Then write the email and save it as a draft in my Gmail, with no recipient. Don't send anything. Keep your answer short." | "I'll read the launch event, find two approved AEM images..." | **run** |
+| 4 | "Coworker knows which pictures are approved. ChatGPT doesn't." | Wait. It took 1 min 49 s | The clock, then Adobe's panel | **run** |
+| 5 | "Look at what it picked for the top. My brief said a quiet morning." | Read its reasons | A main picture and a smaller one, a check for discounts, and that it cannot confirm usage rights | **run** |
+| 6 | "The email is in my Gmail. Nobody is in the To line, and nothing was sent." | Open the draft in its own window: hold Shift and click the full screen icon | The email with both pictures | **run** |
 
-The images are stock photos from the trial, one with a person. In a recording, cover the pictures and say so.
-
-Typing `@` also lists files from your ChatGPT library. Type the full `@Adobe CX` quickly, or clear the library first.
+- The pictures are Adobe's sample library. Show them. (Jack, 2026-12-31: "stop covering".)
+- Typing `@` also lists your own files and contacts, and Google Calendar's side panel can show a map with your addresses. Close or hide both before you record. Look at the window first.
+- ChatGPT may ask for permission before it uses a plugin. Read what it wants to send, then allow it once.
+- The panel had twelve pictures, although an earlier try asked for five. The answers differ from run to run.
 
 ## 2B: the flow with the digital twin (about 2.5 minutes)
 

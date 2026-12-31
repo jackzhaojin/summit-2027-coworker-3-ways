@@ -40,3 +40,6 @@ The scripts named here are with the films, on Jack's Drive (`films/2026-12-30-de
 - **Look for the old look in the finished film.** `leftover.py` counts pixels of the old colours outside the recordings, twice a second. Run on the last draft it finds them, so a clean result means something.
 - **A fade from a dark card to a white one passes through grey, and its words go.** The film's own checks do not see it. A wipe keeps them readable on every frame.
 - **Do not cut footage again when only the frame round it changes.** `fit.py` now remembers what each cut was made from.
+- **Do not ask whether to cover something. Show it, or keep it out of the shot.** A cover box is the first thing a viewer sees. What must not be shown is left out while recording (close the panel, use a small window of its own) or cut out afterwards. `fit.py` has "skip" for that, and the end card says that something was cut.
+- **Look at a still of the exact window before recording somebody's own apps.** Side panels and menus hold private things that have nothing to do with the task.
+- **An AI demo is worth more when it starts and ends in the person's own tools.** "Find five pictures" became "the brief is on my calendar, the draft is in my inbox", with the same plugin in the middle.

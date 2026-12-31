@@ -16,7 +16,7 @@
 - **The hype film's parts open on one map**, the same picture each time, and only the light moves. No thumbnails, nothing scaled, nothing cropped. Claude's design, on Jack's word to replace the old one.
 - **No camera moves in the hype film.** Each capture is cropped once, at an empty line of the page. Claude, from Jack's note on clipping.
 - **The hype film is v0.3.1**: a remake of v0.3.0 with no new release behind it, as with v0.2.1.
-- **Stock photos are covered in every film**, and the film says so. Jack.
+- ~~Stock photos are covered in every film, and the film says so. Jack.~~ Replaced the same day: see "Nothing of Adobe's is covered" below.
 - **Way 1's Approve may be clicked by an AI session**, for one plan on our own unpublished test page. Jack: "Click Approve for me". It holds only if the plan covers that page's heading, paragraph and button, and publishes nothing. The film says that an AI session clicked.
 - **Real recordings only.** A page rebuilt from its saved HTML is not one. Claude, from Jack's standing direction.
 
@@ -39,3 +39,7 @@
   - Each demo has one thin line along the bottom, a piece for each part, that fills in red.
   - In the hype film red also marks what failed, as in the example film. This is not the rule of the app's theme, where red never means failed. The app and its theme are unchanged, so its gold and mint still show inside the recordings of way 2B.
 - **Replaced versions leave the Drive folder.** Jack: "delte some intermediate versions we worked on today and yesterday". Only the newest of each film stays there; the older ones are still in the working folder on his Mac.
+- **Nothing of Adobe's is covered, photos included.** Jack, on the covered photos in way 2A: "ok - this is a 2nd time on this - stop covering", and "check all the videos". The covers came from a question a Claude session had asked him the night before. All films were searched for cover boxes. The photos are back in way 2 and the hype film. In way 1 the seconds with account numbers, the server's address and an email address are cut out instead of covered, the name of a brand check is no longer hidden, and the test site's name was put back from the same chat, opened again. The rule for this public repo has not changed: no ids, hosts or site names here.
+- **Way 2 is one film**, ChatGPT first and then the digital twin. Jack: "group 2A and 2B in a single mp4", "so it's just hype, 1, 2, and 3".
+- **ChatGPT brings the person's own things.** Jack asked for something of the company's in ChatGPT, a skill, an MCP server or a plugin, and then: "in my case maybe use my email or calendar". So the brief is a calendar event, and the result is a Gmail draft. The event, the brief and its words are made up by Claude. No MCP server of ours takes part, so the ways stay apart.
+- **A permission card is cut, not shown,** if ChatGPT shows one while recording. Jack chose that. In the take that was used, none came.
