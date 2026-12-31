@@ -53,7 +53,8 @@ const idPattern = (id: string) => new RegExp(`(^|[^A-Za-z0-9-])${id.replace(/[.*
 
 /** What one line says about a campaign, or undefined when it does not say. */
 function classifyLine(line: string): ReadStatus | undefined {
-  const l = line.toLowerCase();
+  // "no open blockers" and "nothing blocking launch" say that it is not held back.
+  const l = line.toLowerCase().replace(/\b(?:no|0|zero|without(?: any)?|nothing)\s+(?:open\s+|known\s+|other\s+)?(?:block(?:ers?|ing)|pending)\b/g, " ");
   if (/\blive\b|already launched/.test(l)) return "live";
   if (/changes? requested/.test(l)) return "changes";
   if (/\bdraft\b/.test(l)) return "draft";
