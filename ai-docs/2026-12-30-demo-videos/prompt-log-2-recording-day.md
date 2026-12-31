@@ -17,3 +17,4 @@
 13. **The brand rules are read only here.** Looked at through both entrances and in Jack's own org, which has no Coworker. The page's own state says read and evaluate yes, manage no. Jack: "if we don't have access we'll note it as a lmitation".
 14. **A skill instead**, from 12:26 to 12:41 PM: the good email checked, the skill added, the same email checked again, one sentence added, checked again. An AI session did the clicking and typing in Jack's signed-in browser. The skill is in his account; nothing else in Adobe changed.
 15. **The ending.** Jack, on the hype film: "just don't mention that ... It's not mocked up. It's we're still using the real Adobe."
+16. **The other three films.** Asked whether the line about an AI session should go there too, Jack said: "Yes, all three". Ways 2A, 2B and 3 got one new closing line each, and "Sample data" on the end card.
