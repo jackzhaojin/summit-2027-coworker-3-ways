@@ -6,6 +6,8 @@ As of 2026-12-30, 7 PM, US Eastern.
 
 Four first drafts are rendered, take 1 of 2026-12-30. They are on Jack's Drive with the talk, in `Professional/Talks/2027/2027-03-adobe-summit-skill-exchange/films/2026-12-30-v0.3.0-drafts/`. That folder holds `release/` (films, captions, thumbnails), `reports/` and `source/`, and a README.
 
+**2026-12-31:** the three takes of the hype film v0.3.0 were removed from that Drive folder on Jack's word, because v0.3.6 replaces them. They are still in the working folder on his Mac. The three way films and the notes beside them are still on Drive.
+
 | Film | Length | Gate | Frame scan |
 |---|---|---|---|
 | Way 1: Coworker on its own | 3:55.8 | 37 of 37 | 118 frames, nothing found |
