@@ -11,7 +11,7 @@ As of 2026-12-31, about 11:20 AM, US Eastern.
 | **Way 2B, the digital twin: v1.0.0 draft 3**, 3:38 | draft 2 with the credit on its end card, nothing else changed; the same checks passed |
 | **Way 3, Coworker asks your company: v1.0.0 draft 2**, 5:01 | the same checks passed; 18 outlines, none moving |
 | **Hype film v0.3.2**, 3:36 | v0.3.1 with the credit on its end card. The film skill's gate: 37 of 37, after the end card was allowed four more words for the credit. Compared with v0.3.1 twice a second: only the end card differs. The empty-screen scan still names two short moments (2:51 and 3:10), the picture is there in both |
-| Every voice clip | transcribed and compared with its line: no wrong word, only spellings |
+| Every voice clip | transcribed and compared with its line: the same words but for spellings, and six small ones a transcript hears otherwise ("a check" as "to check", "name" as "named"). A person should listen for those: the lines that start at 1:11, 1:19, 1:47, 2:10 and 2:42 in Way 1, and at 3:12 in Way 3 |
 | Private data | the text of every second of the five finished films was read: nothing |
 | The twin's page check in the story app | 158 tests and 19 browser tests before the first commit; the changed browser test again before the second |
 | The Coworker setup, written down | [the public guide](../../patterns/1-out-of-the-box/coworker-setup.md) |
