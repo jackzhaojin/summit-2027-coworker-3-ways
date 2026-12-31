@@ -16,8 +16,12 @@ Films stay out of git. They are on Jack's Drive with the talk, in `films/2026-12
 ## Drafted, waiting on Jack
 
 - **Way 1's talk track** (8 parts, 3:18 at the voice's pace before the waits). To be read out loud first.
-- **A clean browser to record in.** Way 1, 2A and 3 need Adobe and ChatGPT signed in. Jack signs in once in a separate Chrome profile (`.browser-profile/`, never in git), and the recorder uses that window. Not tried yet.
+- **Recording Way 1, 2A and 3.** Jack asked the lead session to record Way 1 and Way 3 ("You record them"), in a separate signed-in Chrome profile (`.browser-profile/`, never in git). Way 2A, ChatGPT, is not recorded with an automated browser: Jack was asked to screen-record it.
 - **The Approve click in Way 1**, on our own unpublished test page. It is Jack's.
+
+## Known flaw in Way 2B draft 1
+
+- At about 0:35 the outline on the work item stays up while the page scrolls, so it cuts across the Details text. The lead session found it. The recording plays at 1.7x there, and the outline's end was timed for real speed. Fix in the next draft: end the outline before the scroll.
 
 ## Next, in order
 
