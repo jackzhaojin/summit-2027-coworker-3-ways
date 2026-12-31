@@ -49,3 +49,16 @@ While the first renders ran, the lead session corrected two footage facts. The f
 - **Cover more in Way 1.** The plan's first question and the plan table show the sample site's subscription product name, and one table row holds the brand name in a promo code. The covering pass now reads for the product names too, and every capture was covered and read again.
 
 The lead also set working defaults for the questions Jack has not answered: whole ways, no stage cut yet, Way 1 on the covered coffee brand, and no stock photos. For the last of these, "Say or draw 'five approved images', and mark it as a drawing". Way 2 got that beat as a drawing. The order to finish in is Way 1, Way 3, Way 2, then the hype film, since only Way 1 may still need footage from the trial org before access ends around January 3.
+
+## Jack's first notes, on the hype film
+
+Jack watched the hype film and wrote: "I like the progress, like table of content was shifting. Way 1, way 2, way 3, like all the boxes are empty. And then when you try to highlight things ... you're drawing squares, they're not the right size. Often they're cutting over things and stuff like that. Like take another pass at the hype video."
+
+Take 2 of the hype film changes two things:
+
+- **The strip of parts shows each part.** Each frame holds a small picture of its part:
+  - for the ways, a capture;
+  - for the idea, the proof and the end, a still of the film's own animation.
+
+  The last frame of the scene before shrinks into its place in the strip.
+- **Highlights are a spotlight instead of boxes drawn over the text.** The screen dims around what the voice names. A thin outline sits clear of the letters: a word space to each side and half a line's gap above and below. The spotlight moves to the next thing as it is named, instead of boxes piling up. Two outlines that still cut across text were made to fit their whole line or card.

@@ -13,6 +13,13 @@ Four first drafts are rendered, take 1 of 2026-12-30. They are on Jack's Drive w
 | Way 2: your AI uses Coworker | 4:05.4 | 37 of 37 | 123 frames, nothing found |
 | The hype film | 3:36.6 | 37 of 37 | 108 frames, nothing found |
 
+**Take 2 of the hype film**, from Jack's first notes, is beside take 1 in `release/` as `2026-12-30-coworker-3-ways-hype-v0.3.0-take2.mp4` (3:36.6):
+
+- the strip of parts shows each part's picture;
+- highlights are a spotlight that clears the words.
+
+Its gate passes 38 of 38. The frame scan has one hit at 2:00, which is noise: the end card's repo address, shrunk into the strip's "Next" box, came back from text recognition with an "@" in it. I looked at the frame at full size to confirm. The spotlight and strip changes are in the shared builders, but the three way films are still take 1; they pick the changes up when rebuilt.
+
 How they were made and checked:
 
 - **The film skill's gate** (project-story-video) passes on each render. It checks sound, captions, scene seams, words on screen, the music against the voice, and a speech model's transcript against the script.
