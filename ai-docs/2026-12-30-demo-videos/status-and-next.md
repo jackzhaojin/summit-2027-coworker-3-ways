@@ -1,8 +1,8 @@
 # Status and next: the demo videos
 
-As of 2026-12-31, about 6:57 PM, US Eastern.
+As of 2026-12-31, about 6:59 PM, US Eastern.
 
-**This round is closed.** Jack, 2026-12-31: "ok i think we're good for this round". Nothing is rendering or half done. The films are still drafts: he has not said that he watched all four to the end, and none of them is published. A next round starts from his notes on them.
+**This round is closed.** Jack, 2026-12-31: "ok i think we're good for this round". Nothing is rendering or half done. He watched all four films: "i think we're good for now, we'll need a stronger narrative, but it's really good tech is working". So the tech is proved and the story is the next job. The films are still drafts, and none of them is published.
 
 **There are four films now:** the hype film, way 1, way 2 and way 3. Way 2 holds both ChatGPT and the digital twin.
 
@@ -38,7 +38,7 @@ The morning's takes were read by text recognition, a frame a second, for ids, ho
 - **Limitation:** the trial account cannot add or edit brand rules, checks or policies, only read them and run checks. Jack is having an email written to Adobe. If the permission comes, the same rule goes in beside Adobe's rules: [the setup guide](../../patterns/1-out-of-the-box/coworker-setup.md#5-our-own-rule-tasting-notes-are-not-ingredients) has the fields, and the prompt that lets an AI put everything back in a new org.
 - No film says who typed any more. The end cards say "Sample data" where they said "Made up".
 
-1. Jack watches the four films and says what to change. No session can hear them, and he has not said that he watched any of them to the end. The checks measure; they do not hear. He has not seen the wording, the credit line, or the two parts of Way 3 about what goes wrong and who may call a server.
+1. **A stronger narrative.** This is what Jack wants from the next round. He has not said yet what is weak, or in which film, so ask him first. Start from the story and the script, not from new recordings. If the new story needs a shot of this Adobe org, it has to be recorded before the trial ends (next point).
 2. The takes cannot be made again after the trial ends, around January 3. Anything else that has to show this org is recorded before that. The recordings are on Jack's Drive, `films/2026-12-30-demo-drafts/source/recordings-2026-12-31/`.
 3. Give what was learned back to the skills: [skill-notes.md](skill-notes.md).
 4. The hype film's way 2 still shows the older, single question in ChatGPT. The calendar and Gmail story could replace it in a next version.

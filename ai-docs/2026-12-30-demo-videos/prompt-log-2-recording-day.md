@@ -25,3 +25,4 @@
 21. **What nearly went wrong while recording.** Google Calendar's side panel showed private addresses, and one screenshot caught another tab of Jack's browser. Both pictures were deleted at once, and neither was in a recording. Look at a window before recording it.
 22. **Four films.** "Since we're re-rendering - group 2A and 2B in a single mp4", "so it's just hype, 1, 2, and 3".
 23. **The round is closed.** "ok i think we're good for this round - can you make a note in the repo and make sure parent session is updated". What is left is in [status-and-next.md](status-and-next.md).
+24. **Jack watched all four films.** "i did watch all 4 films, i think we're good for now, we'll need a stronger narrative, but it's really good tech is working".
