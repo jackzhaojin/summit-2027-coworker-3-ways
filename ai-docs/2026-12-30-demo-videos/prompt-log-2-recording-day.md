@@ -12,3 +12,8 @@
 8. **2A** was one temporary chat in ChatGPT: 1 min 14 s, five approved pictures.
 9. **Five films by 11:20 AM.** Asked whether the hype film should show the approved change, Jack said: "Show the change".
 10. **No uploads for now.** Jack turned the Drive sync off and asked for nothing to be uploaded until he says so. The new version was made on his Mac alone.
+11. **Why was the brand covered?** Jack: "what made the decision to obscate? my previous 2 demos didn't do this". Traced in the records: Claude sessions made the rule on December 5 and stretched it to the films on December 30. Nobody had asked for it.
+12. **A rule of our own.** Jack asked for three things: our own rule with a reason, "recording needs to show UI on actually adding and saving the rue, and also an example of the rules or claims or whatever we chose applying", and a recording without covers. Also: "all these things needs to survive an adobe reset iwth AI instructions, so opus 5.6 can put it back once we have a new sandbox if needed".
+13. **The brand rules are read only here.** Looked at through both entrances and in Jack's own org, which has no Coworker. The page's own state says read and evaluate yes, manage no. Jack: "if we don't have access we'll note it as a lmitation".
+14. **A skill instead**, from 12:26 to 12:41 PM: the good email checked, the skill added, the same email checked again, one sentence added, checked again. An AI session did the clicking and typing in Jack's signed-in browser. The skill is in his account; nothing else in Adobe changed.
+15. **The ending.** Jack, on the hype film: "just don't mention that ... It's not mocked up. It's we're still using the real Adobe."

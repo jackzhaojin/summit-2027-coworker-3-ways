@@ -99,7 +99,7 @@ The personal skills, plugins and marketplace are ours, and come from this repo. 
 4. Add another document later under **Enterprise Knowledge > Policies > [+ Add Policy](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/ai-in-aem/agents/governance/how-to-import-a-brand-policy)**, as a PDF or a public page. *(docs)*
 5. Under **Domains**, add the site, the asset delivery host and the AEM author host. That is how a page is matched to its brand. *(docs; the three domains were seen)*
 
-Nobody saw an Add or Edit button in the trial, so who may do this in a new org is an open question for its administrator.
+**A limitation, found on 2026-12-31.** Our trial account could not do any of this. It could read every rule and run checks; the buttons to add or edit a brand, a rule, a check or a policy are missing, from Coworker and from Experience Manager's own menu alike. The page decides that from the account's permissions: reading and evaluating were on, and managing was off. Adobe's documentation describes the buttons and does not say which role shows them. Ask the org's administrator for the permission to **manage** brand governance and Experience Context before planning a demo on it.
 
 ### 2. Write the policy so that rules come out of it
 
@@ -145,7 +145,51 @@ Grouped as Coworker groups them, in our words.
 2. **Plugins**: install **Campaign approvals** and **Marketing legal review**. Each brings its skill. They belong to way 3; way 1 needs neither. See [plugins](../../plugins/README.md).
 3. Nothing in Integrations, External Connectors, Memory or Artifacts was set.
 
-### 5. Prove it works
+### 5. Our own rule: tasting notes are not ingredients
+
+*Added on 2026-12-31 as a personal skill, on screen, and it worked the first time.*
+
+The one rule that is ours and not Adobe's. When copy uses a flavor note that is also a common allergen, such as "toasted nuts", it has to say that this is a tasting note and not an ingredient. The story behind it is made up. The full text is in [tasting-notes-rule](../../skills/tasting-notes-rule/SKILL.md), and that file is what survives a reset.
+
+**With the manage permission: beside Adobe's rules.** The field names are Adobe's *(docs)*; the clicks are **not tried**.
+
+| Field | The rule, under Claim Guardrails | The check, under Text Checks |
+|---|---|---|
+| Name | Tasting Notes Are Not Ingredients | Say that tasting notes are not ingredients |
+| Category | Approved Claims | Claims |
+| Rule | When copy uses a flavor note that is also a common food allergen (nuts, milk, chocolate, soy, wheat, sesame), the same piece of copy must say that it is a tasting note and not an ingredient. | Fail copy that uses such a flavor note without saying so. Not applicable when there is none. Never ask for a claim that a product is free of an allergen. |
+| Segments, scope | none, which means Global | Text |
+| Status | Active | Active |
+
+Adding a second policy PDF is the other way in. What that does to the rules already there is not documented, so do not try it first.
+
+**Without it: as a skill.** *(seen: this is what we did)*
+
+1. **Customizations > Skills > + Add skill**. The box takes a .zip, .tar.gz, .tgz or a `SKILL.md`.
+2. Drop the `SKILL.md` on it. There is no Save button: the box closes and the skill is saved.
+3. Open **Personal**. The count goes up by one, and the card **Tasting Notes Rule** says **Uploaded**. Click it, then **View SKILL.md**, to read the rule in Coworker. The red **Remove** button next to it takes it out again.
+
+It works for the person who added it, and it is not a brand rule: Coworker reports it under its own heading and does not count it with the brand checks. A [plugin](../../plugins/README.md) can give a skill to a team.
+
+**Prove it.** Ask for a read-only check of this email, before and after adding the rule:
+
+> Subject: Meet House Blend. Body: Our House Blend is a medium roast with smooth, bold notes of caramel, toasted nuts and fruitiness. Make it part of your morning ritual. Button: Shop House Blend.
+
+Before, on 2026-12-31: 17 passed, 2 failed on style, 2 not applicable, and nothing about allergens from the checks. After, with the same words and no mention of the rule: Coworker loaded **Tasting Notes Rule** by itself, gave the brand checks as before (1 failed, 19 passed), and then **Our own rule: FAIL**, with the two words it found and the one sentence to add. It also refused to call the coffee safe for people with allergies, as the file asks.
+
+Then ask: "Add that one sentence next to the flavor notes, change nothing else, and check the email again. Report only." Our rule passed. The brand checks showed 2 failed and 18 passed: one of them can land either way on the same words, and Coworker said so itself.
+
+### 6. Give this to an AI
+
+Paste this into Claude (Opus 5.6 wrote it for itself) with a browser that is signed in to the new org:
+
+> Read `patterns/1-out-of-the-box/coworker-setup.md` and `skills/tasting-notes-rule/SKILL.md` in this repo. Look at the org first and change nothing: is there an Active brand in Experience Context, how many rules and checks does it have, and does this account see **+ Add Brand**, **+ Add Policy** and a way to edit a check? Tell me how that differs from "What this org held".
+>
+> If there is no brand, stop: Adobe's sample policy is not in this repo, and we need a new org that comes with it or a policy of our own. If the buttons are there, show me the rule and the check from section 5 as you would enter them, and wait for my yes. If they are not, offer the skill, and wait for my yes.
+>
+> Then run the before and after check from section 5, read only. Write down what you saw next to what was expected, and correct this file where the screens have changed.
+
+### 7. Prove it works
 
 Ask these in a new chat and compare. The questions are in the [demo script](demo-script.md).
 
@@ -160,6 +204,6 @@ The counts will differ from run to run and brand to brand. The shape should not.
 
 ## Not saved
 
-- The policy PDF itself. Coworker showed its evidence sentences, not the file.
+- The policy PDF itself. Coworker showed its evidence sentences, not the file, and this account may not download it.
 - The pages and images in AEM.
 - The names of 29 of the 78 plugins. They come with Coworker.
