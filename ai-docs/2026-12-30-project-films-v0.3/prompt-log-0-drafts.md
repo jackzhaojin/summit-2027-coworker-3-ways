@@ -62,3 +62,33 @@ Take 2 of the hype film changes two things:
 
   The last frame of the scene before shrinks into its place in the strip.
 - **Highlights are a spotlight instead of boxes drawn over the text.** The screen dims around what the voice names. A thin outline sits clear of the letters: a word space to each side and half a line's gap above and below. The spotlight moves to the next thing as it is named, instead of boxes piling up. Two outlines that still cut across text were made to fit their whole line or card.
+
+## Take 3 of the hype film
+
+The lead session watched take 2 at full size. It found three highlights that still cut text or hung off the picture:
+
+- Way 1's report line cut the "a" of "as written";
+- the twin's question card cut the "PM" of its time;
+- Way 3's tool list heading hung half off the top when the camera moved down.
+
+The lead asked for those three fixed, and for a check that would have caught them.
+
+What was added:
+
+- **A word reader (`bin/words`).** It gives the box of every word Apple Vision reads in a capture.
+- **Outline fitting.** Each outline is moved into the gaps between words, and takes in a word it mostly holds. Where two lines or two words are too close for an outline to pass between them, it takes in the neighbour, often the whole line.
+- **The check (`check_rings.py`).** For every outline while it is lit:
+  - no edge, and no rounded corner, may run through or touch a word;
+  - it must stay at least 4 px inside the picture the camera shows, tested every tenth of a second.
+
+Run against take 2 as it was built, the check found 16 problems, the lead's three among them. Before fitting, the three spots got their own fixes:
+
+- the report line's outline runs to "as written.";
+- the card's outline takes in its time;
+- the tool list's camera keeps the heading in view;
+- the twin's answer card, whose outlines also hung off the picture, now has the camera pull back to the whole stage.
+
+A last look at every highlight, cropped at full size by `look_rings.py`, found two more problems the check could not see:
+
+- the large rounded corners ran onto letters, so the corner radius dropped to 8 px and the check now counts the corner;
+- two pairs of outlines had grown to cover the same box, so each pair became one.

@@ -20,6 +20,15 @@ Four first drafts are rendered, take 1 of 2026-12-30. They are on Jack's Drive w
 
 Its gate passes 38 of 38. The frame scan has one hit at 2:00, which is noise: the end card's repo address, shrunk into the strip's "Next" box, came back from text recognition with an "@" in it. I looked at the frame at full size to confirm. The spotlight and strip changes are in the shared builders, but the three way films are still take 1; they pick the changes up when rebuilt.
 
+**Take 3 of the hype film** is beside the others in `release/` as `...-hype-v0.3.0-take3.mp4` (3:36.6). It is the one for Jack to watch.
+
+- **The lead session's three spots are fixed**: the report line at 0:49, the twin card's "PM" at 1:51, and the tool-list heading at 2:08.
+- **Every outline is fitted to the gaps between words.** Then `check_rings.py` checks every outline while it is lit: no edge or corner touches a word, and none leaves the picture. It finds nothing in take 3; on take 2 it found 16 problems, the lead's three among them.
+- **Every highlight was looked at at full size** with `look_rings.py`.
+- **Gate**: 38 of 38.
+- **Frame scan**: two hits, at 2:00 and 2:56. Both are the end card's tiny repo address in the strip, read as noise.
+- **The way films**: still take 1, held until Jack says whether he wants the new look there.
+
 How they were made and checked:
 
 - **The film skill's gate** (project-story-video) passes on each render. It checks sound, captions, scene seams, words on screen, the music against the voice, and a speech model's transcript against the script.
