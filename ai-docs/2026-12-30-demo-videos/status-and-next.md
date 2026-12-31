@@ -1,6 +1,8 @@
 # Status and next: the demo videos
 
-As of 2026-12-31, about 5:48 PM, US Eastern.
+As of 2026-12-31, about 6:57 PM, US Eastern.
+
+**This round is closed.** Jack, 2026-12-31: "ok i think we're good for this round". Nothing is rendering or half done. The films are still drafts: he has not said that he watched all four to the end, and none of them is published. A next round starts from his notes on them.
 
 **There are four films now:** the hype film, way 1, way 2 and way 3. Way 2 holds both ChatGPT and the digital twin.
 
@@ -29,16 +31,20 @@ Films stay out of git. They are on Jack's Drive with the talk: `films/2026-12-30
 | **2A**, first take, not used any more | One temporary chat in ChatGPT, five approved pictures in 1 min 14 s | the take |
 | **2A**, 5:06 PM | One request with three plugins: the brief from a calendar event, approved pictures through Coworker, a draft in Gmail. 1 min 49 s | the take, the draft itself, and the chat in Coworker's own list |
 
-Every take was read by text recognition, a frame a second, for the brand, ids, hosts, emails and employers' names: nothing left uncovered.
+The morning's takes were read by text recognition, a frame a second, for ids, hosts, emails and employers' names. The afternoon's three were read the same way: only the presenter's own Gmail address, in the "From" line.
 
 ## Next
 
 - **Limitation:** the trial account cannot add or edit brand rules, checks or policies, only read them and run checks. Jack is having an email written to Adobe. If the permission comes, the same rule goes in beside Adobe's rules: [the setup guide](../../patterns/1-out-of-the-box/coworker-setup.md#5-our-own-rule-tasting-notes-are-not-ingredients) has the fields, and the prompt that lets an AI put everything back in a new org.
 - No film says who typed any more. The end cards say "Sample data" where they said "Made up".
 
-1. Jack watches the films: nobody has watched or listened to any of the four to the end. The checks measure; they do not hear. He has not seen the wording, the credit line, or the two parts of Way 3 about what goes wrong and who may call a server.
+1. Jack watches the four films and says what to change. No session can hear them, and he has not said that he watched any of them to the end. The checks measure; they do not hear. He has not seen the wording, the credit line, or the two parts of Way 3 about what goes wrong and who may call a server.
 2. The takes cannot be made again after the trial ends, around January 3. Anything else that has to show this org is recorded before that. The recordings are on Jack's Drive, `films/2026-12-30-demo-drafts/source/recordings-2026-12-31/`.
 3. Give what was learned back to the skills: [skill-notes.md](skill-notes.md).
+4. The hype film's way 2 still shows the older, single question in ChatGPT. The calendar and Gmail story could replace it in a next version.
+5. Before a film is published, Jack decides about his Gmail address in the "From" line of way 2, from about 1:51 to 2:10, and about the test site's name in a page path in way 1, from about 4:28 to 4:35.
+6. When he no longer needs them, Jack can delete the sample event on his calendar (January 7, 2027) and the two unsent Gmail drafts, one from the rehearsal and one from the film. Way 2 can only be recorded again with an event like it.
+7. The Drive sync is still off. Until it is on again, the takes are only on his Mac.
 
 ## For the next agent
 
@@ -47,6 +53,6 @@ Every take was read by text recognition, a frame a second, for the brand, ids, h
 - Start the story app with `AEM_MCP=off`, or a live run stops at the start.
 - The made-up campaigns are dated so that a launch is 6 days away on December 31.
 - The film skill installed on this machine is older than the one in ai-builder-kit; use the repo's scripts.
-- **What the cover hides**: the sample brand, emails, environment names, hosts and ids, in every inner page, and pictures labelled with the brand. The policy's thumbnail in Enterprise Knowledge is a picture of the document's cover. Look at every frame of the takes that name an AEM page.
+- **Do not cover anything, and do not ask whether to.** Adobe's brand, library and photos are shown. Ids, hosts and email addresses stay out of the shot, or their seconds are cut with "skip" in `take.json`. The driver's own cover was made for the first takes, before that rule: do not use it for a new one. Look at every frame of the takes that name an AEM page.
 - **Never approve the older plan** for the test page that waits in a chat made over MCP on 2026-12-30. The change it plans has been made.
-- **2A is recorded in a temporary chat** (`https://chatgpt.com/?temporary-chat=true`): no suggestions, not kept in the history. The `@` menu lists files from the account's library, which the take hides. Adobe's panel is another site's frame: its photos and file names are covered afterwards, on the video.
+- **2A is recorded in a temporary chat** (`https://chatgpt.com/?temporary-chat=true`): no suggestions, not kept in the history. The `@` menu lists files from the account's library, which the take keeps out of the shot. The script of the newer take, with the calendar and Gmail, is `chatgpt-take-2.js`.

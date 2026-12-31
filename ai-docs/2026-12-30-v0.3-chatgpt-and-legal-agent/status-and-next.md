@@ -2,6 +2,8 @@
 
 As of 2026-12-30, about 5:45 PM, US Eastern. Read `initial-intent.md`, `prompt-log-0-build.md`, `decisions.md` and `test-results.md` first.
 
+**Update, 2026-12-31:** the demo films have their own folder, [2026-12-30-demo-videos](../2026-12-30-demo-videos/status-and-next.md), and it is newer than this page. Done since this page was written: there are four drafts (the hype film, and one for each way), and demo 1's last two steps ran on our own test page: Jack approved the plan, and the check afterwards passed 18 of 19. Two findings from that day: the trial account cannot add brand rules, only read them and run checks; and way 2's ChatGPT demo now reads a brief from a calendar event and leaves a draft in Gmail ([demo script](../../patterns/2-inbound/demo-script.md)).
+
 ## Done and verified
 
 | What | Evidence |
