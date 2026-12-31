@@ -14,7 +14,7 @@ The campaign starts inside Adobe: the request, brief and tasks live in Workfront
 |---|---|---|
 | What the trial org can show, tested: brand checks, asset search, the brand's rules | [docs/2026-12-30-what-works-today.md](../../docs/2026-12-30-what-works-today.md) | **checked live** (2026-12-30) |
 | Demo script | [demo-script.md](demo-script.md) | first draft; steps 1 and 2 ran live |
-| Setup write-up: what to configure in Coworker and the Adobe products it uses | here | planned |
+| Setup: what was configured in Coworker, why, and how to build it again by hand or by AI | [coworker-setup.md](coworker-setup.md) | **read from the trial org** (2026-12-30); building it again is not tried |
 | Workfront setup and demo flow | here | planned (Gary) |
 
 ## Open questions
