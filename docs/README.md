@@ -11,6 +11,7 @@ Name each write-up `yyyy-mm-dd-topic.md` for the day it records, and leave it as
 
 | Date | Write-up |
 |---|---|
+| 2026-12-31 | [Build our Adobe setup again](2026-12-31-rebuild-our-adobe-setup.md): everything we added to the trial org, checked against the live org before it is deleted, and the steps for an AI to put it back in a new one |
 | 2026-12-30 | [What works today, and what does not](2026-12-30-what-works-today.md): all three patterns checked live, with ChatGPT using Coworker through Adobe's own plugin, Coworker's brand check, and what Adobe changed |
 | 2026-12-30 | [Run of show, first draft](2026-12-30-run-of-show.md): the 45 minutes, one problem solved three ways, and which way fits you |
 | 2026-12-05 | [A digital twin that uses Coworker, and a board that shows Coworker using our server](2026-12-05-the-digital-twin-and-the-call-board.md): v0.2.0's stage look for patterns 2 and 3, live, with captures of Coworker's own chat |

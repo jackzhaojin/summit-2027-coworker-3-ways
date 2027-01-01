@@ -61,6 +61,7 @@ This repo is public. These are hard rules.
 
 ## Adobe access
 
+- **A new org, or the old one is gone:** follow [docs/2026-12-31-rebuild-our-adobe-setup.md](docs/2026-12-31-rebuild-our-adobe-setup.md). When you add or change anything in Adobe, add it to that guide the same day.
 - Read-only by default. Tools that write, or that start work inside Adobe (such as Coworker's `ask_coworker`, which creates a conversation), run only when named for that run (`--allow` in the POC).
 - People sign in themselves and paste their own tokens into gitignored `.env` files. Agents never type passwords or tokens, and never print token values: show only names, claims and expiry.
 - Adobe's Coworker docs say Coworker cannot be connected to custom agentic harnesses outside the supported AI platforms. Describe results from our own clients as observations, not a supported path.

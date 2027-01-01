@@ -1,6 +1,6 @@
 # Set up Coworker for way 1, by hand or by AI
 
-What was configured in the Coworker trial org on 2026-12-30, why each piece matters, and how to build it again somewhere else. The trial ends around January 3, 2027, so this file is the way back.
+What was configured in the Coworker trial org on 2026-12-30, why each piece matters, and how the brand part is built. **To put our whole setup back in a new org, start with [Build our Adobe setup again](../../docs/2026-12-31-rebuild-our-adobe-setup.md)**: it lists everything we ever added, in order, for all three ways. This page is the detail behind its brand steps. The trial is deleted around January 3, 2027.
 
 **How this was made.** A Claude session read every settings page in Jack's signed-in browser. It changed nothing. The org came with Adobe's sample brand, which is left out here: this file has the shape, the numbers and our own additions. The word-for-word record is kept privately.
 
@@ -42,7 +42,7 @@ A chat is a bad place to keep anything. A person and an AI need one place that b
 | What | Keep it in | Why there | State here |
 |---|---|---|---|
 | The brand's rules | Experience Context | Marketing owns it, and every check reads it | **seen** |
-| The page, the copy, the images | AEM Sites and AEM Assets | Versions, permissions, publishing. Coworker reads and writes it with your own access | **seen** for reading; a write from an approved plan is **not tried** |
+| The page, the copy, the images | AEM Sites and AEM Assets | Versions, permissions, publishing. Coworker reads and writes it with your own access | **done**: read, and two writes from approved plans, both on our own test page |
 | The request, the tasks, who approves | Workfront | The person and Coworker look at the same task and the same status | **not in this org**: the plugin is installed, with no Workfront behind it |
 | Working files, such as a brief | Artifacts | "Persisted files seeded to every new session", up to 1 GB | the page is **seen**, empty; using one is **not tried** |
 | How you like answers | Memory | Personal, small | **seen**, empty |
@@ -78,13 +78,15 @@ experience_context:
     pages_aligned: 19
     checks: {total: 3397, passing: 2027, failed: 410, not_applicable: 960}
 customizations:
-  skills: {total: 187, adobe: 184, organization: 1, personal: 2}
+  skills: {total: 188, adobe: 184, organization: 1, personal: 3}    # 2 personal until 2026-12-31, when we added our own rule
   plugins: {total: 78, adobe: 76, personal: 2}
   marketplaces: {total: 11, adobe: 10, personal: 1}
   external_connectors: {offered: 163, configured: 0}
   integrations: 8               # Adobe's own MCP servers
   memory: 0
 artifacts: {files: 0, limit: 1.0 GB}
+settings: {verbosity: Normal, read_only_mode: off, allow_delete: off, memory: on}   # seen 2026-12-31, never changed
+read_again: 2026-12-31          # customizations, artifacts and the brand's first page: the same but for the third skill
 ```
 
 The personal skills, plugins and marketplace are ours, and come from this repo. The organization's one skill was put there by whoever runs the trial: it tells a trial user which AEM Assets folder is theirs.
@@ -205,5 +207,4 @@ The counts will differ from run to run and brand to brand. The shape should not.
 ## Not saved
 
 - The policy PDF itself. Coworker showed its evidence sentences, not the file, and this account may not download it.
-- The pages and images in AEM.
-- The names of 29 of the 78 plugins. They come with Coworker.
+- The images in AEM. The pages and images came with Adobe's trial template. Their names, and the text of the public pages, are kept privately.
