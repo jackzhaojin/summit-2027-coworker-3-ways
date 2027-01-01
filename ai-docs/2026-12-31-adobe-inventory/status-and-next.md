@@ -17,7 +17,7 @@ As of 2026-12-31, about 8 PM, US Eastern.
 - **The writing half, in a new org.** Nobody has rebuilt this anywhere yet.
 - **WebMCP.** Found in AEM's editor code, not available in the Chrome we used, not tried.
 - **Another look at the corrected guide.** The fresh agent read the version before the fixes.
-- **A private summary with the real values** in one file. Auto mode refused it. The captures it would sum up are saved.
+- **A private summary with the real values**, and a private copy of the text of the site's 36 public pages. Auto mode refused the command that did both. The captures the summary is made from are saved. The page texts are only in a temporary folder until Jack decides.
 
 ## Next
 

@@ -66,10 +66,11 @@ flowchart LR
 
 ### Tried, and left nothing behind
 
-- **A collection in AEM Assets** (December 5). Coworker's create call was rejected twice, because it needs a field that Coworker does not know about. There are 0 collections. [The record](2026-12-05-coworker-over-mcp.md).
+- **A collection in AEM Assets** (December 5). Coworker's create call was rejected twice, because it needs a field that Coworker does not know about. Read again on December 31: 0 collections. [The record](2026-12-05-coworker-over-mcp.md).
 - **An MCP server added by hand** under Integrations (December 5), to find a fault in our plugin. It was removed the same day.
 - **Two plans nobody approved**, in old chats: 14 rewrites for the sample homepage, and an older fix for the test page. Never approve either one.
-- **Settings.** We changed none. Memory and Artifacts are empty, and none of the 163 external connectors is configured.
+- **Settings.** We changed none. Memory is empty, and none of the 163 external connectors is configured.
+- **81 conversations** in Coworker, some with a working file that Coworker wrote, such as a plan. They are not part of the setup, and they go with the org. Nobody put a file in Artifacts: My Files, Shared and Organization are empty.
 
 ### Outside Adobe, and not deleted with the org
 
@@ -96,7 +97,7 @@ coworker_personal:
   integrations_added_by_hand: 0
   external_connectors_configured: 0
   memories: 0
-  artifacts: 0
+  artifacts_my_files: 0            # Artifacts > Conversations also lists Coworker's own working files
 aem:
   pages_of_ours: 1                 # unpublished, a copy of About Us with its text replaced
   assets_of_ours: 0
@@ -153,7 +154,7 @@ In this order. **Gate** means: stop, show the person the exact words or the exac
 1. **App settings** in the profile menu. Read Preferences (verbosity), Permissions (read-only mode, delete) and Context settings (memory). Ours were the defaults, and nothing here needs them changed. Leave **Allow Coworker to delete entities** off.
 2. **Customizations**, tab by tab. Ours go under **Personal**. Expect in a new org: Skills, Personal 0. Marketplaces, Personal 0. Plugins, "Installed: 0" under Personal, above a long "Available" list that is mostly Adobe's. Integrations, External Connectors and Memory have no Personal filter.
 3. **Experience Context**. Is there a brand, and is it Active? How many rules and checks? Is there a **+ Add Brand** or **+ Add Policy** button? If there is, this account can do more than the old one: see [step 5](#step-5-our-own-rule-as-a-skill).
-4. **Artifacts**.
+4. **Artifacts**: My Files, Shared and Organization. Skip the Conversations tab while recording, because it lists every chat.
 5. **Gate**, because it starts a chat. Ask Coworker: "Read only: do not create, change or publish anything. Which AEM sites and page folders can you see, how are new pages made there, and can a page stay unpublished?" **done** in similar words
 
 Coworker also has a **read-only mode** switch (App settings > Permissions), for new chats only. It would be a good safety net for this step. It is a setting in the person's account, so ask first, and turn it off again before step 6. **seen**, not tried
@@ -355,7 +356,7 @@ Results move a little from run to run. The shape should not.
 
 - **The sample brand's policy PDF.** The old account could not download it. Every rule and check made from it is written down privately, word for word, so a policy of our own could be written from them.
 - **Adobe's pictures.** We have their names, not the files.
-- **The chats.** The plans and answers that matter are saved privately.
+- **The 81 conversations.** The plans and answers that matter are saved privately.
 
 The real names, ids, hosts and word-for-word captures are in Jack's private files. Ask him for them. They do not belong in this repo.
 

@@ -205,4 +205,4 @@ The counts will differ from run to run and brand to brand. The shape should not.
 ## Not saved
 
 - The policy PDF itself. Coworker showed its evidence sentences, not the file, and this account may not download it.
-- The images in AEM. The pages and images came with Adobe's trial template. Their names, and the text of the public pages, are kept privately.
+- The images in AEM. The pages and images came with Adobe's trial template. Their names are kept privately.
