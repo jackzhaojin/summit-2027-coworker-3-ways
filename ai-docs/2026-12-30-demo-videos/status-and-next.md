@@ -20,7 +20,7 @@ As of 2026-12-31, about 7:22 PM, US Eastern.
 | The twin's page check in the story app | 158 tests and 19 browser tests before the first commit; the changed browser test again before the second |
 | The Coworker setup, written down | [the public guide](../../patterns/1-out-of-the-box/coworker-setup.md) |
 
-Films stay out of git. They are on Jack's Drive with the talk: `films/2026-12-30-demo-drafts/` (one folder for each demo) and `films/2026-12-31-v0.3.7-drafts/`. Only the newest version of each is there; the ones before are in `videos/` on his Mac. The Drive sync was off for most of 2026-12-31. Jack turned it on again at about 7 PM, and by 7:22 PM every film and recording was in the cloud.
+Films stay out of git. They are on Jack's Drive with the talk: `films/2026-12-30-demo-drafts/` (one folder for each demo) and `films/2026-12-31-v0.3.7-drafts/`. Only the newest version of each is there; the ones before are in `videos/` on his Mac. The four uploaded films stay there, also after a newer version is made. The Drive sync was off for most of 2026-12-31. Jack turned it on again at about 7 PM, and by 7:22 PM every film and recording was in the cloud.
 
 ## Recorded on 2026-12-31, in the morning
 
