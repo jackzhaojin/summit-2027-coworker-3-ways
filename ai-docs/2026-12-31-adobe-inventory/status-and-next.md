@@ -10,6 +10,8 @@ As of 2026-12-31, about 8 PM, US Eastern.
 | The list of what is ours is complete | our session logs, every Customizations tab in the live org, and AEM's own search by creator and by last editor give the same answer: a marketplace, two plugins, one skill, one page |
 | The guide works cold, for looking | a fresh agent followed it in the old org, read only. Every check it could make matched, and our skill there is byte for byte the repo's file |
 | The gaps that agent found are fixed | the order (our own client's org id comes before anything that uses it; the "before" test comes before the skill), the real places of Sync, Remove and View SKILL.md, the second file with the launch date, missing commands |
+| The private half is saved: a summary with the real names and ids, the word-for-word captures, and the text of the site's 36 public pages | in Jack's private files and synced. Auto mode had refused it once; Jack then said yes |
+| The recordings that cannot be made again are in the cloud | 23 of 23 listed on Google's side; the five largest compared by size |
 | A plan over MCP can be read in full | the probe's own output cuts it at about 4,000 characters, inside the list of writes of our real plan. The guide's command printed all 5,853 |
 
 ## Not done
@@ -17,7 +19,6 @@ As of 2026-12-31, about 8 PM, US Eastern.
 - **The writing half, in a new org.** Nobody has rebuilt this anywhere yet.
 - **WebMCP.** Found in AEM's editor code, not available in the Chrome we used, not tried.
 - **Another look at the corrected guide.** The fresh agent read the version before the fixes.
-- **A private summary with the real values**, and a private copy of the text of the site's 36 public pages. Auto mode refused the command that did both. The captures the summary is made from are saved. The page texts are only in a temporary folder until Jack decides.
 
 ## Next
 
