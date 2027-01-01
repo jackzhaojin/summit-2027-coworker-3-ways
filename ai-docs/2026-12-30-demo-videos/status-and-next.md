@@ -1,8 +1,8 @@
 # Status and next: the demo videos
 
-As of 2026-12-31, about 6:59 PM, US Eastern.
+As of 2026-12-31, about 7:22 PM, US Eastern.
 
-**This round is closed.** Jack, 2026-12-31: "ok i think we're good for this round". Nothing is rendering or half done. He watched all four films: "i think we're good for now, we'll need a stronger narrative, but it's really good tech is working". So the tech is proved and the story is the next job. The films are still drafts, and none of them is published.
+**This round is closed.** Jack, 2026-12-31: "ok i think we're good for this round". Nothing is rendering or half done. He watched all four films: "i think we're good for now, we'll need a stronger narrative, but it's really good tech is working". So the tech is proved and the story is the next job. The films are still drafts. All four are on YouTube since that evening, unlisted, each with its version and date in the title, the description and the thumbnail. The links are not kept in this repo. An uploaded file is not rendered over: a change is a new draft number.
 
 **There are four films now:** the hype film, way 1, way 2 and way 3. Way 2 holds both ChatGPT and the digital twin.
 
@@ -20,7 +20,7 @@ As of 2026-12-31, about 6:59 PM, US Eastern.
 | The twin's page check in the story app | 158 tests and 19 browser tests before the first commit; the changed browser test again before the second |
 | The Coworker setup, written down | [the public guide](../../patterns/1-out-of-the-box/coworker-setup.md) |
 
-Films stay out of git. They are on Jack's Drive with the talk: `films/2026-12-30-demo-drafts/` (one folder for each demo) and `films/2026-12-31-v0.3.7-drafts/`. Only the newest version of each is there; the ones before are in `videos/` on his Mac. The Drive sync is off since 2026-12-31, on Jack's word: the newest folders are on his Mac and may not be in the cloud yet. Nothing is uploaded until he says so.
+Films stay out of git. They are on Jack's Drive with the talk: `films/2026-12-30-demo-drafts/` (one folder for each demo) and `films/2026-12-31-v0.3.7-drafts/`. Only the newest version of each is there; the ones before are in `videos/` on his Mac. The Drive sync was off for most of 2026-12-31. Jack turned it on again at about 7 PM, and by 7:22 PM every film and recording was in the cloud.
 
 ## Recorded on 2026-12-31, in the morning
 
@@ -42,9 +42,8 @@ The morning's takes were read by text recognition, a frame a second, for ids, ho
 2. The takes cannot be made again after the trial ends, around January 3. Anything else that has to show this org is recorded before that. The recordings are on Jack's Drive, `films/2026-12-30-demo-drafts/source/recordings-2026-12-31/`.
 3. Give what was learned back to the skills: [skill-notes.md](skill-notes.md).
 4. The hype film's way 2 still shows the older, single question in ChatGPT. The calendar and Gmail story could replace it in a next version.
-5. Before a film is published, Jack decides about his Gmail address in the "From" line of way 2, from about 1:51 to 2:10, and about the test site's name in a page path in way 1, from about 4:28 to 4:35.
+5. Before a film is made public, Jack decides about his Gmail address in the "From" line of way 2, from about 1:51 to 2:10, and about the test site's name in a page path in way 1, from about 4:28 to 4:35.
 6. When he no longer needs them, Jack can delete the sample event on his calendar (January 7, 2027) and the two unsent Gmail drafts, one from the rehearsal and one from the film. Way 2 can only be recorded again with an event like it.
-7. The Drive sync is still off. Until it is on again, the takes are only on his Mac.
 
 ## For the next agent
 

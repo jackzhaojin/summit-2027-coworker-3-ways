@@ -26,3 +26,4 @@
 22. **Four films.** "Since we're re-rendering - group 2A and 2B in a single mp4", "so it's just hype, 1, 2, and 3".
 23. **The round is closed.** "ok i think we're good for this round - can you make a note in the repo and make sure parent session is updated". What is left is in [status-and-next.md](status-and-next.md).
 24. **Jack watched all four films.** "i did watch all 4 films, i think we're good for now, we'll need a stronger narrative, but it's really good tech is working".
+25. **Uploaded, unlisted.** "let's get the 4 YouTube videos uploaded to my YouTube channel, private, unlisted, but still do the SEO. Again, make sure the data versions is very clear, data versions and data date, and then I'll get those shared out." Read as unlisted, because a private video cannot be shared by link, and as version and date. Each film got a new thumbnail with both on it.
