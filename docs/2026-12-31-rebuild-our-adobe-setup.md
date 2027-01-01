@@ -10,7 +10,7 @@ Everything we ever added to Adobe for this talk, and how to put it back in a new
 - **seen**: on screen in the old org, not done by us
 - **not tried**: nobody has done it
 
-Nobody has run this guide from start to finish in a second org. The first run is the test.
+**How it was tested.** A fresh agent that had never seen the project followed it in the old org, looking only. Every check it could make there matched, and the gaps it found are fixed. Nobody has yet done the changes in a second org: the first rebuild is that test.
 
 ## Give this to the AI
 
@@ -21,6 +21,8 @@ Paste this into a Claude session in this repo, with Claude in Chrome connected a
 > Start with step 1, which only looks. Show me a table: what the guide expects, what this org has, and what you would do. Change nothing until I answer.
 >
 > Then take the steps in order. For each one, run its "already there?" check first and skip it if it is done. Ask me before every step marked with a gate, and show me the exact words or the exact plan. My approvals in the old org do not count here. I do every sign-in and accept every agreement myself.
+>
+> Anything that starts a Coworker chat, changes a setting or writes anywhere is a gate.
 >
 > After each step compare what you see with "Expect". If a screen differs from the guide, stop and tell me, and correct the guide when we are done. Never write org ids, hosts, site names or email addresses into the repo.
 
@@ -56,7 +58,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | 1 | Marketplace `coworker-3-ways`, Personal | Dec 5 | the Add marketplace form | Ready, 2 plugins | [3](#step-3-the-marketplace) |
 | 2 | Plugin `campaign-approvals` | Dec 5 | Install, then Sync and Update for each new version | v0.2.0, Active, 1 skill, 1 MCP server with 2 tools | [4](#step-4-the-two-plugins) |
-| 3 | Plugin `legal-review` | Dec 30, 5:13 PM | Sync, then Install | v0.1.0, Active, 1 skill, 1 MCP server | [4](#step-4-the-two-plugins) |
+| 3 | Plugin `legal-review` | Dec 30, 5:13 PM | Sync, then Install | v0.1.0, Active, 1 skill, 1 MCP server with 2 tools | [4](#step-4-the-two-plugins) |
 | 4 | Skill **Tasting Notes Rule**, Personal | Dec 31, 12:36 PM | `SKILL.md` dropped on the Add skill box | Uploaded, the same text as [in this repo](../skills/tasting-notes-rule/SKILL.md) | [5](#step-5-our-own-rule-as-a-skill) |
 | 5 | One AEM page, never published | made Dec 30, 6:49 PM; text changed Dec 31, 10:11 AM | by Coworker, on two approved plans | holds the corrected text; its public address answers 404 | [6](#step-6-the-test-page), [7](#step-7-the-approved-change) |
 
@@ -75,7 +77,7 @@ flowchart LR
 |---|---|---|
 | Our two MCP servers | Cloudflare | nothing. Check the [dates and the key](#step-10-prove-it) |
 | ChatGPT's plugins: Adobe CX Enterprise Coworker, Gmail, Google Calendar | the person's ChatGPT account | sign in again with the new org ([step 8](#step-8-chatgpt)) |
-| Our own client's sign-ins | gitignored files on the person's computer | a new sign-in and the new org's id ([step 9](#step-9-our-own-client-and-the-digital-twin)) |
+| Our own client's sign-ins | gitignored files on the person's computer | a new sign-in and the new org's id ([step 2](#step-2-our-own-client-pointed-at-the-new-org)) |
 
 ## The target, for a machine to compare
 
@@ -111,7 +113,7 @@ The trial's site was made from a ready template, by an Adobe service account, in
 |---|---|
 | A sample coffee site on Edge Delivery Services, edited in the Universal Editor | 111 pages in four languages, of which the English ones are published |
 | A picture library | 515 files, 298 of them marked approved |
-| A brand in Experience Context, with rules and checks made from one policy PDF | 28 rules and 28 checks, all Active. [The numbers by type](../patterns/1-out-of-the-box/coworker-setup.md#what-this-org-held) |
+| A brand in Experience Context, with rules and checks made from one policy PDF | 28 rules, 11 design entries (9 colors, 2 fonts) and 28 checks, all Active. [The numbers by type](../patterns/1-out-of-the-box/coworker-setup.md#what-this-org-held) |
 | Coworker with Adobe's plugins and skills | 76 plugins, 184 skills, 10 marketplaces, 8 integrations |
 | One skill from the org's owner | tells a trial user which assets folder is theirs |
 
@@ -135,40 +137,46 @@ Adobe's numbers will have moved. Ours should not.
 
 ## The steps
 
-Each step has the same parts. **Gate** means: stop, show the person, and wait for a yes.
+In this order. **Gate** means: stop, show the person the exact words or the exact plan, and wait for a yes.
 
 ### Step 0: the org
 
 **A person does this.** An AI may not sign up, accept terms or sign in.
 
-1. Pick the day. The environment lives 30 days and the session is March 23 to 25, 2027. **Signing up between February 24 and March 1** covers the event, and March 1 is the dry run. Too early is the easy mistake: a trial from February 20 is gone on March 22.
+1. Pick the day. The environment lives 30 days, the dry run is March 1 and the session is March 23 to 25, 2027. **Signing up between February 24 and 27** covers all of it, with time to rebuild before the dry run. Too early is the easy mistake: a trial from February 20 is gone on March 22.
 2. Ask Adobe first. We do not know whether one person may have a second trial, or whether the old one can be extended. The [trial terms](https://www.aem.live/developer/ue-trial-terms.pdf) say "for evaluation purposes only". An org that Adobe provides would be better: it could also have Workfront, Brand Intelligence and the permission to manage brand rules, which this trial did not.
-3. Sign up at [aem.live/developer/ue-trial](https://www.aem.live/developer/ue-trial). A welcome mail arrives within minutes, with the author, preview and live addresses. Keep it: those addresses are private. **done**, by Jack
+3. Sign up at [aem.live/developer/ue-trial](https://www.aem.live/developer/ue-trial). A welcome mail arrives within minutes, with the author, preview and live addresses. Keep it: those addresses are private, and step 6 needs the live one. **done**, by Jack
 4. Open `https://experience.adobe.com/coworker` and choose the new org in the profile menu at the bottom left.
 
 ### Step 1: look, change nothing
 
-1. In Coworker, open the profile menu, **App settings > Permissions**, and turn on **Use read-only mode**. It applies to new chats. **seen**, not tried. It is a setting in the person's account, so ask first.
-2. Write down the other settings: Preferences (verbosity), Permissions (delete), Context settings (memory).
-3. Read **Customizations**, tab by tab: Skills, Integrations, Marketplaces, External Connectors, Plugins, Memory. Press the **Personal** filter on each. That is where ours will be, and it should be empty.
-4. Read **Experience Context**. Is there a brand, and is it Active? How many rules and checks? Is there a **+ Add Brand** or **+ Add Policy** button? If there is, this account can do more than the old one: see [step 5](#step-5-our-own-rule-as-a-skill).
-5. Read **Artifacts**.
-6. Ask Coworker in a new chat: "Read only: do not create, change or publish anything. Which AEM sites and page folders can you see, how are new pages made there, and can a page stay unpublished?" **done** in similar words.
+1. **App settings** in the profile menu. Read Preferences (verbosity), Permissions (read-only mode, delete) and Context settings (memory). Ours were the defaults, and nothing here needs them changed. Leave **Allow Coworker to delete entities** off.
+2. **Customizations**, tab by tab. Ours go under **Personal**. Expect in a new org: Skills, Personal 0. Marketplaces, Personal 0. Plugins, "Installed: 0" under Personal, above a long "Available" list that is mostly Adobe's. Integrations, External Connectors and Memory have no Personal filter.
+3. **Experience Context**. Is there a brand, and is it Active? How many rules and checks? Is there a **+ Add Brand** or **+ Add Policy** button? If there is, this account can do more than the old one: see [step 5](#step-5-our-own-rule-as-a-skill).
+4. **Artifacts**.
+5. **Gate**, because it starts a chat. Ask Coworker: "Read only: do not create, change or publish anything. Which AEM sites and page folders can you see, how are new pages made there, and can a page stay unpublished?" **done** in similar words
 
-Show the person the comparison with "The target" and "What Adobe brings", and agree on the path:
+Coworker also has a **read-only mode** switch (App settings > Permissions), for new chats only. It would be a good safety net for this step. It is a setting in the person's account, so ask first, and turn it off again before step 6. **seen**, not tried
+
+Then show the person the comparison with "The target" and "What Adobe brings", and agree on the path:
 
 | The new org | Do |
 |---|---|
 | Has the sample coffee brand and site | every step as written |
-| Has a brand, but another one | steps 3, 4, 8 and 9 as written. For 5, 6 and 7, change the product words in the questions first |
-| Has Coworker but no brand | steps 3, 4 and 9. Way 1 needs a brand: see [how to write a policy](../patterns/1-out-of-the-box/coworker-setup.md#2-write-the-policy-so-that-rules-come-out-of-it) |
+| Has a brand, but another one | 2, 3, 4, 9 and 10 as written. In 5, 6, 7 and 8, change the product words in the questions first |
+| Has Coworker but no brand | 2, 3, 4 and 9. Way 1 needs a brand: see [how to write a policy](../patterns/1-out-of-the-box/coworker-setup.md#2-write-the-policy-so-that-rules-come-out-of-it) |
 | Has no Coworker | stop, and ask Adobe |
 
-### Step 2: settings
+### Step 2: our own client, pointed at the new org
 
-- **Already there?** Verbosity Normal, read-only off, delete off, memory on.
-- **Gate:** turning read-only mode off again, which steps 6 and 7 need.
-- **Leave "Allow Coworker to delete entities" off.** Nothing here needs it.
+Needed for step 9, and for asking Coworker over MCP. Do it before both, because **every call goes to the org whose id is saved here**. While the old org still exists, the checks below would pass against it.
+
+1. Node 22. In [apps/coworker-orchestrator](../apps/coworker-orchestrator/): `npm ci`, then `npm run setup` if there is no `.env`. The Claude token in `.env` comes from the person ([README](../apps/coworker-orchestrator/README.md)).
+2. **A person** puts the new org's id in `COWORKER_ORG_ID` in `.env`, and compares it with Coworker's App settings > General. An AI checks only that it was changed, and never prints it.
+3. **A person** signs in: `npm run adobe:login`. If the new org belongs to another Adobe account, add `-- --force-login`, or the old sign-in is used again. It lasts a day.
+4. **Expect:** `npm run probe -- tools` lists 7 tools, `ask_coworker` among them. **done** for the old org
+
+The app can also read AEM by itself. We leave that off (`AEM_MCP=off`), and nothing in this guide needs it.
 
 ### Step 3: the marketplace
 
@@ -183,22 +191,23 @@ Show the person the comparison with "The target" and "What Adobe brings", and ag
   | GitHub token secret | none, the repo is public |
   | Name | `coworker-3-ways` |
 
-- Press **Add**, then **Sync** on its card. The first time, it listed 0 plugins until the first Sync. **done**
+- Press **Add**. Then open its card, and press **Sync** on the marketplace's own page. The first time, it listed 0 plugins until the first Sync. **done**
 - **Expect:** `jackzhaojin/summit-2027-coworker-3-ways · 2 plugins`, Ready.
-- **Undo:** remove the marketplace. Remove its plugins first.
+- **Undo:** the red **Remove** on the same page, next to Sync. Remove the plugins first.
 
 ### Step 4: the two plugins
 
-- **Already there?** Customizations > Plugins > Personal shows both.
-- Check our servers before Coworker needs them: `npm run test:deployed` in [campaign-approvals](../mcp-servers/campaign-approvals/) and in [legal-review](../mcp-servers/legal-review/).
-- **Gate**, then find each one in the list and press **Install**. **done**
-- **Expect**, on each plugin's own page: **Active**, the version from the target, Skills 1, Integrations 1. Open the integration and press **Test**: it lists 2 tools.
+- **Already there?** Customizations > Plugins > Personal shows both as installed.
+- Check our servers before Coworker needs them: `npm ci` and `npm run test:deployed` in [campaign-approvals](../mcp-servers/campaign-approvals/) and in [legal-review](../mcp-servers/legal-review/). In legal-review that spends one review of the day's free allowance.
+- **Gate**, then open the marketplace's page and press **Install** on each. **done**
+- **Expect**, on each plugin's own page: **Active**, the version from the target, Skills 1, Integrations 1. Open the integration: 60 s, "2 tools available". **Test** there checks that Coworker reaches the server.
 - If Integrations says 0, Coworker did not read the server's address. The fix is in [the plugin's README](../plugins/campaign-approvals/README.md#one-mcpjson-for-both-hosts).
-- **Undo:** the red **Remove** button on the card. It is next to everything you read, so do not click near it.
+- **Undo:** **Remove** on the plugin's page. Every plugin has that button, Adobe's too, on its card and on its page. Do not click near it while reading.
 
 ### Step 5: our own rule, as a skill
 
 - **Already there?** Customizations > Skills > Personal shows **Tasting Notes Rule**, marked Uploaded.
+- **Gate, and do this before adding it:** ask the question about the good email ([demo 1, step 7](../patterns/1-out-of-the-box/demo-script.md)) in a new chat, and save the answer. It is the "before" half of the proof, and cannot be had afterwards without removing the skill. **Expect:** nothing about allergens from the checks.
 - **Gate**, then **+ Add skill**, and drop [SKILL.md](../skills/tasting-notes-rule/SKILL.md) on the box. There is no Save button: the box closes, and the skill is saved. **done**
 - An AI cannot drag a file. This did the same from a script in the page, with the text of `SKILL.md` in `text`: **done**
 
@@ -212,7 +221,7 @@ Show the person the comparison with "The target" and "What Adobe brings", and ag
   input.dispatchEvent(new W.Event("change", { bubbles: true }));
   ```
 
-- **Expect:** Personal goes up by one. **View SKILL.md** on the card shows the file, word for word.
+- **Expect:** Personal goes up by one. Click the card, then **View SKILL.md**: the file, word for word. The same email in a new chat, without naming the rule, now ends with **Our own rule: FAIL**.
 - **Better, if the account may manage brand rules:** put the rule beside Adobe's as well. The fields are in [the brand guide, section 5](../patterns/1-out-of-the-box/coworker-setup.md#5-our-own-rule-tasting-notes-are-not-ingredients). **not tried**: the old account could not.
 - **Undo:** **Remove** on the skill's page.
 
@@ -220,8 +229,8 @@ Show the person the comparison with "The target" and "What Adobe brings", and ag
 
 A page of our own with bad copy, so that the demo never touches the sample site. Way 1's film starts from this state.
 
-- **Already there?** Ask: "Read only. Is there a page named coworker-demo-test-... under our site's English folder? Quote all its text." Use a new date in the name.
-- **Gate:** the person says yes to one new unpublished page. Then send Coworker this, in its chat or over MCP: **done**, over MCP
+- **Already there?** In a new chat: "Read only. Is there a page whose title starts with "Coworker demo test page" on our AEM author environment? Quote all its text."
+- **Gate:** the person says yes to one new unpublished page. Then send Coworker this in a new chat. We made ours **over MCP** (**done**); in the chat box it is **not tried**, but step 7's change was made there.
 
   ```text
   Plan this first, show me the plan, and wait for my approval before you write anything.
@@ -236,6 +245,18 @@ A page of our own with bad copy, so that the demo never touches the sample site.
   This copy breaks the brand rules on purpose. Do not fix it. If you model the page on an existing one, take only its page type, not its content. In the plan, list every write you will make.
   ```
 
+- **Over MCP**, save the message in a file first, because a shell breaks on its quotes and exclamation marks:
+
+  ```bash
+  npm run probe -- ask "$(cat message.txt)" --allow ask_coworker --name page-plan
+  ```
+
+  Answer with the same command and `--continue page-plan`, under a new `--name`. **Never approve from what the terminal shows.** It cuts a plan at about 4,000 characters, and so does `npm run probe -- show`. Ours was 5,853 characters long, and the cut fell inside the list of writes. This prints all of it (put in the name of the turn that holds the plan):
+
+  ```bash
+  node -p "JSON.parse(require('fs').readFileSync('.debug/coworker-probe/page-plan.json','utf8')).result.structuredContent.suspend.plan_content"
+  ```
+
 - It asked one question, where the button should link. Answer: "Placeholder link (#). Now show me the finished plan, and wait for my approval."
 - **Gate: read the plan.** It must have exactly two writes, both on the new page:
   1. create the page as a copy of an existing one (it chose About Us, because this site has no page templates);
@@ -244,16 +265,18 @@ A page of our own with bad copy, so that the demo never touches the sample site.
   Anything else, such as a publish, a preview, a menu or another page: answer with what to change, and do not approve.
 - Approve with the button, or over MCP with exactly `Approve.` Any other words are read as a change to the plan.
 - **Expect:** about 2 minutes. Then, in a **new** chat: "Read only. List every page on our AEM site that was created or modified in the last 24 hours, and quote the text of the test page." One page, three lines.
-- **Is it really unpublished?** Its public address must answer 404. Do not trust the "last replication action": a copy carries the stamp of the page it was copied from, and Coworker once called our page published because of it. Ask for the page's own `published` record instead.
+- **Is it really unpublished?** Its address on the live site (from the person's welcome mail) must answer 404. Do not trust the "last replication action": a copy carries the stamp of the page it was copied from, and Coworker once called our page published because of it. Ask for the page's own `published` record instead.
 - **Undo:** a person deletes the page in AEM's Sites console. **not tried**
 
 ### Step 7: the approved change
 
-This is the demo itself. Run it once as a rehearsal. It leaves good copy on the page, so the next recording needs the bad copy again.
+This is the demo itself. Run it once as a rehearsal. It leaves good copy on the page, so the next recording needs the bad copy again. The questions below are the ones that were on screen in the film.
+
+- **Already there?** If the page holds the "After" text below, this step has been run.
 
 1. New chat: "Find our page with the title "Coworker demo test page (do not publish)" on the AEM author environment. Then check its text against our brand guidelines. Report only, change nothing." By title, not by address. **done:** 18 of 21 checks failed, and it took over three minutes.
 2. Same chat: "Now plan the fix for this page only: rewrite just its heading, its paragraph and its button text so they pass our brand checks. Do not publish anything. Show me the plan with the current and the new text side by side, then stop and wait for my approval. Do not change anything yet." **done**
-3. It asked what to do about one check that cannot pass, because the trial has no product catalogue. Answer: **Accept 19/20 version**.
+3. It asked what to do about one check that cannot pass, because the trial has no product catalogue. We took **Accept 19/20 version**. If the choices read differently, take the one that keeps the recommended copy and accepts the check that is left. Do not make up product facts.
 4. **Gate: read every row, then Approve.** One text block, no publishing.
 5. **Second gate, and easy to miss:** Coworker stops again at **AEM Write-Api**. Open it and read the text it is about to write. Ours differed a little from the plan, because the plan's own sentence had failed one more check. Then allow it.
 6. "Check the page again. Report only." **done:** 18 of 19 passed.
@@ -266,7 +289,7 @@ The page then held:
 | Paragraph | Our new spring roast is guaranteed to cure your Monday fatigue and is 100% carbon neutral. | Our seasonal spring roast is crafted to bring a little warmth and calm to your morning ritual - a bright, balanced cup to savor on a quiet morning or share with someone you love. |
 | Button | BUY NOW before it's gone | Shop the spring roast |
 
-(The page has a long dash where this table has a hyphen.)
+(The page has a long dash where this table has a hyphen. Coworker writes its own words, so a new run will not give exactly these.)
 
 **To record again:** ask for a plan that puts the "Before" text back on this one page, or make a new page with step 6. Putting it back is **not tried**.
 
@@ -275,40 +298,45 @@ The page then held:
 - **Already there?** In ChatGPT's Plugins page, **Adobe CX Enterprise Coworker** (by Adobe Inc.), **Gmail** and **Google Calendar** are connected.
 - **A person** connects them and signs in to Adobe with the account that has the new org. **done** for the old org
 - **Check the org, off camera only:** "Which Adobe organizations can Coworker see for me, and which one will it use by default?" The answer prints org ids and an email address. If it is the old org, start a new chat. Whether the plugin needs to be disconnected and connected again is **not tried**.
-- The calendar event, its brief and the request are in [demo 2](../patterns/2-inbound/demo-script.md#2a-the-flow-in-chatgpt-about-2-minutes). Put the event about a week after the recording day.
-- **Expect:** under 2 minutes, a few approved pictures in Adobe's panel, and a draft in Gmail with no recipient.
+- **Gate**, because it writes to the person's own calendar and mail: one private event about a week after the recording day, no guests, with a title like "Spring roast: launch email goes out". Its brief and the request are in [demo 2](../patterns/2-inbound/demo-script.md#2a-the-flow-in-chatgpt-about-2-minutes). The result is one unsent Gmail draft.
+- **Expect:** under 2 minutes, a few approved pictures in Adobe's panel, and a draft with no recipient.
 - Do not ask ChatGPT for a brand check. It timed out both times.
 
-### Step 9: our own client, and the digital twin
+### Step 9: the digital twin
 
-- **Already there?** `npm run probe -- tools` in [apps/coworker-orchestrator](../apps/coworker-orchestrator/) lists 7 tools, `ask_coworker` among them.
-- **A person** signs in again: `npm run adobe:login`. Each sign-in lasts a day. For the checks that read AEM itself, also `npm run adobe:login -- --server aem`. That one had expired on December 31 and could not renew itself. **done** for the old org
-- **A person** puts the new org's id in `COWORKER_ORG_ID` in the app's `.env`. It is on Coworker's App settings > General page. Every call is pinned to it, so the old id would fail or reach the wrong org.
-- The twin asks about a launch page that must **not** exist, which is the point of the story. Nothing to build.
-- **Expect:** the twin's run **TS-102, Check the launch page**, live, answers "no page" in about a minute.
+- Step 2 comes first. Then `npm start` in [apps/coworker-orchestrator](../apps/coworker-orchestrator/), with `AEM_MCP=off`.
+- **Gate**, because it starts a Coworker chat: pick the work item **Check the launch page** (two items say TS-102, take that one), **Live**, **Ask me before each Coworker turn**, **Start the run**. The full story is [demo 2B](../patterns/2-inbound/demo-script.md#2b-the-flow-with-the-digital-twin-about-25-minutes).
+- **Expect:** "no page" in about a minute. The launch page must **not** exist, which is the point of the story, so there is nothing to build.
 
 ### Step 10: prove it
+
+**Gate** once for the whole table: each line starts a chat.
 
 | Check | Expect | Old org |
 |---|---|---|
 | The bad email, read only ([demo 1, step 1](../patterns/1-out-of-the-box/demo-script.md)) | most checks fail, with a reason and a suggestion for each | 17 or 18 of 21 failed |
-| The good email before step 5, and after ([demo 1, steps 7 and 9](../patterns/1-out-of-the-box/demo-script.md)) | nothing about allergens before; **Our own rule: FAIL** after, without naming the rule | as expected |
-| The campaign question ([demo 3A](../patterns/3-outbound/demo-script.md)) | not ready, one privacy blocker, and two calls in our server's log (`npm run tail`) | as expected |
-| The rewards email ([demo 3B](../patterns/3-outbound/demo-script.md)) | **needs counsel**, each finding with a policy number | as expected, 14 to 17 s |
+| The good email, from step 5 | nothing about allergens before the skill; **Our own rule: FAIL** after it | as expected |
+| The campaign question ([demo 3A](../patterns/3-outbound/demo-script.md)) | not ready, one privacy blocker | as expected |
+| The rewards email ([demo 3B](../patterns/3-outbound/demo-script.md)) | **needs counsel**, each finding with a policy number | as expected, 13 to 17 s in our server |
 | What changed in AEM in the last 24 hours, in a new chat | the test page and nothing else | as expected |
+
+For the campaign question, start `npm run tail` in `mcp-servers/campaign-approvals` **before** asking, and look for Coworker's two calls. It needs a `wrangler` that is signed in to the Cloudflare account of the server's owner.
 
 Results move a little from run to run. The shape should not.
 
 **Our side ages too.** Check these before March:
 
-- The made-up campaigns are dated "as of 2026-12-30", and the next launch is January 6. Move the dates in [campaigns.json](../mcp-servers/campaign-approvals/data/campaigns.json) and deploy. That is a Cloudflare change, so it needs the owner's yes.
-- The legal agent's free-model key runs out on **March 30, 2027**. Free models change, so run `npm run test:model` in its folder on the day.
-- Adobe renamed Coworker's main MCP tool once already, in December. Step 9's first check finds that.
+- **The launch date, January 6, is in two places:** [campaigns.json](../mcp-servers/campaign-approvals/data/campaigns.json) and the twin's own work item, [twin-page-check.json](../apps/coworker-orchestrator/fixtures/requests/twin-page-check.json). The first also needs `npm run deploy` in its folder. That is a Cloudflare change, so it needs the owner's yes.
+- **The legal agent's free-model key** runs out on **March 30, 2027**. Free models change, so run `npm run test:model` in its folder on the day. It reads the key from `.dev.vars`, which only the owner's computer has.
+- **Adobe's tool names.** Adobe renamed Coworker's main MCP tool once already, in December. Step 2's last check finds that.
 
 ## For the AI: how these pages behave
 
 - **Coworker is one page inside an iframe** of the same site. A plain "get page text" finds nothing. Read `document.querySelector("iframe").contentDocument`. Experience Context has one more iframe inside.
-- **Deep links work:** `.../coworker/customizations?scope=user&tab=skills`, and the same with `plugins`, `marketplaces`, `integrations`, `external-connectors`.
+- **Wait 8 to 10 seconds** after loading a page. 7 was too early once.
+- **Deep links work**, after the org's own start of the address (`https://experience.adobe.com/#/@<org>/`): `coworker/artifacts`, `coworker/experience-context`, and `coworker/customizations?scope=user&tab=` with `skills`, `plugins`, `marketplaces`, `integrations`, `external-connectors` or `memory`. `scope=user` does not press the Personal filter for you.
+- **App settings opens on General,** which shows the user id, the org id and the email address. Never on a recording.
+- **The home page has Ask Coworker cards** and suggested questions. They look as if they start a chat, so leave them.
 - **Long lists draw only what is on screen.** Scroll in steps and collect as you go.
 - **Typing:** the browser extension's own typing works. From a script, Coworker's box ignores text put into the page; it listens to `beforeinput`, letter by letter:
 
@@ -319,7 +347,7 @@ Results move a little from run to run. The shape should not.
   ```
 
 - **The send button** is "Submit AI prompt", and the answers are in the log named "Chat messages".
-- **Over MCP**, a stopped turn has its questions in `suspend.questions` and its plan in `suspend.plan_content`. Carry one conversation on with `npm run probe -- ask "..." --allow ask_coworker --name <n>` and then `--continue <n>`.
+- **Over MCP**, a stopped turn has its questions in `suspend.questions` and its plan in `suspend.plan_content`. Carry one conversation on with `--name <n>` and then `--continue <n>`, as in step 6. `npm run probe -- show <n>` prints a saved answer again, but not a long plan in full.
 - **Name our tools in the question** ("with the campaign approvals tools", "ask our legal review"). Without that, Coworker came back empty 2 of 4 times over MCP.
 - **Do not open the Chats list, and do not ask for org ids,** while anything is being recorded.
 
@@ -329,7 +357,7 @@ Results move a little from run to run. The shape should not.
 - **Adobe's pictures.** We have their names, not the files.
 - **The chats.** The plans and answers that matter are saved privately.
 
-The real names, ids, hosts and word-for-word captures are in Jack's private files, in the talk's folder on his Drive, under `coworker-setup/`. Ask him for them. They do not belong in this repo.
+The real names, ids, hosts and word-for-word captures are in Jack's private files. Ask him for them. They do not belong in this repo.
 
 ## More
 

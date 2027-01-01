@@ -183,13 +183,11 @@ Then ask: "Add that one sentence next to the flavor notes, change nothing else, 
 
 ### 6. Give this to an AI
 
-Paste this into Claude (Opus 5.6 wrote it for itself) with a browser that is signed in to the new org:
+Use the prompt at the top of [Build our Adobe setup again](../../docs/2026-12-31-rebuild-our-adobe-setup.md#give-this-to-the-ai). It covers all three ways. For the brand, the AI also needs these three answers from this page:
 
-> Read `patterns/1-out-of-the-box/coworker-setup.md` and `skills/tasting-notes-rule/SKILL.md` in this repo. Look at the org first and change nothing: is there an Active brand in Experience Context, how many rules and checks does it have, and does this account see **+ Add Brand**, **+ Add Policy** and a way to edit a check? Tell me how that differs from "What this org held".
->
-> If there is no brand, stop: Adobe's sample policy is not in this repo, and we need a new org that comes with it or a policy of our own. If the buttons are there, show me the rule and the check from section 5 as you would enter them, and wait for my yes. If they are not, offer the skill, and wait for my yes.
->
-> Then run the before and after check from section 5, read only. Write down what you saw next to what was expected, and correct this file where the screens have changed.
+- **Is there an Active brand,** and how do its rules and checks compare with "What this org held"?
+- **Does this account see + Add Brand, + Add Policy and a way to edit a check?** If yes, it shows the rule and the check from section 5 as it would enter them, and waits for a yes.
+- **If there is no brand,** the rest of the setup can still go in. Way 1 waits for an org with a brand, or for a policy of our own (section 2). Adobe's sample policy is not in this repo.
 
 ### 7. Prove it works
 
